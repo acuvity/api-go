@@ -366,7 +366,7 @@ func (o *Trace) DeepCopyInto(out *Trace) {
 	*out = *target.(*Trace)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Trace) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -1,0 +1,180 @@
+{
+  "$extends": [
+    "@sharded",
+    "@identifiable",
+    "@timed"
+  ],
+  "$friendlyName": "Approval Request",
+  "$friendlyNamePlural": "Approval Requests",
+  "$modelName": "ApprovalRequest",
+  "$modelPackage": "avi",
+  "$modelResourceName": "approvalrequests",
+  "$modelRestName": "approvalrequest",
+  "additionalProperties": false,
+  "description": "Represents a request to approve or reject an operation held by a moderation.",
+  "properties": {
+    "ID": {
+      "$friendlyName": "ID",
+      "$readOnly": true,
+      "description": "ID is the identifier of the object.",
+      "title": "ID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alertDefinition": {
+      "$creationOnly": true,
+      "$friendlyName": "Alert Definition",
+      "description": "The alert definition name from the moderation.",
+      "title": "alertDefinition",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approvalTaskID": {
+      "$creationOnly": true,
+      "$friendlyName": "Approval Task ID",
+      "$required": true,
+      "description": "The ID of the task created by apex.",
+      "title": "approvalTaskID",
+      "type": "string"
+    },
+    "approver": {
+      "$creationOnly": true,
+      "$defaultValue": "Admin",
+      "$friendlyName": "Approver",
+      "description": "Who can decide. The caller must always match `approverClaims`. If `Admin`, the caller must also have `approvalrequests:update` in the namespace of the request.",
+      "enum": [
+        "Admin",
+        "User"
+      ],
+      "title": "approver"
+    },
+    "approverClaims": {
+      "$creationOnly": true,
+      "$friendlyName": "Approver Claims",
+      "$required": true,
+      "description": "The claims copied from the moderation. The caller must match them to decide, whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "approverClaims",
+      "type": "array"
+    },
+    "createTime": {
+      "$friendlyName": "CreateTime",
+      "$readOnly": true,
+      "description": "Creation date of the object.",
+      "title": "createTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decidedBy": {
+      "$friendlyName": "Decided By",
+      "$readOnly": true,
+      "description": "The identity that made the decision. Set by the service on a decision.",
+      "title": "decidedBy",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "link": {
+      "$friendlyName": "Link",
+      "$readOnly": true,
+      "description": "The fixed link of the approval page.",
+      "title": "link",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "namespace": {
+      "$friendlyName": "Namespace",
+      "$readOnly": true,
+      "description": "The namespace of the object.",
+      "title": "namespace",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "operation": {
+      "$creationOnly": true,
+      "$friendlyName": "Operation",
+      "description": "A short summary of the operation, for example the tool name. Shown before the roundtrip is available in Loki.",
+      "title": "operation",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "principal": {
+      "$creationOnly": true,
+      "$friendlyName": "Principal",
+      "$ref": "principal.json",
+      "description": "The principal of the operation. Shown in the list.",
+      "title": "principal"
+    },
+    "proxyRegion": {
+      "$creationOnly": true,
+      "$friendlyName": "Proxy Region",
+      "description": "The region of the apex that processed the operation. The roundtrip is stored in this region.",
+      "title": "proxyRegion",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "roundtrip": {
+      "$friendlyName": "Roundtrip",
+      "$readOnly": true,
+      "$ref": "proxyroundtrip.json",
+      "description": "The proxy roundtrip, read from Loki on get and list.",
+      "title": "roundtrip"
+    },
+    "roundtripTime": {
+      "$creationOnly": true,
+      "$friendlyName": "Roundtrip Time",
+      "$required": true,
+      "description": "The time of the proxy roundtrip. Used to find it in Loki.",
+      "title": "roundtripTime",
+      "type": "string"
+    },
+    "state": {
+      "$defaultValue": "Pending",
+      "$friendlyName": "State",
+      "description": "The state of the approval request.",
+      "enum": [
+        "Pending",
+        "Approved",
+        "Rejected"
+      ],
+      "title": "state"
+    },
+    "updateTime": {
+      "$friendlyName": "UpdateTime",
+      "$readOnly": true,
+      "description": "Last update date of the object.",
+      "title": "updateTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "approvalTaskID",
+    "approverClaims",
+    "roundtripTime"
+  ],
+  "title": "ApprovalRequest",
+  "type": "object"
+}

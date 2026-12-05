@@ -1,0 +1,124 @@
+{
+  "$extends": [
+    "@sharded",
+    "@identifiable",
+    "@timed",
+    "@parentable"
+  ],
+  "$friendlyName": "API MCP Server Client",
+  "$friendlyNamePlural": "API MCP Server Clients",
+  "$modelName": "APIMCPServerClient",
+  "$modelPackage": "hanko",
+  "$modelResourceName": "apimcpserverclients",
+  "$modelRestName": "apimcpserverclient",
+  "additionalProperties": false,
+  "description": "Represents OAuth clients connected to the API MCP server.",
+  "properties": {
+    "ID": {
+      "$friendlyName": "ID",
+      "$readOnly": true,
+      "description": "ID is the identifier of the object.",
+      "title": "ID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clientID": {
+      "$creationOnly": true,
+      "$friendlyName": "Client ID",
+      "$required": true,
+      "description": "Client identifier used in OAuth requests.",
+      "title": "clientID",
+      "type": "string"
+    },
+    "clientSecret": {
+      "$friendlyName": "Client Secret",
+      "$required": true,
+      "description": "Client secret associated with the client ID.",
+      "title": "clientSecret",
+      "type": "string"
+    },
+    "createTime": {
+      "$friendlyName": "CreateTime",
+      "$readOnly": true,
+      "description": "Creation date of the object.",
+      "title": "createTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "$friendlyName": "Description",
+      "description": "The description of the API MCP server client.",
+      "title": "description",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "$friendlyName": "Name",
+      "$required": true,
+      "description": "The name of the API MCP server client.",
+      "title": "name",
+      "type": "string"
+    },
+    "namespace": {
+      "$friendlyName": "Namespace",
+      "$readOnly": true,
+      "description": "The namespace of the object.",
+      "title": "namespace",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "oauthClient": {
+      "$friendlyName": "OAuth Client",
+      "$readOnly": true,
+      "$ref": "identityref.json",
+      "description": "The a3s OAuth client associated with this API MCP server client.",
+      "title": "oauthClient"
+    },
+    "parentID": {
+      "$friendlyName": "Parent ID",
+      "$readOnly": true,
+      "description": "The ID of the parent resource.",
+      "title": "parentID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "redirectURIs": {
+      "$friendlyName": "Redirect URIs",
+      "$required": true,
+      "description": "List of allowed redirect URIs for the client.",
+      "items": {
+        "type": "string"
+      },
+      "title": "redirectURIs",
+      "type": "array"
+    },
+    "updateTime": {
+      "$friendlyName": "UpdateTime",
+      "$readOnly": true,
+      "description": "Last update date of the object.",
+      "title": "updateTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "clientID",
+    "clientSecret",
+    "name",
+    "redirectURIs"
+  ],
+  "title": "APIMCPServerClient",
+  "type": "object"
+}

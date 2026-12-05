@@ -497,7 +497,7 @@ func (o *ProviderTokenPool) DeepCopyInto(out *ProviderTokenPool) {
 	*out = *target.(*ProviderTokenPool)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ProviderTokenPool) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

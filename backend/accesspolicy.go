@@ -703,7 +703,7 @@ func (o *AccessPolicy) DeepCopyInto(out *AccessPolicy) {
 	*out = *target.(*AccessPolicy)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AccessPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

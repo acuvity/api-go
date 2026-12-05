@@ -481,7 +481,7 @@ func (o *ProviderHostsOverride) DeepCopyInto(out *ProviderHostsOverride) {
 	*out = *target.(*ProviderHostsOverride)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ProviderHostsOverride) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

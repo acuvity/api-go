@@ -14,6 +14,9 @@ const (
 
 	// CapabilityDiscovery is for the Perrin discovery agent.
 	CapabilityDiscovery CapabilityName = "Discovery"
+
+	// CapabilityPolicy is for internal policy management.
+	CapabilityPolicy CapabilityName = "Policy"
 )
 
 // GatewayVersion is the latest version of CapabilityGateway, which an apex
@@ -26,6 +29,14 @@ const (
 //	3: webhook connectors with connector tokens, app component mappings,
 //	   a fallback app component or settings
 const GatewayVersion uint = 3
+
+// PolicyVersion is the latest version of policies (moderation, predicates, etc).
+// Unlike Gateway and Discovery - policy is internal and not surfaced to the users as an option
+// when creating Deployments.
+// Bump the version when the policies change in a way that older apexes cannot handle.
+//
+//	1: original + HITL approvalRequest moderation
+const PolicyVersion uint = 1
 
 // Separator joins a capability and its version, as in "Discovery-1".
 const Separator = "-"
@@ -56,15 +67,15 @@ func CapabilityVersion(reported []string, n CapabilityName) uint {
 // value as the name and version 0.
 func CapabilityParse(s string) (name CapabilityName, version uint) {
 
-	i := strings.LastIndex(s, Separator)
-	if i < 0 {
+	namePart, versionPart, ok := strings.CutLast(s, Separator)
+	if !ok {
 		return CapabilityName(s), 0
 	}
 
-	v, err := strconv.ParseUint(s[i+len(Separator):], 10, strconv.IntSize)
+	v, err := strconv.ParseUint(versionPart, 10, strconv.IntSize)
 	if err != nil {
 		return CapabilityName(s), 0
 	}
 
-	return CapabilityName(s[:i]), uint(v)
+	return CapabilityName(namePart), uint(v)
 }

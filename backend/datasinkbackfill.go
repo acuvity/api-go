@@ -105,6 +105,13 @@ type DataSinkBackfill struct {
 	// ID is the identifier of the object.
 	ID string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// The regions of the export service that exported the whole range. The
+	// backfill is Completed when every region of the organization is in the list
+	// (only the default region for a data sink that exists from before the data
+	// realms). Each export service adds its own region; the others stay. Set by
+	// the export service.
+	CompletedRegions []string `json:"completedRegions,omitempty" msgpack:"completedRegions,omitempty" bson:"completedregions,omitempty" mapstructure:"completedRegions,omitempty"`
+
 	// Creation date of the object.
 	CreateTime time.Time `json:"createTime" msgpack:"createTime" bson:"createtime" mapstructure:"createTime,omitempty"`
 
@@ -147,8 +154,9 @@ type DataSinkBackfill struct {
 func NewDataSinkBackfill() *DataSinkBackfill {
 
 	return &DataSinkBackfill{
-		ModelVersion: 1,
-		Status:       DataSinkBackfillStatusPending,
+		ModelVersion:     1,
+		CompletedRegions: []string{},
+		Status:           DataSinkBackfillStatusPending,
 	}
 }
 
@@ -183,6 +191,7 @@ func (o *DataSinkBackfill) GetBSON() (any, error) {
 	if o.ID != "" {
 		s.ID = bson.ObjectIdHex(o.ID)
 	}
+	s.CompletedRegions = o.CompletedRegions
 	s.CreateTime = o.CreateTime
 	s.DataSinkID = o.DataSinkID
 	s.EndTime = o.EndTime
@@ -211,6 +220,7 @@ func (o *DataSinkBackfill) SetBSON(raw bson.Raw) error {
 	}
 
 	o.ID = s.ID.Hex()
+	o.CompletedRegions = s.CompletedRegions
 	o.CreateTime = s.CreateTime
 	o.DataSinkID = s.DataSinkID
 	o.EndTime = s.EndTime
@@ -302,17 +312,18 @@ func (o *DataSinkBackfill) ToSparse(fields ...string) elemental.SparseIdentifiab
 	if len(fields) == 0 {
 		// nolint: goimports
 		return &SparseDataSinkBackfill{
-			ID:         &o.ID,
-			CreateTime: &o.CreateTime,
-			DataSinkID: &o.DataSinkID,
-			EndTime:    &o.EndTime,
-			Error:      &o.Error,
-			Namespace:  &o.Namespace,
-			StartTime:  &o.StartTime,
-			Status:     &o.Status,
-			UpdateTime: &o.UpdateTime,
-			ZHash:      &o.ZHash,
-			Zone:       &o.Zone,
+			ID:               &o.ID,
+			CompletedRegions: &o.CompletedRegions,
+			CreateTime:       &o.CreateTime,
+			DataSinkID:       &o.DataSinkID,
+			EndTime:          &o.EndTime,
+			Error:            &o.Error,
+			Namespace:        &o.Namespace,
+			StartTime:        &o.StartTime,
+			Status:           &o.Status,
+			UpdateTime:       &o.UpdateTime,
+			ZHash:            &o.ZHash,
+			Zone:             &o.Zone,
 		}
 	}
 
@@ -321,6 +332,8 @@ func (o *DataSinkBackfill) ToSparse(fields ...string) elemental.SparseIdentifiab
 		switch f {
 		case "ID":
 			sp.ID = &(o.ID)
+		case "completedRegions":
+			sp.CompletedRegions = &(o.CompletedRegions)
 		case "createTime":
 			sp.CreateTime = &(o.CreateTime)
 		case "dataSinkID":
@@ -356,6 +369,9 @@ func (o *DataSinkBackfill) Patch(sparse elemental.SparseIdentifiable) {
 	so := sparse.(*SparseDataSinkBackfill)
 	if so.ID != nil {
 		o.ID = *so.ID
+	}
+	if so.CompletedRegions != nil {
+		o.CompletedRegions = *so.CompletedRegions
 	}
 	if so.CreateTime != nil {
 		o.CreateTime = *so.CreateTime
@@ -425,7 +441,7 @@ func (o *DataSinkBackfill) DeepCopyInto(out *DataSinkBackfill) {
 	*out = *target.(*DataSinkBackfill)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSinkBackfill) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -494,6 +510,8 @@ func (o *DataSinkBackfill) ValueForAttribute(name string) any {
 	switch name {
 	case "ID":
 		return o.ID
+	case "completedRegions":
+		return o.CompletedRegions
 	case "createTime":
 		return o.CreateTime
 	case "dataSinkID":
@@ -535,6 +553,21 @@ var DataSinkBackfillAttributesMap = map[string]elemental.AttributeSpecification{
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"CompletedRegions": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "completedregions",
+		ConvertedName:  "CompletedRegions",
+		Description: `The regions of the export service that exported the whole range. The
+backfill is Completed when every region of the organization is in the list
+(only the default region for a data sink that exists from before the data
+realms). Each export service adds its own region; the others stay. Set by
+the export service.`,
+		Exposed: true,
+		Name:    "completedRegions",
+		Stored:  true,
+		SubType: "string",
+		Type:    "list",
 	},
 	"CreateTime": {
 		AllowedChoices: []string{},
@@ -664,6 +697,21 @@ var DataSinkBackfillLowerCaseAttributesMap = map[string]elemental.AttributeSpeci
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"completedregions": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "completedregions",
+		ConvertedName:  "CompletedRegions",
+		Description: `The regions of the export service that exported the whole range. The
+backfill is Completed when every region of the organization is in the list
+(only the default region for a data sink that exists from before the data
+realms). Each export service adds its own region; the others stay. Set by
+the export service.`,
+		Exposed: true,
+		Name:    "completedRegions",
+		Stored:  true,
+		SubType: "string",
+		Type:    "list",
 	},
 	"createtime": {
 		AllowedChoices: []string{},
@@ -843,6 +891,13 @@ type SparseDataSinkBackfill struct {
 	// ID is the identifier of the object.
 	ID *string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// The regions of the export service that exported the whole range. The
+	// backfill is Completed when every region of the organization is in the list
+	// (only the default region for a data sink that exists from before the data
+	// realms). Each export service adds its own region; the others stay. Set by
+	// the export service.
+	CompletedRegions *[]string `json:"completedRegions,omitempty" msgpack:"completedRegions,omitempty" bson:"completedregions,omitempty" mapstructure:"completedRegions,omitempty"`
+
 	// Creation date of the object.
 	CreateTime *time.Time `json:"createTime,omitempty" msgpack:"createTime,omitempty" bson:"createtime,omitempty" mapstructure:"createTime,omitempty"`
 
@@ -924,6 +979,9 @@ func (o *SparseDataSinkBackfill) GetBSON() (any, error) {
 	if o.ID != nil {
 		s.ID = bson.ObjectIdHex(*o.ID)
 	}
+	if o.CompletedRegions != nil {
+		s.CompletedRegions = o.CompletedRegions
+	}
 	if o.CreateTime != nil {
 		s.CreateTime = o.CreateTime
 	}
@@ -973,6 +1031,9 @@ func (o *SparseDataSinkBackfill) SetBSON(raw bson.Raw) error {
 
 	id := s.ID.Hex()
 	o.ID = &id
+	if s.CompletedRegions != nil {
+		o.CompletedRegions = s.CompletedRegions
+	}
 	if s.CreateTime != nil {
 		o.CreateTime = s.CreateTime
 	}
@@ -1019,6 +1080,9 @@ func (o *SparseDataSinkBackfill) ToPlain() elemental.PlainIdentifiable {
 	out := NewDataSinkBackfill()
 	if o.ID != nil {
 		out.ID = *o.ID
+	}
+	if o.CompletedRegions != nil {
+		out.CompletedRegions = *o.CompletedRegions
 	}
 	if o.CreateTime != nil {
 		out.CreateTime = *o.CreateTime
@@ -1139,28 +1203,30 @@ func (o *SparseDataSinkBackfill) DeepCopyInto(out *SparseDataSinkBackfill) {
 }
 
 type mongoAttributesDataSinkBackfill struct {
-	ID         bson.ObjectId               `bson:"_id,omitempty"`
-	CreateTime time.Time                   `bson:"createtime"`
-	DataSinkID string                      `bson:"datasinkid"`
-	EndTime    time.Time                   `bson:"endtime"`
-	Error      string                      `bson:"error"`
-	Namespace  string                      `bson:"namespace,omitempty"`
-	StartTime  time.Time                   `bson:"starttime"`
-	Status     DataSinkBackfillStatusValue `bson:"status"`
-	UpdateTime time.Time                   `bson:"updatetime"`
-	ZHash      int                         `bson:"zhash"`
-	Zone       int                         `bson:"zone"`
+	ID               bson.ObjectId               `bson:"_id,omitempty"`
+	CompletedRegions []string                    `bson:"completedregions,omitempty"`
+	CreateTime       time.Time                   `bson:"createtime"`
+	DataSinkID       string                      `bson:"datasinkid"`
+	EndTime          time.Time                   `bson:"endtime"`
+	Error            string                      `bson:"error"`
+	Namespace        string                      `bson:"namespace,omitempty"`
+	StartTime        time.Time                   `bson:"starttime"`
+	Status           DataSinkBackfillStatusValue `bson:"status"`
+	UpdateTime       time.Time                   `bson:"updatetime"`
+	ZHash            int                         `bson:"zhash"`
+	Zone             int                         `bson:"zone"`
 }
 type mongoAttributesSparseDataSinkBackfill struct {
-	ID         bson.ObjectId                `bson:"_id,omitempty"`
-	CreateTime *time.Time                   `bson:"createtime,omitempty"`
-	DataSinkID *string                      `bson:"datasinkid,omitempty"`
-	EndTime    *time.Time                   `bson:"endtime,omitempty"`
-	Error      *string                      `bson:"error,omitempty"`
-	Namespace  *string                      `bson:"namespace,omitempty"`
-	StartTime  *time.Time                   `bson:"starttime,omitempty"`
-	Status     *DataSinkBackfillStatusValue `bson:"status,omitempty"`
-	UpdateTime *time.Time                   `bson:"updatetime,omitempty"`
-	ZHash      *int                         `bson:"zhash,omitempty"`
-	Zone       *int                         `bson:"zone,omitempty"`
+	ID               bson.ObjectId                `bson:"_id,omitempty"`
+	CompletedRegions *[]string                    `bson:"completedregions,omitempty"`
+	CreateTime       *time.Time                   `bson:"createtime,omitempty"`
+	DataSinkID       *string                      `bson:"datasinkid,omitempty"`
+	EndTime          *time.Time                   `bson:"endtime,omitempty"`
+	Error            *string                      `bson:"error,omitempty"`
+	Namespace        *string                      `bson:"namespace,omitempty"`
+	StartTime        *time.Time                   `bson:"starttime,omitempty"`
+	Status           *DataSinkBackfillStatusValue `bson:"status,omitempty"`
+	UpdateTime       *time.Time                   `bson:"updatetime,omitempty"`
+	ZHash            *int                         `bson:"zhash,omitempty"`
+	Zone             *int                         `bson:"zone,omitempty"`
 }

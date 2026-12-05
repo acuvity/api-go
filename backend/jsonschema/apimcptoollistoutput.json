@@ -1,0 +1,25 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool List Output",
+  "$friendlyNamePlural": "API MCP Tool List Outputs",
+  "$modelName": "APIMCPToolListOutput",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoollistoutputs",
+  "$modelRestName": "apimcptoollistoutput",
+  "additionalProperties": false,
+  "description": "The answer of list_api.",
+  "properties": {
+    "categories": {
+      "$friendlyName": "Categories",
+      "description": "The categories the MCP server can use.",
+      "items": {
+        "$ref": "apimcptoolcategory.json"
+      },
+      "title": "categories",
+      "type": "array"
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolListOutput",
+  "type": "object"
+}

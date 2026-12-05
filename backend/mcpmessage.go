@@ -196,7 +196,7 @@ func (o *MCPMessage) DeepCopyInto(out *MCPMessage) {
 	*out = *target.(*MCPMessage)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *MCPMessage) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

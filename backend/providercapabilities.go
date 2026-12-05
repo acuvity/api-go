@@ -145,7 +145,7 @@ func (o *ProviderCapabilities) DeepCopyInto(out *ProviderCapabilities) {
 	*out = *target.(*ProviderCapabilities)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ProviderCapabilities) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

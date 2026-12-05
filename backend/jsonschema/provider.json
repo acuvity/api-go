@@ -27,6 +27,18 @@
         "null"
       ]
     },
+    "LLMType": {
+      "$defaultValue": "NotApplicable",
+      "$friendlyName": "LLM Type",
+      "$required": true,
+      "description": "The type of the LLM provider: an LLM Application (`Application`) is used directly by users, an LLM API (`API`) is called by applications. It must be `NotApplicable` on providers that are not LLMs.",
+      "enum": [
+        "Application",
+        "API",
+        "NotApplicable"
+      ],
+      "title": "LLMType"
+    },
     "MCPURL": {
       "$friendlyName": "MCP URL",
       "description": "The MCP endpoint URL for MCP server providers.",
@@ -41,16 +53,6 @@
       "$ref": "providercapabilities.json",
       "description": "Detection capabilities supported by the provider.",
       "title": "capabilities"
-    },
-    "category": {
-      "$friendlyName": "Category",
-      "$required": true,
-      "description": "The category of the provider.",
-      "enum": [
-        "User",
-        "App"
-      ],
-      "title": "category"
     },
     "createTime": {
       "$friendlyName": "CreateTime",
@@ -246,6 +248,7 @@
     "providerType": {
       "$defaultValue": "LLM",
       "$friendlyName": "Provider Type",
+      "$required": true,
       "description": "The type of the provider.",
       "enum": [
         "Agent",
@@ -292,6 +295,24 @@
       "title": "tools",
       "type": "array"
     },
+    "toolsApprovedAt": {
+      "$friendlyName": "Tools Approved At",
+      "description": "When the current tools list was approved. Empty if nobody approved it.",
+      "title": "toolsApprovedAt",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "toolsApprovedBy": {
+      "$friendlyName": "Tools Approved By",
+      "description": "Who approved the current tools list. Empty if nobody did.",
+      "title": "toolsApprovedBy",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "trustedCA": {
       "$friendlyName": "Trusted CA",
       "description": "If set, additionally trust the Certificate Authorities from the PEM data. This is useful when working on a custom provider using a self signed CA chain.",
@@ -331,8 +352,9 @@
     }
   },
   "required": [
-    "category",
+    "LLMType",
     "friendlyName",
+    "providerType",
     "status"
   ],
   "title": "Provider",

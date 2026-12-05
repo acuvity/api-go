@@ -135,7 +135,7 @@ func (o *CorpusEvaluationScale) DeepCopyInto(out *CorpusEvaluationScale) {
 	*out = *target.(*CorpusEvaluationScale)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CorpusEvaluationScale) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

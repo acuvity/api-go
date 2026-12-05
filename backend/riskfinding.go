@@ -635,7 +635,7 @@ func (o *RiskFinding) DeepCopyInto(out *RiskFinding) {
 	*out = *target.(*RiskFinding)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *RiskFinding) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

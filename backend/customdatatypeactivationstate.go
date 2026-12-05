@@ -154,7 +154,7 @@ func (o *CustomDataTypeActivationState) DeepCopyInto(out *CustomDataTypeActivati
 	*out = *target.(*CustomDataTypeActivationState)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CustomDataTypeActivationState) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

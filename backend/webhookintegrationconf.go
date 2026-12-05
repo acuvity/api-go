@@ -228,7 +228,7 @@ func (o *WebhookIntegrationConf) DeepCopyInto(out *WebhookIntegrationConf) {
 	*out = *target.(*WebhookIntegrationConf)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *WebhookIntegrationConf) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

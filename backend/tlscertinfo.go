@@ -194,7 +194,7 @@ func (o *TLSCertInfo) DeepCopyInto(out *TLSCertInfo) {
 	*out = *target.(*TLSCertInfo)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *TLSCertInfo) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

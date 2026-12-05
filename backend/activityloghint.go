@@ -254,7 +254,7 @@ func (o *ActivityLogHint) DeepCopyInto(out *ActivityLogHint) {
 	*out = *target.(*ActivityLogHint)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ActivityLogHint) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

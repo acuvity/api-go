@@ -70,15 +70,6 @@
         "null"
       ]
     },
-    "providerCategory": {
-      "$friendlyName": "Provider Category Filter",
-      "description": "Category of provider to filter by.",
-      "enum": [
-        "User",
-        "App"
-      ],
-      "title": "providerCategory"
-    },
     "providerNames": {
       "$friendlyName": "Provider Names",
       "description": "List of specific provider names to filter by.",

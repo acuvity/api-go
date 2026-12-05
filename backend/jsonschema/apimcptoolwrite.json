@@ -1,0 +1,90 @@
+{
+  "$extends": [
+    "@apimcptooltarget"
+  ],
+  "$friendlyName": "API MCP Tool Write",
+  "$friendlyNamePlural": "API MCP Tool Writes",
+  "$modelName": "APIMCPToolWrite",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoolwrites",
+  "$modelRestName": "apimcptoolwrite",
+  "additionalProperties": false,
+  "description": "Create, modify or delete an object of the Proofpoint AI Security REST API as yourself: you can only do what your own permissions and the administrator allow. Only call it when the user asked for the change.",
+  "properties": {
+    "action": {
+      "$friendlyName": "Action",
+      "$required": true,
+      "description": "Create, Modify or Delete.",
+      "enum": [
+        "Create",
+        "Modify",
+        "Delete"
+      ],
+      "title": "action"
+    },
+    "body": {
+      "$friendlyName": "Body",
+      "description": "the object to create, or to replace the object with.",
+      "title": "body",
+      "type": "object"
+    },
+    "category": {
+      "$friendlyName": "Category",
+      "$required": true,
+      "description": "the category of the objects.",
+      "title": "category",
+      "type": "string"
+    },
+    "id": {
+      "$friendlyName": "ID",
+      "description": "the id of the object to read, update or delete. Without it, read_api lists the objects of the category.",
+      "title": "id",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "namespace": {
+      "$friendlyName": "Namespace",
+      "description": "the namespace to call the API in: /orgs/\u003corg\u003e by default, /orgs/\u003corg\u003e/employees for the access policies, /orgs/\u003corg\u003e/apps/\u003cproject\u003e for the apps.",
+      "title": "namespace",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentCategory": {
+      "$friendlyName": "Parent Category",
+      "description": "for the objects that live in a parent object: the category of the parent.",
+      "title": "parentCategory",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentId": {
+      "$friendlyName": "Parent ID",
+      "description": "the id of the parent object.",
+      "title": "parentId",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "queryParameters": {
+      "$friendlyName": "Query Parameters",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "the query parameters of the operation, by name.",
+      "title": "queryParameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "action",
+    "category"
+  ],
+  "title": "APIMCPToolWrite",
+  "type": "object"
+}

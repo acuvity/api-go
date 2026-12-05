@@ -173,7 +173,7 @@ func (o *WebhookAppComponentMapping) DeepCopyInto(out *WebhookAppComponentMappin
 	*out = *target.(*WebhookAppComponentMapping)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *WebhookAppComponentMapping) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -74,7 +74,7 @@
     },
     "moderations": {
       "$friendlyName": "Moderations",
-      "description": "The list of moderations to take when the user has access to the provider.",
+      "description": "DEPRECATED Moved to request and response. Setting it is rejected.",
       "items": {
         "$ref": "moderation.json"
       },
@@ -112,17 +112,23 @@
         "null"
       ]
     },
-    "type": {
-      "$defaultValue": "Request",
-      "$friendlyName": "Type",
-      "$required": true,
-      "description": "Choose on what the content policy should apply.",
-      "enum": [
-        "Both",
-        "Request",
-        "Response"
-      ],
-      "title": "type"
+    "request": {
+      "$friendlyName": "Request",
+      "description": "The moderations applied to the request sent to the provider. An empty list checks nothing on the request.",
+      "items": {
+        "$ref": "moderation.json"
+      },
+      "title": "request",
+      "type": "array"
+    },
+    "response": {
+      "$friendlyName": "Response",
+      "description": "The moderations applied to the response returned by the provider. An empty list checks nothing on the response. Warn and RequireApproval are not allowed on a response.",
+      "items": {
+        "$ref": "moderation.json"
+      },
+      "title": "response",
+      "type": "array"
     },
     "updateTime": {
       "$friendlyName": "UpdateTime",
@@ -136,8 +142,7 @@
     }
   },
   "required": [
-    "friendlyName",
-    "type"
+    "friendlyName"
   ],
   "title": "ContentPolicy",
   "type": "object"

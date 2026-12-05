@@ -1,0 +1,123 @@
+{
+  "$extends": [
+    "@apimcptooltarget"
+  ],
+  "$friendlyName": "API MCP Tool Read",
+  "$friendlyNamePlural": "API MCP Tool Reads",
+  "$modelName": "APIMCPToolRead",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoolreads",
+  "$modelRestName": "apimcptoolread",
+  "additionalProperties": false,
+  "description": "Read objects of the Proofpoint AI Security REST API as yourself: you can only read what your own permissions and the administrator allow. Without an id the objects of the category are listed, 25 by default: when the answer has a next value, give it as after to get the following page.",
+  "properties": {
+    "after": {
+      "$friendlyName": "After",
+      "description": "when listing: the next value of the previous answer, to get the following page.",
+      "title": "after",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "$friendlyName": "Category",
+      "$required": true,
+      "description": "the category of the objects.",
+      "title": "category",
+      "type": "string"
+    },
+    "fields": {
+      "$friendlyName": "Fields",
+      "description": "the attributes to return for each object. All of them by default, which is large: give only the ones you need.",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": "fields",
+      "type": "array"
+    },
+    "filter": {
+      "$friendlyName": "Filter",
+      "description": "when listing: a search filter, e.g. name matches 'gateway' or createTime \u003e '2025-01-01T00:00:00Z'. Operators are ==, !=, matches, contains, in, \u003c, \u003c=, \u003e, \u003e=, combined with and, or and parentheses.",
+      "title": "filter",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "$friendlyName": "ID",
+      "description": "the id of the object to read, update or delete. Without it, read_api lists the objects of the category.",
+      "title": "id",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "$defaultValue": 25,
+      "$friendlyName": "Limit",
+      "description": "when listing: the number of objects to return, 25 by default and 100 at most.",
+      "maximum": 100,
+      "minimum": 1,
+      "title": "limit",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "namespace": {
+      "$friendlyName": "Namespace",
+      "description": "the namespace to call the API in: /orgs/\u003corg\u003e by default, /orgs/\u003corg\u003e/employees for the access policies, /orgs/\u003corg\u003e/apps/\u003cproject\u003e for the apps.",
+      "title": "namespace",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentCategory": {
+      "$friendlyName": "Parent Category",
+      "description": "for the objects that live in a parent object: the category of the parent.",
+      "title": "parentCategory",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentId": {
+      "$friendlyName": "Parent ID",
+      "description": "the id of the parent object.",
+      "title": "parentId",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "propagated": {
+      "$friendlyName": "Propagated",
+      "description": "also return the objects that parent namespaces propagate to the namespace.",
+      "title": "propagated",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "queryParameters": {
+      "$friendlyName": "Query Parameters",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "the query parameters of the operation, by name.",
+      "title": "queryParameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "title": "APIMCPToolRead",
+  "type": "object"
+}

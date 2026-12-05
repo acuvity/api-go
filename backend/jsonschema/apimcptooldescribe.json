@@ -1,0 +1,25 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Describe",
+  "$friendlyNamePlural": "API MCP Tool Describes",
+  "$modelName": "APIMCPToolDescribe",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptooldescribes",
+  "$modelRestName": "apimcptooldescribe",
+  "additionalProperties": false,
+  "description": "Describe a category of objects of the Proofpoint AI Security REST API: the operations you can run on it, with their parameters, and the JSON schema of its objects.",
+  "properties": {
+    "category": {
+      "$friendlyName": "Category",
+      "$required": true,
+      "description": "a category returned by list_api.",
+      "title": "category",
+      "type": "string"
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "title": "APIMCPToolDescribe",
+  "type": "object"
+}

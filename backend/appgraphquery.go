@@ -475,7 +475,7 @@ func (o *AppGraphQuery) DeepCopyInto(out *AppGraphQuery) {
 	*out = *target.(*AppGraphQuery)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AppGraphQuery) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

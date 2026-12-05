@@ -151,7 +151,7 @@ func (o *ExtractorRef) DeepCopyInto(out *ExtractorRef) {
 	*out = *target.(*ExtractorRef)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ExtractorRef) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

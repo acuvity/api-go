@@ -61,11 +61,11 @@
         "null"
       ]
     },
-    "entitlementWebhookSink": {
+    "entitlementScanCloud": {
       "$defaultValue": false,
-      "$friendlyName": "Webhook Sink Entitlement",
-      "description": "Indicates whether the organization is entitled to use webhook alert sinks.",
-      "title": "entitlementWebhookSink",
+      "$friendlyName": "Scan Cloud Entitlement",
+      "description": "Indicates whether the organization is entitled to Proofpoint Scan Cloud DLP detection.",
+      "title": "entitlementScanCloud",
       "type": [
         "boolean",
         "null"

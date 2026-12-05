@@ -10,10 +10,10 @@ require (
 	github.com/mitchellh/copystructure v1.2.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spaolacci/murmur3 v1.1.0
-	go.acuvity.ai/a3s v0.0.0-20261116191904-5e1a0f1d0499
-	go.acuvity.ai/aculib v0.0.0-20261116234910-8ffd18d7d65e
-	go.acuvity.ai/elemental v0.0.0-20261109164313-58599f90af89
-	go.opentelemetry.io/collector/pdata v1.71.0
+	go.acuvity.ai/a3s v0.0.0-20261204192049-f3fae5e1d12b
+	go.acuvity.ai/aculib v0.0.0-20261120190722-5b232614c0fe
+	go.acuvity.ai/elemental v0.0.0-20261203220740-33acad3ac7da
+	go.opentelemetry.io/collector/pdata v1.72.0
 )
 
 require (
@@ -50,7 +50,7 @@ require (
 	github.com/xeipuuv/gojsonschema v1.2.0 // indirect
 	go.acuvity.ai/regolithe v0.0.0-20260723001905-94d204bf1aa4 // indirect
 	go.acuvity.ai/tg v1.0.1-0.20260708162706-306a91e4d7dd // indirect
-	go.opentelemetry.io/collector/featuregate v1.71.0 // indirect
+	go.opentelemetry.io/collector/featuregate v1.72.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/net v0.60.0 // indirect

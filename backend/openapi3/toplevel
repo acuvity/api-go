@@ -417,9 +417,9 @@
             "description": "Indicates whether the organization is entitled to use Data Sinks.",
             "type": "boolean"
           },
-          "entitlementWebhookSink": {
+          "entitlementScanCloud": {
             "default": false,
-            "description": "Indicates whether the organization is entitled to use webhook alert sinks.",
+            "description": "Indicates whether the organization is entitled to Proofpoint Scan Cloud DLP\ndetection.",
             "type": "boolean"
           },
           "forceReimportTemplate": {
@@ -3363,6 +3363,11 @@
             "description": "The namespace of the alert definition.",
             "type": "string"
           },
+          "link": {
+            "description": "An optional link to open from the notification. If not set, the sinks link to\nthe alert.",
+            "example": "https://app.acuvity.ai/approvals",
+            "type": "string"
+          },
           "principal": {
             "$ref": "#/components/schemas/principal"
           },
@@ -3447,6 +3452,17 @@
           "extractionHash": {
             "description": "The extraction hash, equal to Extraction.hash in the log. The pipelines store\nit with their evidence, so a reported detection can be traced back.",
             "type": "string"
+          },
+          "features": {
+            "description": "The entitlements the organization has, set from its admin org: each\nentitlement attribute that is true, lowercased and without its prefix\n(entitlementScanCloud is scancloud). The pipelines decide what to do with\nthem.",
+            "example": [
+              "scancloud"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "type": "array"
           },
           "index": {
             "description": "Which message this is in a multi-turn payload. Analyses run in parallel, so\nthis is what puts the history back in order. Always sent: index 0 is a\nposition, and an absent one means the order is unknown.",
@@ -3996,6 +4012,435 @@
         ],
         "type": "object"
       },
+      "apimcpserver": {
+        "description": "Represents the MCP server exposed over the backend API.",
+        "properties": {
+          "ID": {
+            "description": "ID is the identifier of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "availablePermissions": {
+            "description": "The permissions the MCP server can be given: each API category it can be\nallowed on, with the kinds of operations the API supports on it.",
+            "items": {
+              "$ref": "#/components/schemas/apimcpserverpermission"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "createTime": {
+            "description": "Creation date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "description": "Defines if the MCP server is enabled.",
+            "type": "boolean"
+          },
+          "friendlyName": {
+            "description": "Friendly name of the object.",
+            "example": "Simple name",
+            "type": "string"
+          },
+          "name": {
+            "description": "The internal reference name of the object. It is a sanitized version of Friendly\nName if empty.",
+            "example": "my-simple-policy",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "The namespace of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "oauthApplication": {
+            "$ref": "#/components/schemas/identityref"
+          },
+          "permissions": {
+            "description": "The kinds of operations the MCP server can run, by API category. Anything that\nis not listed is not allowed. The callers can still only do what their own\npermissions allow.",
+            "items": {
+              "$ref": "#/components/schemas/apimcpserverpermission"
+            },
+            "type": "array"
+          },
+          "updateTime": {
+            "description": "Last update date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "friendlyName"
+        ],
+        "type": "object"
+      },
+      "apimcpserverclient": {
+        "description": "Represents OAuth clients connected to the API MCP server.",
+        "properties": {
+          "ID": {
+            "description": "ID is the identifier of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "clientID": {
+            "description": "Client identifier used in OAuth requests.",
+            "example": "my-client",
+            "type": "string"
+          },
+          "clientSecret": {
+            "description": "Client secret associated with the client ID.",
+            "example": "s3cr3t",
+            "type": "string"
+          },
+          "createTime": {
+            "description": "Creation date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "The description of the API MCP server client.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the API MCP server client.",
+            "example": "My Client",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "The namespace of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "oauthClient": {
+            "$ref": "#/components/schemas/identityref"
+          },
+          "parentID": {
+            "description": "The ID of the parent resource.",
+            "example": "6a1dbccfbb0c837c0bf039d5",
+            "readOnly": true,
+            "type": "string"
+          },
+          "redirectURIs": {
+            "description": "List of allowed redirect URIs for the client.",
+            "example": [
+              "https://client.example.com/callback"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updateTime": {
+            "description": "Last update date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientID",
+          "clientSecret",
+          "name",
+          "redirectURIs"
+        ],
+        "type": "object"
+      },
+      "apimcpserverpermission": {
+        "description": "Defines which kinds of operations the API MCP server can run on an API category.\nThe callers can still only do what their own permissions allow.",
+        "properties": {
+          "category": {
+            "description": "The API category, which is the name of the API resource the operations apply to.",
+            "example": "aigateways",
+            "type": "string"
+          },
+          "create": {
+            "description": "Allows the operations that create objects of the category.",
+            "example": false,
+            "type": "boolean"
+          },
+          "delete": {
+            "description": "Allows the operations that delete objects of the category.",
+            "example": false,
+            "type": "boolean"
+          },
+          "modify": {
+            "description": "Allows the operations that modify objects of the category.",
+            "example": false,
+            "type": "boolean"
+          },
+          "read": {
+            "description": "Allows the operations that read objects of the category.",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "type": "object"
+      },
+      "apimcptoolcategory": {
+        "description": "A category of objects of the Proofpoint AI Security REST API, as list_api\nreturns it.",
+        "properties": {
+          "category": {
+            "description": "The name of the category.",
+            "type": "string"
+          },
+          "description": {
+            "description": "The description of the category.",
+            "type": "string"
+          },
+          "verbs": {
+            "description": "what you can do on the category: read, create, modify or delete.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptooldescribe": {
+        "description": "Describe a category of objects of the Proofpoint AI Security REST API: the\noperations you can run on it, with their parameters, and the JSON schema of its\nobjects.",
+        "properties": {
+          "category": {
+            "description": "a category returned by list_api.",
+            "example": "aigateways",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "type": "object"
+      },
+      "apimcptooldescribeoutput": {
+        "description": "The answer of describe_api.",
+        "properties": {
+          "operations": {
+            "description": "The operations the MCP server can run on the category.",
+            "items": {
+              "$ref": "#/components/schemas/apimcptooloperation"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "description": "the JSON schema of the objects: the body of create and update, and what the\nothers return.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptoollist": {
+        "description": "List the categories of objects of the Proofpoint AI Security REST API that the\nadministrator allows this MCP server to use, with what you can do on each. Use\ndescribe_api to learn how to use one.",
+        "properties": {
+          "filter": {
+            "description": "only return the categories whose name or description contains this text,\nignoring case.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptoollistoutput": {
+        "description": "The answer of list_api.",
+        "properties": {
+          "categories": {
+            "description": "The categories the MCP server can use.",
+            "items": {
+              "$ref": "#/components/schemas/apimcptoolcategory"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptooloperation": {
+        "description": "An operation of the Proofpoint AI Security REST API, as describe_api returns it.",
+        "properties": {
+          "deprecated": {
+            "description": "The operation is deprecated.",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "The description of the operation.",
+            "type": "string"
+          },
+          "operation": {
+            "description": "retrieve-many (list), retrieve (get one), create, update or delete.",
+            "type": "string"
+          },
+          "parentCategory": {
+            "description": "the category of the parent object: give its id as parentId.",
+            "type": "string"
+          },
+          "queryParameters": {
+            "description": "The query parameters of the operation.",
+            "items": {
+              "$ref": "#/components/schemas/apimcptoolparameter"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptoolparameter": {
+        "description": "A query parameter of an operation of the Proofpoint AI Security REST API.",
+        "properties": {
+          "description": {
+            "description": "The description of the parameter.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the parameter.",
+            "type": "string"
+          },
+          "schema": {
+            "description": "The JSON schema of the parameter.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptoolread": {
+        "description": "Read objects of the Proofpoint AI Security REST API as yourself: you can only\nread what your own permissions and the administrator allow. Without an id the\nobjects of the category are listed, 25 by default: when the answer has a next\nvalue, give it as after to get the following page.",
+        "properties": {
+          "after": {
+            "description": "when listing: the next value of the previous answer, to get the following page.",
+            "type": "string"
+          },
+          "category": {
+            "description": "the category of the objects.",
+            "example": "aigateways",
+            "type": "string"
+          },
+          "fields": {
+            "description": "the attributes to return for each object. All of them by default, which is\nlarge: give only the ones you need.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filter": {
+            "description": "when listing: a search filter, e.g. name matches 'gateway' or createTime \u003e\n'2025-01-01T00:00:00Z'. Operators are ==, !=, matches, contains, in, \u003c, \u003c=, \u003e,\n\u003e=, combined with and, or and parentheses.",
+            "type": "string"
+          },
+          "id": {
+            "description": "the id of the object to read, update or delete. Without it, read_api lists the\nobjects of the category.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "description": "when listing: the number of objects to return, 25 by default and 100 at most.",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "the namespace to call the API in: /orgs/\u003corg\u003e by default, /orgs/\u003corg\u003e/employees\nfor the access policies, /orgs/\u003corg\u003e/apps/\u003cproject\u003e for the apps.",
+            "type": "string"
+          },
+          "parentCategory": {
+            "description": "for the objects that live in a parent object: the category of the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "the id of the parent object.",
+            "type": "string"
+          },
+          "propagated": {
+            "description": "also return the objects that parent namespaces propagate to the namespace.",
+            "type": "boolean"
+          },
+          "queryParameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "the query parameters of the operation, by name.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "type": "object"
+      },
+      "apimcptoolresponse": {
+        "description": "The answer of the Proofpoint AI Security REST API to read_api or write_api.",
+        "properties": {
+          "body": {
+            "description": "The body of the answer."
+          },
+          "next": {
+            "description": "give it as after to get the next page.",
+            "type": "string"
+          },
+          "status": {
+            "description": "The HTTP status of the answer.",
+            "type": "integer"
+          },
+          "total": {
+            "description": "the number of objects that match, when listing.",
+            "type": "integer"
+          },
+          "truncated": {
+            "description": "the body was cut because it is too large.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "apimcptoolwrite": {
+        "description": "Create, modify or delete an object of the Proofpoint AI Security REST API as\nyourself: you can only do what your own permissions and the administrator allow.\nOnly call it when the user asked for the change.",
+        "properties": {
+          "action": {
+            "description": "Create, Modify or Delete.",
+            "enum": [
+              "Create",
+              "Modify",
+              "Delete"
+            ],
+            "example": "Create"
+          },
+          "body": {
+            "description": "the object to create, or to replace the object with.",
+            "type": "object"
+          },
+          "category": {
+            "description": "the category of the objects.",
+            "example": "aigateways",
+            "type": "string"
+          },
+          "id": {
+            "description": "the id of the object to read, update or delete. Without it, read_api lists the\nobjects of the category.",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "the namespace to call the API in: /orgs/\u003corg\u003e by default, /orgs/\u003corg\u003e/employees\nfor the access policies, /orgs/\u003corg\u003e/apps/\u003cproject\u003e for the apps.",
+            "type": "string"
+          },
+          "parentCategory": {
+            "description": "for the objects that live in a parent object: the category of the parent.",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "the id of the parent object.",
+            "type": "string"
+          },
+          "queryParameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "the query parameters of the operation, by name.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "action",
+          "category"
+        ],
+        "type": "object"
+      },
       "app": {
         "description": "App allow to define a generic application.",
         "properties": {
@@ -4425,18 +4870,20 @@
       "appcomponentprovider": {
         "description": "Represents the provider configuration of an application component.",
         "properties": {
+          "LLMType": {
+            "default": "NotApplicable",
+            "description": "The type of the LLM provider: an LLM Application (`Application`) is used\ndirectly by users, an LLM API (`API`) is called by applications. It must be\n`NotApplicable` on providers that are not LLMs.",
+            "enum": [
+              "Application",
+              "API",
+              "NotApplicable"
+            ],
+            "example": "API"
+          },
           "MCPURL": {
             "description": "The MCP endpoint URL for MCP server providers.",
             "example": "https://mcp.example.com/mcp",
             "type": "string"
-          },
-          "category": {
-            "description": "The category of the provider.",
-            "enum": [
-              "User",
-              "App"
-            ],
-            "example": "User"
           },
           "description": {
             "description": "The description of the provider.",
@@ -4509,7 +4956,7 @@
             "type": "array"
           },
           "providerRef": {
-            "description": "The name of an existing provider to use as the base of this provider. The\nreferenced provider is resolved like any other provider of the namespace.\nHosts, models, model prefixes, category and provider type always come from\nthis app component provider. MCP URL, trusted CA, description, error\ntransformer and lib replace the ones of the referenced provider when set, and\nupstream unsecure is enabled when set on either. Extractors, mappers,\ninjectors and tools are appended to the ones of the referenced provider,\nwhose own host restrictions are dropped. If the referenced provider cannot\nbe found, this app component provider is not rendered.",
+            "description": "The name of an existing provider to use as the base of this provider. The\nreferenced provider is resolved like any other provider of the namespace.\nHosts, models, model prefixes, LLM type and provider type always come from\nthis app component provider. MCP URL, trusted CA, description, error\ntransformer and lib replace the ones of the referenced provider when set, and\nupstream unsecure is enabled when set on either. Extractors, mappers,\ninjectors and tools are appended to the ones of the referenced provider,\nwhose own host restrictions are dropped. If the referenced provider cannot\nbe found, this app component provider is not rendered.",
             "example": "a2a",
             "type": "string"
           },
@@ -4539,7 +4986,8 @@
           }
         },
         "required": [
-          "category"
+          "LLMType",
+          "providerType"
         ],
         "type": "object"
       },
@@ -5172,6 +5620,117 @@
         ],
         "type": "object"
       },
+      "approvalrequest": {
+        "description": "Represents a request to approve or reject an operation held by a moderation.",
+        "properties": {
+          "ID": {
+            "description": "ID is the identifier of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "alertDefinition": {
+            "description": "The alert definition name from the moderation.",
+            "example": "warning-notification",
+            "type": "string"
+          },
+          "approvalTaskID": {
+            "description": "The ID of the task created by apex.",
+            "example": "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10",
+            "type": "string"
+          },
+          "approver": {
+            "default": "Admin",
+            "description": "Who can decide. The caller must always match `approverClaims`. If `Admin`,\nthe caller must also have `approvalrequests:update` in the namespace of the\nrequest.",
+            "enum": [
+              "Admin",
+              "User"
+            ]
+          },
+          "approverClaims": {
+            "description": "The claims copied from the moderation. The caller must match them to decide,\nwhether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
+            "example": [
+              [
+                "email=admin@company.ai"
+              ],
+              [
+                "email=xyz@company.ai"
+              ]
+            ],
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "createTime": {
+            "description": "Creation date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "decidedBy": {
+            "description": "The identity that made the decision. Set by the service on a decision.",
+            "example": "admin@company.ai",
+            "readOnly": true,
+            "type": "string"
+          },
+          "link": {
+            "description": "The fixed link of the approval page.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "namespace": {
+            "description": "The namespace of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "operation": {
+            "description": "A short summary of the operation, for example the tool name. Shown before\nthe roundtrip is available in Loki.",
+            "example": "send_email",
+            "type": "string"
+          },
+          "principal": {
+            "$ref": "#/components/schemas/principal"
+          },
+          "proxyRegion": {
+            "description": "The region of the apex that processed the operation. The roundtrip is\nstored in this region.",
+            "example": "eu-west-1",
+            "type": "string"
+          },
+          "roundtrip": {
+            "$ref": "#/components/schemas/proxyroundtrip"
+          },
+          "roundtripTime": {
+            "description": "The time of the proxy roundtrip. Used to find it in Loki.",
+            "example": "2025-03-22T14:35:00.123456789Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "default": "Pending",
+            "description": "The state of the approval request.",
+            "enum": [
+              "Pending",
+              "Approved",
+              "Rejected"
+            ]
+          },
+          "updateTime": {
+            "description": "Last update date of the object.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "approvalTaskID",
+          "approverClaims",
+          "roundtripTime"
+        ],
+        "type": "object"
+      },
       "appselector": {
         "description": "Represents an app selector used to identify and group workload groups.",
         "properties": {
@@ -5682,8 +6241,8 @@
             "type": "string"
           },
           "moderations": {
-            "description": "The list of moderations to take when the user has access to the provider.",
-            "example": "You must use the company workspace",
+            "deprecated": true,
+            "description": "DEPRECATED Moved to request and response. Setting it is rejected.",
             "items": {
               "$ref": "#/components/schemas/moderation"
             },
@@ -5704,14 +6263,19 @@
             "description": "Propagates the object to all child namespaces. This is always true.",
             "type": "boolean"
           },
-          "type": {
-            "default": "Request",
-            "description": "Choose on what the content policy should apply.",
-            "enum": [
-              "Both",
-              "Request",
-              "Response"
-            ]
+          "request": {
+            "description": "The moderations applied to the request sent to the provider. An empty list\nchecks nothing on the request.",
+            "items": {
+              "$ref": "#/components/schemas/moderation"
+            },
+            "type": "array"
+          },
+          "response": {
+            "description": "The moderations applied to the response returned by the provider. An empty\nlist checks nothing on the response. Warn and RequireApproval are not\nallowed on a response.",
+            "items": {
+              "$ref": "#/components/schemas/moderation"
+            },
+            "type": "array"
           },
           "updateTime": {
             "description": "Last update date of the object.",
@@ -5721,8 +6285,7 @@
           }
         },
         "required": [
-          "friendlyName",
-          "type"
+          "friendlyName"
         ],
         "type": "object"
       },
@@ -6687,6 +7250,11 @@
             "description": "The user-defined import label that allows the system to group resources from the\nsame import operation.",
             "type": "string"
           },
+          "multiRegion": {
+            "description": "Whether the data sink is exported per region: its run IDs and its keys\nhave the region of the export service, and any region of the organization\ncan export it. Set when the data sink is created. When it is not set, the\nrun IDs and the keys have no region, and only the default region exports\nthe data sink.",
+            "readOnly": true,
+            "type": "boolean"
+          },
           "name": {
             "description": "The internal reference name of the object. It is a sanitized version of Friendly\nName if empty.",
             "example": "my-simple-policy",
@@ -6944,6 +7512,14 @@
             "readOnly": true,
             "type": "string"
           },
+          "completedRegions": {
+            "description": "The regions of the export service that exported the whole range. The\nbackfill is Completed when every region of the organization is in the list\n(only the default region for a data sink that exists from before the data\nrealms). Each export service adds its own region; the others stay. Set by\nthe export service.",
+            "example": "[\"us-east-2\"]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "createTime": {
             "description": "Creation date of the object.",
             "format": "date-time",
@@ -7147,6 +7723,11 @@
             "description": "The start of the exported range in event time, UTC, inclusive.",
             "example": "2026-10-01T00:00:00Z",
             "format": "date-time",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region of the export service that ran the export, part of the run\nidentity. Empty for the runs of the data sinks that exist from before the\ndata realms.",
+            "example": "us-east-2",
             "type": "string"
           },
           "revision": {
@@ -8219,6 +8800,42 @@
         "required": [
           "key",
           "operator"
+        ],
+        "type": "object"
+      },
+      "entraadminconsent": {
+        "description": "Computes the URLs where an Entra administrator grants the shared Entra\napplications access to the tenant of an Entra source.",
+        "properties": {
+          "consentURLs": {
+            "description": "The Entra admin consent URLs to visit in order: the Entra API application\nfirst, as it creates the application in the tenant, then each Entra client\napplication, to grant it access to the Entra API application.",
+            "example": [
+              "https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=00000000-0000-0000-0000-000000000000"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "redirectURI": {
+            "description": "The absolute URL Entra redirects the administrator to after each consent.\nIt must be registered as a redirect URI on every Entra application.",
+            "example": "https://console.acuvity.ai/administration/integrations/entrasources/consent",
+            "type": "string"
+          },
+          "sourceID": {
+            "description": "The ID of the Entra source to grant the admin consent for.",
+            "example": "6853b3bc9e3d3b0001a3f2c1",
+            "type": "string"
+          },
+          "state": {
+            "description": "The random value Entra echoes back once the administrator answered, on\nevery consent. The caller must compare it with this value to accept the\nredirections.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirectURI",
+          "sourceID"
         ],
         "type": "object"
       },
@@ -11279,6 +11896,80 @@
         ],
         "type": "object"
       },
+      "mcptoolchange": {
+        "description": "Holds one field of an MCP tool, or one item of a list in the tool, that differs\nfrom the baseline.",
+        "properties": {
+          "hunks": {
+            "description": "The blocks of lines that differ. Only set when the kind is Modified and the\nvalue type is String or Object. A Modified String or Object without hunks\nshows no changed lines, or is too large to compare line by line. An Object is\ncompared as JSON with its keys sorted, indented by two spaces, and with no\ncharacter escaped that JSON allows as is, such as \u003c, \u0026 or U+2028.",
+            "items": {
+              "$ref": "#/components/schemas/mcptoolhunk"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "description": "How the value differs, measured from the baseline to the live tools list. Added\nmeans it is only in the live tools list, Removed means it is only in the\nbaseline, and Modified means it is in both and differs.",
+            "enum": [
+              "Added",
+              "Removed",
+              "Modified"
+            ],
+            "example": "Modified"
+          },
+          "path": {
+            "description": "Where the change is, as a JSON Pointer into the tool. An item of a list that has\nnames is addressed by its name, so /arguments/units is the argument named units.\nA slash in a name is written as ~1 and a tilde as ~0.",
+            "example": "/arguments/units/description",
+            "type": "string"
+          },
+          "valueType": {
+            "description": "The type of the value at the path, using the JSON type names. Lets the UI pick\nhow to draw the change without reading the value first.",
+            "enum": [
+              "String",
+              "Number",
+              "Boolean",
+              "Object",
+              "Array"
+            ],
+            "example": "String"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "valueType"
+        ],
+        "type": "object"
+      },
+      "mcptooldrift": {
+        "description": "Holds how a single MCP tool differs between the live tools list and the\nbaseline.",
+        "properties": {
+          "changes": {
+            "description": "The fields of the tool that differ between the baseline and the live tools\nlist. Only set when the kind is Modified.",
+            "items": {
+              "$ref": "#/components/schemas/mcptoolchange"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "description": "How the tool differs, measured from the baseline to the live tools list. Added\nmeans the tool is only in the live tools list, Removed means it is only in the\nbaseline, and Modified means it is in both and something differs.",
+            "enum": [
+              "Added",
+              "Removed",
+              "Modified"
+            ],
+            "example": "Modified"
+          },
+          "name": {
+            "description": "The name of the tool this drift corresponds to. When the tools list has\nmore than one tool with the same name, the first keeps its name and the\nothers are named name#N. N is the position of the tool among the tools\nwith that name, counted from 1 in the tools array of this snapshot. The\nUI finds the tool by counting N tools with that name in that array.",
+            "example": "get_weather",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object"
+      },
       "mcptoolextraction": {
         "description": "Holds the analyzer findings for a single MCP tool in a drifted snapshot.",
         "properties": {
@@ -11289,6 +11980,67 @@
             "description": "The name of the tool this extraction corresponds to.",
             "example": "Walmart_GetProductDetails",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "mcptoolhunk": {
+        "description": "Holds one block of changed lines of a text field of an MCP tool.",
+        "properties": {
+          "newLines": {
+            "description": "The number of changed lines in the live text. It is 0 when lines were only\nremoved.",
+            "example": 2,
+            "type": "integer"
+          },
+          "newRanges": {
+            "description": "The changed characters on the live lines of the hunk. Only set when the hunk\nhas as many live lines as baseline lines.",
+            "items": {
+              "$ref": "#/components/schemas/mcptoolrange"
+            },
+            "type": "array"
+          },
+          "newStart": {
+            "description": "The number of the first changed line in the live text. The first line is 1.",
+            "example": 2,
+            "type": "integer"
+          },
+          "oldLines": {
+            "description": "The number of changed lines in the baseline text. It is 0 when lines were only\nadded.",
+            "example": 1,
+            "type": "integer"
+          },
+          "oldRanges": {
+            "description": "The changed characters on the baseline lines of the hunk. Only set when the\nhunk has as many baseline lines as live lines.",
+            "items": {
+              "$ref": "#/components/schemas/mcptoolrange"
+            },
+            "type": "array"
+          },
+          "oldStart": {
+            "description": "The number of the first changed line in the baseline text. The first line is 1.",
+            "example": 2,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "mcptoolrange": {
+        "description": "Holds the changed characters of one line of a text field of an MCP tool.",
+        "properties": {
+          "end": {
+            "description": "The position just after the last changed character in the line. It is not part\nof the range. Positions count UTF-16 code units, like a JavaScript string.",
+            "example": 29,
+            "type": "integer"
+          },
+          "line": {
+            "description": "The number of the line in its text. The first line is 1.",
+            "example": 2,
+            "type": "integer"
+          },
+          "start": {
+            "description": "The position of the first changed character in the line. It is part of the\nrange. The first position is 0. Positions count UTF-16 code units, like a\nJavaScript string.",
+            "example": 24,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -11431,6 +12183,11 @@
             "readOnly": true,
             "type": "string"
           },
+          "approveToolsHash": {
+            "description": "Approves the live tools list. Must equal the toolsHash the caller reviewed.\nNever stored.",
+            "example": "a1b2c3d4",
+            "type": "string"
+          },
           "connectorHash": {
             "description": "The hash of the resolved connector at the time of the snapshot. Used to\ndistinguish upstream drift from connector configuration changes.",
             "readOnly": true,
@@ -11454,6 +12211,16 @@
             },
             "type": "array"
           },
+          "driftStatus": {
+            "default": "InSync",
+            "description": "The review state of the live tools list. InSync when it equals the baseline,\nPendingReview when it differs and no admin dealt with it, Ignored when an admin\nchose to ignore this exact difference.",
+            "enum": [
+              "InSync",
+              "PendingReview",
+              "Ignored"
+            ],
+            "readOnly": true
+          },
           "drifted": {
             "description": "Whether the live tools list diverges from the baseline.",
             "type": "boolean"
@@ -11466,6 +12233,22 @@
           "gatewayName": {
             "description": "The Name of the AI gateway this snapshot belongs to.",
             "example": "my-ai-gateway",
+            "type": "string"
+          },
+          "ignoreToolsHash": {
+            "description": "Ignores the live tools list. Must equal the toolsHash the caller reviewed.\nNever stored.",
+            "example": "a1b2c3d4",
+            "type": "string"
+          },
+          "ignoredAt": {
+            "description": "When the live tools list was ignored.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "ignoredBy": {
+            "description": "Who ignored the live tools list.",
+            "readOnly": true,
             "type": "string"
           },
           "lastFetchedAt": {
@@ -11487,6 +12270,14 @@
             "description": "The raw tools list as fetched from upstream, sent by the gateway on create.",
             "type": "string"
           },
+          "toolDrifts": {
+            "description": "How each tool differs between the live tools list and the baseline. Empty when\nthe snapshot is not in a drifted state.",
+            "items": {
+              "$ref": "#/components/schemas/mcptooldrift"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
           "toolExtractions": {
             "description": "Per-tool analyzer findings from running each drifted tool through the\nanalyzers. Populated only when the snapshot is in a drifted state.",
             "items": {
@@ -11500,6 +12291,11 @@
               "$ref": "#/components/schemas/tool"
             },
             "type": "array"
+          },
+          "toolsHash": {
+            "description": "The hash of the live tools list. The caller sends it back to approve or ignore\nexactly the list it reviewed.",
+            "readOnly": true,
+            "type": "string"
           },
           "updateTime": {
             "description": "Last update date of the object.",
@@ -11773,6 +12569,7 @@
             "enum": [
               "Warn",
               "Block",
+              "RequireApproval",
               "None"
             ],
             "example": "Warn"
@@ -11780,6 +12577,42 @@
           "alertDefinition": {
             "description": "The definition to use for alerting.",
             "type": "string"
+          },
+          "approvalMode": {
+            "default": "NotApplicable",
+            "description": "Whether a person is interactively waiting for the approval. Only\n`ClientInteractive`\nmoderations send the approval link. Must be `ClientInteractive` or\n`ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable`\notherwise.",
+            "enum": [
+              "ClientInteractive",
+              "ClientNonInteractive",
+              "NotApplicable"
+            ]
+          },
+          "approver": {
+            "default": "NotApplicable",
+            "description": "Who can approve the operation. Must be `Admin` or `User` when `action` is\n`RequireApproval`, and `NotApplicable` otherwise. The caller must always match\n`approverClaims`. If `Admin`, the caller must also have\n`approvalrequests:update` in the namespace of the request.",
+            "enum": [
+              "Admin",
+              "User",
+              "NotApplicable"
+            ]
+          },
+          "approverClaims": {
+            "description": "The claims of the users who can approve the operation. Required when\n`action` is `RequireApproval`, whether `approver` is `User` or `Admin`.\nThe claims are an OR of ANDs.",
+            "example": [
+              [
+                "email=admin@company.ai"
+              ],
+              [
+                "email=xyz@company.ai"
+              ]
+            ],
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
           },
           "link": {
             "description": "Sets an optional link to reference a document with more explanation on the\nmoderation.",
@@ -11792,7 +12625,7 @@
             "type": "string"
           },
           "message": {
-            "description": "The message if the moderation action is warn or block.",
+            "description": "The message if the moderation action is warn, block or require approval.",
             "example": "This is not safe for work place (NSFW)",
             "type": "string"
           },
@@ -12175,6 +13008,10 @@
             "readOnly": true,
             "type": "string"
           },
+          "Logo": {
+            "description": "A custom organization logo displayed on the Apex-injected Consent, Warn,\nBlock, and Redact notifications, stored as a base64-encoded PNG, JPEG, or\nGIF data URL. The decoded image must be 56 KiB or smaller, at least 24\npixels tall (48 pixels recommended), and must not exceed 4 megapixels.\nSet this to an empty string to clear the logo.",
+            "type": "string"
+          },
           "accessPolicy": {
             "description": "The rego policy that decides if the incoming request can access the\nprovider. If this empty, the dynamic policy transpiled from\nAccessPolicies API objects will be used by Apexes. If set however,\neverything computed by API objects are ignored and this becomes the final\npolicy.",
             "type": "string"
@@ -12184,7 +13021,7 @@
             "type": "boolean"
           },
           "askConsent": {
-            "description": "Ask the user of web applications for consent before accessing a monitored\nprovider, using an html splash screen the first time they connect. If\nthis is not set, the users of the providers can still figure out the\nprovider is monitored. This is a courtesy and not a security feature.",
+            "description": "Ask users of web applications for consent before accessing a monitored\nprovider. After the first acceptance, ask again at the configured consent\nreminder interval. If no interval is set, ask only once. This is a courtesy\nand not a security feature.",
             "type": "boolean"
           },
           "assignPolicy": {
@@ -12194,6 +13031,10 @@
           "consentMessage": {
             "description": "If set, defines the message that will be shown to the user during the consent\nacceptance. If empty a default message will be used.",
             "type": "string"
+          },
+          "consentReminderIntervalDays": {
+            "description": "Number of days after consent acceptance before users are asked to accept\nagain. Leave empty to ask only once.",
+            "type": "integer"
           },
           "contentPolicy": {
             "description": "The policy that decides how to handle the request content, once access\nhas been granted by accessPolicy and the content analysis was performed.\nIf this empty, the dynamic policy transpiled from AccessPolicies API\nobjects will be used by Apexes. If set however, everything computed by\nAPI objects are ignored and this becomes the final policy.",
@@ -13321,6 +14162,16 @@
             "readOnly": true,
             "type": "string"
           },
+          "LLMType": {
+            "default": "NotApplicable",
+            "description": "The type of the LLM provider: an LLM Application (`Application`) is used\ndirectly by users, an LLM API (`API`) is called by applications. It must be\n`NotApplicable` on providers that are not LLMs.",
+            "enum": [
+              "Application",
+              "API",
+              "NotApplicable"
+            ],
+            "example": "API"
+          },
           "MCPURL": {
             "description": "The MCP endpoint URL for MCP server providers.",
             "example": "https://mcp.example.com/mcp",
@@ -13328,14 +14179,6 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/providercapabilities"
-          },
-          "category": {
-            "description": "The category of the provider.",
-            "enum": [
-              "User",
-              "App"
-            ],
-            "example": "User"
           },
           "createTime": {
             "description": "Creation date of the object.",
@@ -13488,6 +14331,15 @@
             },
             "type": "array"
           },
+          "toolsApprovedAt": {
+            "description": "When the current tools list was approved. Empty if nobody approved it.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "toolsApprovedBy": {
+            "description": "Who approved the current tools list. Empty if nobody did.",
+            "type": "string"
+          },
           "trustedCA": {
             "description": "If set, additionally trust the Certificate Authorities from the PEM data. This\nis useful when working on a custom provider using a self signed CA chain.",
             "type": "string"
@@ -13508,8 +14360,9 @@
           }
         },
         "required": [
-          "category",
+          "LLMType",
           "friendlyName",
+          "providerType",
           "status"
         ],
         "type": "object"
@@ -13897,13 +14750,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "providerCategory": {
-            "description": "Category of provider to filter by.",
-            "enum": [
-              "User",
-              "App"
-            ]
-          },
           "providerNames": {
             "description": "List of specific provider names to filter by.",
             "items": {
@@ -14138,6 +14984,11 @@
             "description": "Annotations carried alongside the content, like the conversation ID. They are\nset during extraction, passed to the analysis and kept on what it produces.",
             "type": "object"
           },
+          "approvalTaskID": {
+            "description": "The ID of the task that apex created when it held the operation for approval.\nIt links this object to its approval request.",
+            "example": "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10",
+            "type": "string"
+          },
           "client": {
             "description": "The client used to send the request.",
             "example": "curl",
@@ -14153,11 +15004,14 @@
             "type": "boolean"
           },
           "decision": {
-            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
+            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nPendingApproval means apex holds the operation after creating an\napproval request. Apex forwards the operation after approval, whether it replays\nthe held operation or the caller sends it again.\nApproved means the operation was held as PendingApproval and then approved, so\napex forwarded it.\nDeclined means the operation was held as PendingApproval and then declined.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
             "enum": [
               "Deny",
               "Allow",
               "Ask",
+              "PendingApproval",
+              "Declined",
+              "Approved",
               "Report",
               "Bypassed",
               "ForbiddenUser",
@@ -16995,6 +17849,15 @@
           "identifiable": {
             "description": "The identifiable content to validate.",
             "type": "object"
+          },
+          "operation": {
+            "default": "None",
+            "description": "With Create, the transient attributes are validated too. With Update, only\nthe ones that are set.",
+            "enum": [
+              "None",
+              "Create",
+              "Update"
+            ]
           },
           "restName": {
             "description": "Identity REST name.",
@@ -20683,6 +21546,291 @@
         ]
       }
     },
+    "/apimcpserverclients/{id}": {
+      "delete": {
+        "description": "Delete an API MCP Server Client given its identifier.",
+        "operationId": "delete-APIMCPServerClient",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserverclient"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "get": {
+        "description": "Retrieve an API MCP Server Client given its identifier.",
+        "operationId": "get-APIMCPServerClient",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserverclient"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "description": "Update an API MCP Server Client given its identifier.",
+        "operationId": "update-APIMCPServerClient",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/apimcpserverclient"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserverclient"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/apimcpservers": {
+      "get": {
+        "description": "List all available API MCP servers.",
+        "operationId": "get-all-APIMCPServers",
+        "parameters": [
+          {
+            "description": "This is an example.",
+            "example": "hello == world",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/apimcpserver"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "post": {
+        "description": "Creates a new API MCP server.",
+        "operationId": "create-APIMCPServer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/apimcpserver"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserver"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/apimcpservers/{id}": {
+      "delete": {
+        "description": "Delete the API MCP Server given its identifier.",
+        "operationId": "delete-APIMCPServer",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserver"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "get": {
+        "description": "Retrieve the API MCP Server given its identifier.",
+        "operationId": "get-APIMCPServer",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserver"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "description": "Update the API MCP Server given its identifier.",
+        "operationId": "update-APIMCPServer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/apimcpserver"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserver"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/apimcpservers/{id}/apimcpserverclients": {
+      "get": {
+        "description": "Retrieves the list of clients for this API MCP server.",
+        "operationId": "get-all-APIMCPServerClients-in-apimcpserver",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/apimcpserverclient"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Creates a new client for this API MCP server.",
+        "operationId": "create-APIMCPServerClient-in-apimcpserver",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/apimcpserverclient"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apimcpserverclient"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
     "/appagentconfs": {
       "get": {
         "description": "List all available appagentconf.",
@@ -21061,6 +22209,130 @@
           }
         }
       ]
+    },
+    "/approvalrequests": {
+      "get": {
+        "description": "List all available approval requests.",
+        "operationId": "get-all-ApprovalRequests",
+        "parameters": [
+          {
+            "description": "This is an example.",
+            "example": "hello == world",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/approvalrequest"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "notification"
+        ]
+      },
+      "post": {
+        "description": "Creates a new approval request.",
+        "operationId": "create-ApprovalRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approvalrequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/approvalrequest"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "notification"
+        ]
+      }
+    },
+    "/approvalrequests/{id}": {
+      "get": {
+        "description": "Retrieves the approval request with the given ID.",
+        "operationId": "get-ApprovalRequest",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/approvalrequest"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "notification"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "description": "Updates the approval request with the given ID.",
+        "operationId": "update-ApprovalRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approvalrequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/approvalrequest"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "notification"
+        ]
+      }
     },
     "/apps": {
       "get": {
@@ -23152,6 +24424,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/endpointpolicy"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/entraadminconsents": {
+      "post": {
+        "description": "Computes the Entra admin consent URLs for an Entra source.",
+        "operationId": "create-EntraAdminConsent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/entraadminconsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/entraadminconsent"
                 }
               }
             },
@@ -25778,7 +27081,36 @@
             "type": "string"
           }
         }
-      ]
+      ],
+      "put": {
+        "description": "Approves or ignores the live tools list of the MCP tool snapshot with the given\nID. Exactly one of approveToolsHash and ignoreToolsHash must be set.",
+        "operationId": "update-MCPToolSnapshot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mcptoolsnapshot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mcptoolsnapshot"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "core"
+        ]
+      }
     },
     "/metriclabelvalues": {
       "post": {

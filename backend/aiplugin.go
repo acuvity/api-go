@@ -749,7 +749,7 @@ func (o *AIPlugin) DeepCopyInto(out *AIPlugin) {
 	*out = *target.(*AIPlugin)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AIPlugin) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
