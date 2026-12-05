@@ -21,8 +21,39 @@ const (
 	// ModerationActionNone represents the value None.
 	ModerationActionNone ModerationActionValue = "None"
 
+	// ModerationActionRequireApproval represents the value RequireApproval.
+	ModerationActionRequireApproval ModerationActionValue = "RequireApproval"
+
 	// ModerationActionWarn represents the value Warn.
 	ModerationActionWarn ModerationActionValue = "Warn"
+)
+
+// ModerationApprovalModeValue represents the possible values for attribute "approvalMode".
+type ModerationApprovalModeValue string
+
+const (
+	// ModerationApprovalModeClientInteractive represents the value ClientInteractive.
+	ModerationApprovalModeClientInteractive ModerationApprovalModeValue = "ClientInteractive"
+
+	// ModerationApprovalModeClientNonInteractive represents the value ClientNonInteractive.
+	ModerationApprovalModeClientNonInteractive ModerationApprovalModeValue = "ClientNonInteractive"
+
+	// ModerationApprovalModeNotApplicable represents the value NotApplicable.
+	ModerationApprovalModeNotApplicable ModerationApprovalModeValue = "NotApplicable"
+)
+
+// ModerationApproverValue represents the possible values for attribute "approver".
+type ModerationApproverValue string
+
+const (
+	// ModerationApproverAdmin represents the value Admin.
+	ModerationApproverAdmin ModerationApproverValue = "Admin"
+
+	// ModerationApproverNotApplicable represents the value NotApplicable.
+	ModerationApproverNotApplicable ModerationApproverValue = "NotApplicable"
+
+	// ModerationApproverUser represents the value User.
+	ModerationApproverUser ModerationApproverValue = "User"
 )
 
 // Moderation represents the model of a moderation
@@ -33,6 +64,24 @@ type Moderation struct {
 	// The definition to use for alerting.
 	AlertDefinition string `json:"alertDefinition" msgpack:"alertDefinition" bson:"alertdefinition" mapstructure:"alertDefinition,omitempty"`
 
+	// Whether a person is interactively waiting for the approval. Only
+	// `ClientInteractive`
+	// moderations send the approval link. Must be `ClientInteractive` or
+	// `ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable`
+	// otherwise.
+	ApprovalMode ModerationApprovalModeValue `json:"approvalMode" msgpack:"approvalMode" bson:"approvalmode" mapstructure:"approvalMode,omitempty"`
+
+	// Who can approve the operation. Must be `Admin` or `User` when `action` is
+	// `RequireApproval`, and `NotApplicable` otherwise. The caller must always match
+	// `approverClaims`. If `Admin`, the caller must also have
+	// `approvalrequests:update` in the namespace of the request.
+	Approver ModerationApproverValue `json:"approver" msgpack:"approver" bson:"approver" mapstructure:"approver,omitempty"`
+
+	// The claims of the users who can approve the operation. Required when
+	// `action` is `RequireApproval`, whether `approver` is `User` or `Admin`.
+	// The claims are an OR of ANDs.
+	ApproverClaims [][]string `json:"approverClaims" msgpack:"approverClaims" bson:"approverclaims" mapstructure:"approverClaims,omitempty"`
+
 	// Sets an optional link to reference a document with more explanation on the
 	// moderation.
 	Link string `json:"link,omitempty" msgpack:"link,omitempty" bson:"link,omitempty" mapstructure:"link,omitempty"`
@@ -41,7 +90,7 @@ type Moderation struct {
 	// text is used when rendering the link.
 	LinkText string `json:"linkText,omitempty" msgpack:"linkText,omitempty" bson:"linktext,omitempty" mapstructure:"linkText,omitempty"`
 
-	// The message if the moderation action is warn or block.
+	// The message if the moderation action is warn, block or require approval.
 	Message string `json:"message" msgpack:"message" bson:"message" mapstructure:"message,omitempty"`
 
 	// The predicate expression for the moderation to be triggered.
@@ -57,8 +106,11 @@ type Moderation struct {
 func NewModeration() *Moderation {
 
 	return &Moderation{
-		ModelVersion: 1,
-		Action:       ModerationActionNone,
+		ModelVersion:   1,
+		Action:         ModerationActionNone,
+		ApprovalMode:   ModerationApprovalModeNotApplicable,
+		Approver:       ModerationApproverNotApplicable,
+		ApproverClaims: [][]string{},
 	}
 }
 func (o *Moderation) Identity() elemental.Identity {
@@ -85,6 +137,9 @@ func (o *Moderation) GetBSON() (any, error) {
 
 	s.Action = o.Action
 	s.AlertDefinition = o.AlertDefinition
+	s.ApprovalMode = o.ApprovalMode
+	s.Approver = o.Approver
+	s.ApproverClaims = o.ApproverClaims
 	s.Link = o.Link
 	s.LinkText = o.LinkText
 	s.Message = o.Message
@@ -109,6 +164,9 @@ func (o *Moderation) SetBSON(raw bson.Raw) error {
 
 	o.Action = s.Action
 	o.AlertDefinition = s.AlertDefinition
+	o.ApprovalMode = s.ApprovalMode
+	o.Approver = s.Approver
+	o.ApproverClaims = s.ApproverClaims
 	o.Link = s.Link
 	o.LinkText = s.LinkText
 	o.Message = s.Message
@@ -190,7 +248,7 @@ func (o *Moderation) DeepCopyInto(out *Moderation) {
 	*out = *target.(*Moderation)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Moderation) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -202,7 +260,19 @@ func (o *Moderation) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("action", string(o.Action), []string{"Warn", "Block", "None"}, false); err != nil {
+	if err := elemental.ValidateStringInList("action", string(o.Action), []string{"Warn", "Block", "RequireApproval", "None"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	if err := elemental.ValidateStringInList("approvalMode", string(o.ApprovalMode), []string{"ClientInteractive", "ClientNonInteractive", "NotApplicable"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	if err := elemental.ValidateStringInList("approver", string(o.Approver), []string{"Admin", "User", "NotApplicable"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	if err := ValidateTagsExpression("approverClaims", o.ApproverClaims); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -261,6 +331,12 @@ func (o *Moderation) ValueForAttribute(name string) any {
 		return o.Action
 	case "alertDefinition":
 		return o.AlertDefinition
+	case "approvalMode":
+		return o.ApprovalMode
+	case "approver":
+		return o.Approver
+	case "approverClaims":
+		return o.ApproverClaims
 	case "link":
 		return o.Link
 	case "linkText":
@@ -279,7 +355,7 @@ func (o *Moderation) ValueForAttribute(name string) any {
 // ModerationAttributesMap represents the map of attribute for Moderation.
 var ModerationAttributesMap = map[string]elemental.AttributeSpecification{
 	"Action": {
-		AllowedChoices: []string{"Warn", "Block", "None"},
+		AllowedChoices: []string{"Warn", "Block", "RequireApproval", "None"},
 		BSONFieldName:  "action",
 		ConvertedName:  "Action",
 		DefaultValue:   ModerationActionNone,
@@ -299,6 +375,48 @@ var ModerationAttributesMap = map[string]elemental.AttributeSpecification{
 		Name:           "alertDefinition",
 		Stored:         true,
 		Type:           "string",
+	},
+	"ApprovalMode": {
+		AllowedChoices: []string{"ClientInteractive", "ClientNonInteractive", "NotApplicable"},
+		BSONFieldName:  "approvalmode",
+		ConvertedName:  "ApprovalMode",
+		DefaultValue:   ModerationApprovalModeNotApplicable,
+		Description: `Whether a person is interactively waiting for the approval. Only
+` + "`" + `ClientInteractive` + "`" + `
+moderations send the approval link. Must be ` + "`" + `ClientInteractive` + "`" + ` or
+` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + `
+otherwise.`,
+		Exposed: true,
+		Name:    "approvalMode",
+		Stored:  true,
+		Type:    "enum",
+	},
+	"Approver": {
+		AllowedChoices: []string{"Admin", "User", "NotApplicable"},
+		BSONFieldName:  "approver",
+		ConvertedName:  "Approver",
+		DefaultValue:   ModerationApproverNotApplicable,
+		Description: `Who can approve the operation. Must be ` + "`" + `Admin` + "`" + ` or ` + "`" + `User` + "`" + ` when ` + "`" + `action` + "`" + ` is
+` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + ` otherwise. The caller must always match
+` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `, the caller must also have
+` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the request.`,
+		Exposed: true,
+		Name:    "approver",
+		Stored:  true,
+		Type:    "enum",
+	},
+	"ApproverClaims": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "approverclaims",
+		ConvertedName:  "ApproverClaims",
+		Description: `The claims of the users who can approve the operation. Required when
+` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `.
+The claims are an OR of ANDs.`,
+		Exposed: true,
+		Name:    "approverClaims",
+		Stored:  true,
+		SubType: "[][]string",
+		Type:    "external",
 	},
 	"Link": {
 		AllowedChoices: []string{},
@@ -326,7 +444,7 @@ text is used when rendering the link.`,
 		AllowedChoices: []string{},
 		BSONFieldName:  "message",
 		ConvertedName:  "Message",
-		Description:    `The message if the moderation action is warn or block.`,
+		Description:    `The message if the moderation action is warn, block or require approval.`,
 		Exposed:        true,
 		Name:           "message",
 		Stored:         true,
@@ -358,7 +476,7 @@ text is used when rendering the link.`,
 // ModerationLowerCaseAttributesMap represents the map of attribute for Moderation.
 var ModerationLowerCaseAttributesMap = map[string]elemental.AttributeSpecification{
 	"action": {
-		AllowedChoices: []string{"Warn", "Block", "None"},
+		AllowedChoices: []string{"Warn", "Block", "RequireApproval", "None"},
 		BSONFieldName:  "action",
 		ConvertedName:  "Action",
 		DefaultValue:   ModerationActionNone,
@@ -378,6 +496,48 @@ var ModerationLowerCaseAttributesMap = map[string]elemental.AttributeSpecificati
 		Name:           "alertDefinition",
 		Stored:         true,
 		Type:           "string",
+	},
+	"approvalmode": {
+		AllowedChoices: []string{"ClientInteractive", "ClientNonInteractive", "NotApplicable"},
+		BSONFieldName:  "approvalmode",
+		ConvertedName:  "ApprovalMode",
+		DefaultValue:   ModerationApprovalModeNotApplicable,
+		Description: `Whether a person is interactively waiting for the approval. Only
+` + "`" + `ClientInteractive` + "`" + `
+moderations send the approval link. Must be ` + "`" + `ClientInteractive` + "`" + ` or
+` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + `
+otherwise.`,
+		Exposed: true,
+		Name:    "approvalMode",
+		Stored:  true,
+		Type:    "enum",
+	},
+	"approver": {
+		AllowedChoices: []string{"Admin", "User", "NotApplicable"},
+		BSONFieldName:  "approver",
+		ConvertedName:  "Approver",
+		DefaultValue:   ModerationApproverNotApplicable,
+		Description: `Who can approve the operation. Must be ` + "`" + `Admin` + "`" + ` or ` + "`" + `User` + "`" + ` when ` + "`" + `action` + "`" + ` is
+` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + ` otherwise. The caller must always match
+` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `, the caller must also have
+` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the request.`,
+		Exposed: true,
+		Name:    "approver",
+		Stored:  true,
+		Type:    "enum",
+	},
+	"approverclaims": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "approverclaims",
+		ConvertedName:  "ApproverClaims",
+		Description: `The claims of the users who can approve the operation. Required when
+` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `.
+The claims are an OR of ANDs.`,
+		Exposed: true,
+		Name:    "approverClaims",
+		Stored:  true,
+		SubType: "[][]string",
+		Type:    "external",
 	},
 	"link": {
 		AllowedChoices: []string{},
@@ -405,7 +565,7 @@ text is used when rendering the link.`,
 		AllowedChoices: []string{},
 		BSONFieldName:  "message",
 		ConvertedName:  "Message",
-		Description:    `The message if the moderation action is warn or block.`,
+		Description:    `The message if the moderation action is warn, block or require approval.`,
 		Exposed:        true,
 		Name:           "message",
 		Stored:         true,
@@ -435,11 +595,14 @@ text is used when rendering the link.`,
 }
 
 type mongoAttributesModeration struct {
-	Action          ModerationActionValue `bson:"action"`
-	AlertDefinition string                `bson:"alertdefinition"`
-	Link            string                `bson:"link,omitempty"`
-	LinkText        string                `bson:"linktext,omitempty"`
-	Message         string                `bson:"message"`
-	Predicates      []*Predicate          `bson:"predicates"`
-	Redact          bool                  `bson:"redact"`
+	Action          ModerationActionValue       `bson:"action"`
+	AlertDefinition string                      `bson:"alertdefinition"`
+	ApprovalMode    ModerationApprovalModeValue `bson:"approvalmode"`
+	Approver        ModerationApproverValue     `bson:"approver"`
+	ApproverClaims  [][]string                  `bson:"approverclaims"`
+	Link            string                      `bson:"link,omitempty"`
+	LinkText        string                      `bson:"linktext,omitempty"`
+	Message         string                      `bson:"message"`
+	Predicates      []*Predicate                `bson:"predicates"`
+	Redact          bool                        `bson:"redact"`
 }

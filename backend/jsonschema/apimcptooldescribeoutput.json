@@ -1,0 +1,31 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Describe Output",
+  "$friendlyNamePlural": "API MCP Tool Describe Outputs",
+  "$modelName": "APIMCPToolDescribeOutput",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptooldescribeoutputs",
+  "$modelRestName": "apimcptooldescribeoutput",
+  "additionalProperties": false,
+  "description": "The answer of describe_api.",
+  "properties": {
+    "operations": {
+      "$friendlyName": "Operations",
+      "description": "The operations the MCP server can run on the category.",
+      "items": {
+        "$ref": "apimcptooloperation.json"
+      },
+      "title": "operations",
+      "type": "array"
+    },
+    "schema": {
+      "$friendlyName": "Schema",
+      "description": "the JSON schema of the objects: the body of create and update, and what the others return.",
+      "title": "schema",
+      "type": "object"
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolDescribeOutput",
+  "type": "object"
+}

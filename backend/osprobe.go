@@ -520,7 +520,7 @@ func (o *OSProbe) DeepCopyInto(out *OSProbe) {
 	*out = *target.(*OSProbe)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *OSProbe) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -541,6 +541,11 @@ func (o *OSProbe) Validate() error {
 	}
 
 	if err := elemental.ValidateStringInList("type", string(o.Type), []string{"App", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	// Custom object validation.
+	if err := ValidateOSProbe(o); err != nil {
 		errors = errors.Append(err)
 	}
 

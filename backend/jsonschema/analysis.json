@@ -73,6 +73,19 @@
         "null"
       ]
     },
+    "features": {
+      "$friendlyName": "Features",
+      "$readOnly": true,
+      "description": "The entitlements the organization has, set from its admin org: each entitlement attribute that is true, lowercased and without its prefix (entitlementScanCloud is scancloud). The pipelines decide what to do with them.",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": "features",
+      "type": "array"
+    },
     "index": {
       "$friendlyName": "Index",
       "description": "Which message this is in a multi-turn payload. Analyses run in parallel, so this is what puts the history back in order. Always sent: index 0 is a position, and an absent one means the order is unknown.",

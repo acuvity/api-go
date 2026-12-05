@@ -157,6 +157,16 @@
       "title": "rangeStart",
       "type": "string"
     },
+    "region": {
+      "$creationOnly": true,
+      "$friendlyName": "Region",
+      "description": "The region of the export service that ran the export, part of the run identity. Empty for the runs of the data sinks that exist from before the data realms.",
+      "title": "region",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "revision": {
       "$friendlyName": "Revision",
       "description": "The data sink revision the run uses. The export service may update it when restarting a failed run with corrected configuration.",

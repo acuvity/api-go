@@ -70,6 +70,11 @@
             "description": "The namespace of the alert definition.",
             "type": "string"
           },
+          "link": {
+            "description": "An optional link to open from the notification. If not set, the sinks link to\nthe alert.",
+            "example": "https://app.acuvity.ai/approvals",
+            "type": "string"
+          },
           "principal": {
             "$ref": "#/components/schemas/principal"
           },
@@ -1092,6 +1097,11 @@
             "description": "Annotations carried alongside the content, like the conversation ID. They are\nset during extraction, passed to the analysis and kept on what it produces.",
             "type": "object"
           },
+          "approvalTaskID": {
+            "description": "The ID of the task that apex created when it held the operation for approval.\nIt links this object to its approval request.",
+            "example": "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10",
+            "type": "string"
+          },
           "client": {
             "description": "The client used to send the request.",
             "example": "curl",
@@ -1107,11 +1117,14 @@
             "type": "boolean"
           },
           "decision": {
-            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
+            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nPendingApproval means apex holds the operation after creating an\napproval request. Apex forwards the operation after approval, whether it replays\nthe held operation or the caller sends it again.\nApproved means the operation was held as PendingApproval and then approved, so\napex forwarded it.\nDeclined means the operation was held as PendingApproval and then declined.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
             "enum": [
               "Deny",
               "Allow",
               "Ask",
+              "PendingApproval",
+              "Declined",
+              "Approved",
               "Report",
               "Bypassed",
               "ForbiddenUser",
@@ -1862,11 +1875,14 @@
             "type": "boolean"
           },
           "decision": {
-            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
+            "description": "User-facing outcome of the roundtrip. Reflects the policy\nengine's verdict, or in case of platform failure, the result of the\nfailClose strategy (Deny on fail-close, Allow on fail-open, with\nstructured error field carrying the detail). NotApplicable is\nused by the scan API, which analyzes content without evaluating\nany policy; the police API always renders an enforcement\ndecision. Error and UpstreamError stay\nin the allowed_choices list for backward compatibility with\nclients that still PUT those values; new round-trips never emit\nthem — platform/upstream failures now surface via the structured\nError field instead.\nPendingApproval means apex holds the operation after creating an\napproval request. Apex forwards the operation after approval, whether it replays\nthe held operation or the caller sends it again.\nApproved means the operation was held as PendingApproval and then approved, so\napex forwarded it.\nDeclined means the operation was held as PendingApproval and then declined.\nNOTE: safe to drop Error and UpstreamError from this enum on or\nafter 2026-07-19 (two months after the structured RoundtripError\nlanded on 2026-05-19), once consumers have rolled forward.",
             "enum": [
               "Deny",
               "Allow",
               "Ask",
+              "PendingApproval",
+              "Declined",
+              "Approved",
               "Report",
               "Bypassed",
               "ForbiddenUser",

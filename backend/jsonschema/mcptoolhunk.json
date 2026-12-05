@@ -1,0 +1,70 @@
+{
+  "$extends": [],
+  "$friendlyName": "MCP Tool Hunk",
+  "$friendlyNamePlural": "MCP Tool Hunks",
+  "$modelName": "MCPToolHunk",
+  "$modelPackage": "torii",
+  "$modelResourceName": "mcptoolhunks",
+  "$modelRestName": "mcptoolhunk",
+  "additionalProperties": false,
+  "description": "Holds one block of changed lines of a text field of an MCP tool.",
+  "properties": {
+    "newLines": {
+      "$friendlyName": "New Lines",
+      "description": "The number of changed lines in the live text. It is 0 when lines were only removed.",
+      "title": "newLines",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "newRanges": {
+      "$friendlyName": "New Ranges",
+      "description": "The changed characters on the live lines of the hunk. Only set when the hunk has as many live lines as baseline lines.",
+      "items": {
+        "$ref": "mcptoolrange.json"
+      },
+      "title": "newRanges",
+      "type": "array"
+    },
+    "newStart": {
+      "$friendlyName": "New Start",
+      "description": "The number of the first changed line in the live text. The first line is 1.",
+      "title": "newStart",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "oldLines": {
+      "$friendlyName": "Old Lines",
+      "description": "The number of changed lines in the baseline text. It is 0 when lines were only added.",
+      "title": "oldLines",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "oldRanges": {
+      "$friendlyName": "Old Ranges",
+      "description": "The changed characters on the baseline lines of the hunk. Only set when the hunk has as many baseline lines as live lines.",
+      "items": {
+        "$ref": "mcptoolrange.json"
+      },
+      "title": "oldRanges",
+      "type": "array"
+    },
+    "oldStart": {
+      "$friendlyName": "Old Start",
+      "description": "The number of the first changed line in the baseline text. The first line is 1.",
+      "title": "oldStart",
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [],
+  "title": "MCPToolHunk",
+  "type": "object"
+}

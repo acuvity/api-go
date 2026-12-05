@@ -410,7 +410,7 @@ func (o *VisitedURL) DeepCopyInto(out *VisitedURL) {
 	*out = *target.(*VisitedURL)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *VisitedURL) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

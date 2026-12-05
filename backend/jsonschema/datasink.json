@@ -106,6 +106,16 @@
         "null"
       ]
     },
+    "multiRegion": {
+      "$friendlyName": "Multi Region",
+      "$readOnly": true,
+      "description": "Whether the data sink is exported per region: its run IDs and its keys have the region of the export service, and any region of the organization can export it. Set when the data sink is created. When it is not set, the run IDs and the keys have no region, and only the default region exports the data sink.",
+      "title": "multiRegion",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "name": {
       "$creationOnly": true,
       "$friendlyName": "Name",

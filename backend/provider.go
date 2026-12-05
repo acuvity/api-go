@@ -13,15 +13,18 @@ import (
 	"go.acuvity.ai/elemental"
 )
 
-// ProviderCategoryValue represents the possible values for attribute "category".
-type ProviderCategoryValue string
+// ProviderLLMTypeValue represents the possible values for attribute "LLMType".
+type ProviderLLMTypeValue string
 
 const (
-	// ProviderCategoryApp represents the value App.
-	ProviderCategoryApp ProviderCategoryValue = "App"
+	// ProviderLLMTypeAPI represents the value API.
+	ProviderLLMTypeAPI ProviderLLMTypeValue = "API"
 
-	// ProviderCategoryUser represents the value User.
-	ProviderCategoryUser ProviderCategoryValue = "User"
+	// ProviderLLMTypeApplication represents the value Application.
+	ProviderLLMTypeApplication ProviderLLMTypeValue = "Application"
+
+	// ProviderLLMTypeNotApplicable represents the value NotApplicable.
+	ProviderLLMTypeNotApplicable ProviderLLMTypeValue = "NotApplicable"
 )
 
 // ProviderProviderTypeValue represents the possible values for attribute "providerType".
@@ -124,14 +127,16 @@ type Provider struct {
 	// ID is the identifier of the object.
 	ID string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// The type of the LLM provider: an LLM Application (`Application`) is used
+	// directly by users, an LLM API (`API`) is called by applications. It must be
+	// `NotApplicable` on providers that are not LLMs.
+	LLMType ProviderLLMTypeValue `json:"LLMType" msgpack:"LLMType" bson:"llmtype" mapstructure:"LLMType,omitempty"`
+
 	// The MCP endpoint URL for MCP server providers.
 	MCPURL string `json:"MCPURL,omitempty" msgpack:"MCPURL,omitempty" bson:"mcpurl,omitempty" mapstructure:"MCPURL,omitempty"`
 
 	// Detection capabilities supported by the provider.
 	Capabilities *ProviderCapabilities `json:"capabilities,omitempty" msgpack:"capabilities,omitempty" bson:"capabilities,omitempty" mapstructure:"capabilities,omitempty"`
-
-	// The category of the provider.
-	Category ProviderCategoryValue `json:"category" msgpack:"category" bson:"category" mapstructure:"category,omitempty"`
 
 	// Creation date of the object.
 	CreateTime time.Time `json:"createTime" msgpack:"createTime" bson:"createtime" mapstructure:"createTime,omitempty"`
@@ -228,6 +233,12 @@ type Provider struct {
 	// The list of available tools for MCP server providers.
 	Tools []*Tool `json:"tools,omitempty" msgpack:"tools,omitempty" bson:"tools,omitempty" mapstructure:"tools,omitempty"`
 
+	// When the current tools list was approved. Empty if nobody approved it.
+	ToolsApprovedAt time.Time `json:"toolsApprovedAt,omitempty" msgpack:"toolsApprovedAt,omitempty" bson:"toolsapprovedat,omitempty" mapstructure:"toolsApprovedAt,omitempty"`
+
+	// Who approved the current tools list. Empty if nobody did.
+	ToolsApprovedBy string `json:"toolsApprovedBy,omitempty" msgpack:"toolsApprovedBy,omitempty" bson:"toolsapprovedby,omitempty" mapstructure:"toolsApprovedBy,omitempty"`
+
 	// If set, additionally trust the Certificate Authorities from the PEM data. This
 	// is useful when working on a custom provider using a self signed CA chain.
 	TrustedCA string `json:"trustedCA,omitempty" msgpack:"trustedCA,omitempty" bson:"trustedca,omitempty" mapstructure:"trustedCA,omitempty"`
@@ -258,6 +269,7 @@ func NewProvider() *Provider {
 
 	return &Provider{
 		ModelVersion:  1,
+		LLMType:       ProviderLLMTypeNotApplicable,
 		ExcludedHosts: []string{},
 		Hosts:         []*Host{},
 		ModelPrefixes: []string{},
@@ -299,9 +311,9 @@ func (o *Provider) GetBSON() (any, error) {
 	if o.ID != "" {
 		s.ID = bson.ObjectIdHex(o.ID)
 	}
+	s.LLMType = o.LLMType
 	s.MCPURL = o.MCPURL
 	s.Capabilities = o.Capabilities
-	s.Category = o.Category
 	s.CreateTime = o.CreateTime
 	s.Description = o.Description
 	s.ErrorTransformer = o.ErrorTransformer
@@ -327,6 +339,8 @@ func (o *Provider) GetBSON() (any, error) {
 	s.RiskScore = o.RiskScore
 	s.Status = o.Status
 	s.Tools = o.Tools
+	s.ToolsApprovedAt = o.ToolsApprovedAt
+	s.ToolsApprovedBy = o.ToolsApprovedBy
 	s.TrustedCA = o.TrustedCA
 	s.UpdateTime = o.UpdateTime
 	s.UpstreamUnsecure = o.UpstreamUnsecure
@@ -351,9 +365,9 @@ func (o *Provider) SetBSON(raw bson.Raw) error {
 	}
 
 	o.ID = s.ID.Hex()
+	o.LLMType = s.LLMType
 	o.MCPURL = s.MCPURL
 	o.Capabilities = s.Capabilities
-	o.Category = s.Category
 	o.CreateTime = s.CreateTime
 	o.Description = s.Description
 	o.ErrorTransformer = s.ErrorTransformer
@@ -379,6 +393,8 @@ func (o *Provider) SetBSON(raw bson.Raw) error {
 	o.RiskScore = s.RiskScore
 	o.Status = s.Status
 	o.Tools = s.Tools
+	o.ToolsApprovedAt = s.ToolsApprovedAt
+	o.ToolsApprovedBy = s.ToolsApprovedBy
 	o.TrustedCA = s.TrustedCA
 	o.UpdateTime = s.UpdateTime
 	o.UpstreamUnsecure = s.UpstreamUnsecure
@@ -524,9 +540,9 @@ func (o *Provider) ToSparse(fields ...string) elemental.SparseIdentifiable {
 		// nolint: goimports
 		return &SparseProvider{
 			ID:                   &o.ID,
+			LLMType:              &o.LLMType,
 			MCPURL:               &o.MCPURL,
 			Capabilities:         o.Capabilities,
-			Category:             &o.Category,
 			CreateTime:           &o.CreateTime,
 			Description:          &o.Description,
 			ErrorTransformer:     o.ErrorTransformer,
@@ -552,6 +568,8 @@ func (o *Provider) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			RiskScore:            &o.RiskScore,
 			Status:               &o.Status,
 			Tools:                &o.Tools,
+			ToolsApprovedAt:      &o.ToolsApprovedAt,
+			ToolsApprovedBy:      &o.ToolsApprovedBy,
 			TrustedCA:            &o.TrustedCA,
 			UpdateTime:           &o.UpdateTime,
 			UpstreamUnsecure:     &o.UpstreamUnsecure,
@@ -566,12 +584,12 @@ func (o *Provider) ToSparse(fields ...string) elemental.SparseIdentifiable {
 		switch f {
 		case "ID":
 			sp.ID = &(o.ID)
+		case "LLMType":
+			sp.LLMType = &(o.LLMType)
 		case "MCPURL":
 			sp.MCPURL = &(o.MCPURL)
 		case "capabilities":
 			sp.Capabilities = o.Capabilities
-		case "category":
-			sp.Category = &(o.Category)
 		case "createTime":
 			sp.CreateTime = &(o.CreateTime)
 		case "description":
@@ -622,6 +640,10 @@ func (o *Provider) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.Status = &(o.Status)
 		case "tools":
 			sp.Tools = &(o.Tools)
+		case "toolsApprovedAt":
+			sp.ToolsApprovedAt = &(o.ToolsApprovedAt)
+		case "toolsApprovedBy":
+			sp.ToolsApprovedBy = &(o.ToolsApprovedBy)
 		case "trustedCA":
 			sp.TrustedCA = &(o.TrustedCA)
 		case "updateTime":
@@ -650,14 +672,14 @@ func (o *Provider) Patch(sparse elemental.SparseIdentifiable) {
 	if so.ID != nil {
 		o.ID = *so.ID
 	}
+	if so.LLMType != nil {
+		o.LLMType = *so.LLMType
+	}
 	if so.MCPURL != nil {
 		o.MCPURL = *so.MCPURL
 	}
 	if so.Capabilities != nil {
 		o.Capabilities = so.Capabilities
-	}
-	if so.Category != nil {
-		o.Category = *so.Category
 	}
 	if so.CreateTime != nil {
 		o.CreateTime = *so.CreateTime
@@ -733,6 +755,12 @@ func (o *Provider) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.Tools != nil {
 		o.Tools = *so.Tools
+	}
+	if so.ToolsApprovedAt != nil {
+		o.ToolsApprovedAt = *so.ToolsApprovedAt
+	}
+	if so.ToolsApprovedBy != nil {
+		o.ToolsApprovedBy = *so.ToolsApprovedBy
 	}
 	if so.TrustedCA != nil {
 		o.TrustedCA = *so.TrustedCA
@@ -904,13 +932,21 @@ func (o *Provider) DeepCopyInto(out *Provider) {
 	*out = *target.(*Provider)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Provider) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
 
 	errors := elemental.Errors{}
 	requiredErrors := elemental.Errors{}
+
+	if err := elemental.ValidateRequiredString("LLMType", string(o.LLMType)); err != nil {
+		requiredErrors = requiredErrors.Append(err)
+	}
+
+	if err := elemental.ValidateStringInList("LLMType", string(o.LLMType), []string{"Application", "API", "NotApplicable"}, false); err != nil {
+		errors = errors.Append(err)
+	}
 
 	if err := ValidateURL("MCPURL", o.MCPURL); err != nil {
 		errors = errors.Append(err)
@@ -924,14 +960,6 @@ func (o *Provider) Validate() error {
 			elemental.InjectAttributePath(err, "capabilities")
 			errors = errors.Append(err)
 		}
-	}
-
-	if err := elemental.ValidateRequiredString("category", string(o.Category)); err != nil {
-		requiredErrors = requiredErrors.Append(err)
-	}
-
-	if err := elemental.ValidateStringInList("category", string(o.Category), []string{"User", "App"}, false); err != nil {
-		errors = errors.Append(err)
 	}
 
 	if o.ErrorTransformer != nil {
@@ -1001,6 +1029,10 @@ func (o *Provider) Validate() error {
 	}
 	if err := ValidateWebSchemeURL("officialStatusURL", o.OfficialStatusURL); err != nil {
 		errors = errors.Append(err)
+	}
+
+	if err := elemental.ValidateRequiredString("providerType", string(o.ProviderType)); err != nil {
+		requiredErrors = requiredErrors.Append(err)
 	}
 
 	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"Agent", "LLM", "MCPServer"}, false); err != nil {
@@ -1074,12 +1106,12 @@ func (o *Provider) ValueForAttribute(name string) any {
 	switch name {
 	case "ID":
 		return o.ID
+	case "LLMType":
+		return o.LLMType
 	case "MCPURL":
 		return o.MCPURL
 	case "capabilities":
 		return o.Capabilities
-	case "category":
-		return o.Category
 	case "createTime":
 		return o.CreateTime
 	case "description":
@@ -1130,6 +1162,10 @@ func (o *Provider) ValueForAttribute(name string) any {
 		return o.Status
 	case "tools":
 		return o.Tools
+	case "toolsApprovedAt":
+		return o.ToolsApprovedAt
+	case "toolsApprovedBy":
+		return o.ToolsApprovedBy
 	case "trustedCA":
 		return o.TrustedCA
 	case "updateTime":
@@ -1164,6 +1200,20 @@ var ProviderAttributesMap = map[string]elemental.AttributeSpecification{
 		Stored:         true,
 		Type:           "string",
 	},
+	"LLMType": {
+		AllowedChoices: []string{"Application", "API", "NotApplicable"},
+		BSONFieldName:  "llmtype",
+		ConvertedName:  "LLMType",
+		DefaultValue:   ProviderLLMTypeNotApplicable,
+		Description: `The type of the LLM provider: an LLM Application (` + "`" + `Application` + "`" + `) is used
+directly by users, an LLM API (` + "`" + `API` + "`" + `) is called by applications. It must be
+` + "`" + `NotApplicable` + "`" + ` on providers that are not LLMs.`,
+		Exposed:  true,
+		Name:     "LLMType",
+		Required: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"MCPURL": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "mcpurl",
@@ -1184,18 +1234,6 @@ var ProviderAttributesMap = map[string]elemental.AttributeSpecification{
 		Stored:         true,
 		SubType:        "providercapabilities",
 		Type:           "ref",
-	},
-	"Category": {
-		AllowedChoices: []string{"User", "App"},
-		BSONFieldName:  "category",
-		ConvertedName:  "Category",
-		Description:    `The category of the provider.`,
-		Exposed:        true,
-		Name:           "category",
-		Required:       true,
-		Stored:         true,
-		SubType:        "string",
-		Type:           "enum",
 	},
 	"CreateTime": {
 		AllowedChoices: []string{},
@@ -1458,6 +1496,7 @@ Name if empty.`,
 		Description:    `The type of the provider.`,
 		Exposed:        true,
 		Name:           "providerType",
+		Required:       true,
 		Stored:         true,
 		Type:           "enum",
 	},
@@ -1505,6 +1544,26 @@ are also applied to the provider's extractor references.`,
 		Stored:         true,
 		SubType:        "tool",
 		Type:           "refList",
+	},
+	"ToolsApprovedAt": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolsapprovedat",
+		ConvertedName:  "ToolsApprovedAt",
+		Description:    `When the current tools list was approved. Empty if nobody approved it.`,
+		Exposed:        true,
+		Name:           "toolsApprovedAt",
+		Stored:         true,
+		Type:           "time",
+	},
+	"ToolsApprovedBy": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolsapprovedby",
+		ConvertedName:  "ToolsApprovedBy",
+		Description:    `Who approved the current tools list. Empty if nobody did.`,
+		Exposed:        true,
+		Name:           "toolsApprovedBy",
+		Stored:         true,
+		Type:           "string",
 	},
 	"TrustedCA": {
 		AllowedChoices: []string{},
@@ -1574,6 +1633,20 @@ var ProviderLowerCaseAttributesMap = map[string]elemental.AttributeSpecification
 		Stored:         true,
 		Type:           "string",
 	},
+	"llmtype": {
+		AllowedChoices: []string{"Application", "API", "NotApplicable"},
+		BSONFieldName:  "llmtype",
+		ConvertedName:  "LLMType",
+		DefaultValue:   ProviderLLMTypeNotApplicable,
+		Description: `The type of the LLM provider: an LLM Application (` + "`" + `Application` + "`" + `) is used
+directly by users, an LLM API (` + "`" + `API` + "`" + `) is called by applications. It must be
+` + "`" + `NotApplicable` + "`" + ` on providers that are not LLMs.`,
+		Exposed:  true,
+		Name:     "LLMType",
+		Required: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"mcpurl": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "mcpurl",
@@ -1594,18 +1667,6 @@ var ProviderLowerCaseAttributesMap = map[string]elemental.AttributeSpecification
 		Stored:         true,
 		SubType:        "providercapabilities",
 		Type:           "ref",
-	},
-	"category": {
-		AllowedChoices: []string{"User", "App"},
-		BSONFieldName:  "category",
-		ConvertedName:  "Category",
-		Description:    `The category of the provider.`,
-		Exposed:        true,
-		Name:           "category",
-		Required:       true,
-		Stored:         true,
-		SubType:        "string",
-		Type:           "enum",
 	},
 	"createtime": {
 		AllowedChoices: []string{},
@@ -1868,6 +1929,7 @@ Name if empty.`,
 		Description:    `The type of the provider.`,
 		Exposed:        true,
 		Name:           "providerType",
+		Required:       true,
 		Stored:         true,
 		Type:           "enum",
 	},
@@ -1915,6 +1977,26 @@ are also applied to the provider's extractor references.`,
 		Stored:         true,
 		SubType:        "tool",
 		Type:           "refList",
+	},
+	"toolsapprovedat": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolsapprovedat",
+		ConvertedName:  "ToolsApprovedAt",
+		Description:    `When the current tools list was approved. Empty if nobody approved it.`,
+		Exposed:        true,
+		Name:           "toolsApprovedAt",
+		Stored:         true,
+		Type:           "time",
+	},
+	"toolsapprovedby": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolsapprovedby",
+		ConvertedName:  "ToolsApprovedBy",
+		Description:    `Who approved the current tools list. Empty if nobody did.`,
+		Exposed:        true,
+		Name:           "toolsApprovedBy",
+		Stored:         true,
+		Type:           "string",
 	},
 	"trustedca": {
 		AllowedChoices: []string{},
@@ -2033,14 +2115,16 @@ type SparseProvider struct {
 	// ID is the identifier of the object.
 	ID *string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// The type of the LLM provider: an LLM Application (`Application`) is used
+	// directly by users, an LLM API (`API`) is called by applications. It must be
+	// `NotApplicable` on providers that are not LLMs.
+	LLMType *ProviderLLMTypeValue `json:"LLMType,omitempty" msgpack:"LLMType,omitempty" bson:"llmtype,omitempty" mapstructure:"LLMType,omitempty"`
+
 	// The MCP endpoint URL for MCP server providers.
 	MCPURL *string `json:"MCPURL,omitempty" msgpack:"MCPURL,omitempty" bson:"mcpurl,omitempty" mapstructure:"MCPURL,omitempty"`
 
 	// Detection capabilities supported by the provider.
 	Capabilities *ProviderCapabilities `json:"capabilities,omitempty" msgpack:"capabilities,omitempty" bson:"capabilities,omitempty" mapstructure:"capabilities,omitempty"`
-
-	// The category of the provider.
-	Category *ProviderCategoryValue `json:"category,omitempty" msgpack:"category,omitempty" bson:"category,omitempty" mapstructure:"category,omitempty"`
 
 	// Creation date of the object.
 	CreateTime *time.Time `json:"createTime,omitempty" msgpack:"createTime,omitempty" bson:"createtime,omitempty" mapstructure:"createTime,omitempty"`
@@ -2137,6 +2221,12 @@ type SparseProvider struct {
 	// The list of available tools for MCP server providers.
 	Tools *[]*Tool `json:"tools,omitempty" msgpack:"tools,omitempty" bson:"tools,omitempty" mapstructure:"tools,omitempty"`
 
+	// When the current tools list was approved. Empty if nobody approved it.
+	ToolsApprovedAt *time.Time `json:"toolsApprovedAt,omitempty" msgpack:"toolsApprovedAt,omitempty" bson:"toolsapprovedat,omitempty" mapstructure:"toolsApprovedAt,omitempty"`
+
+	// Who approved the current tools list. Empty if nobody did.
+	ToolsApprovedBy *string `json:"toolsApprovedBy,omitempty" msgpack:"toolsApprovedBy,omitempty" bson:"toolsapprovedby,omitempty" mapstructure:"toolsApprovedBy,omitempty"`
+
 	// If set, additionally trust the Certificate Authorities from the PEM data. This
 	// is useful when working on a custom provider using a self signed CA chain.
 	TrustedCA *string `json:"trustedCA,omitempty" msgpack:"trustedCA,omitempty" bson:"trustedca,omitempty" mapstructure:"trustedCA,omitempty"`
@@ -2205,14 +2295,14 @@ func (o *SparseProvider) GetBSON() (any, error) {
 	if o.ID != nil {
 		s.ID = bson.ObjectIdHex(*o.ID)
 	}
+	if o.LLMType != nil {
+		s.LLMType = o.LLMType
+	}
 	if o.MCPURL != nil {
 		s.MCPURL = o.MCPURL
 	}
 	if o.Capabilities != nil {
 		s.Capabilities = o.Capabilities
-	}
-	if o.Category != nil {
-		s.Category = o.Category
 	}
 	if o.CreateTime != nil {
 		s.CreateTime = o.CreateTime
@@ -2289,6 +2379,12 @@ func (o *SparseProvider) GetBSON() (any, error) {
 	if o.Tools != nil {
 		s.Tools = o.Tools
 	}
+	if o.ToolsApprovedAt != nil {
+		s.ToolsApprovedAt = o.ToolsApprovedAt
+	}
+	if o.ToolsApprovedBy != nil {
+		s.ToolsApprovedBy = o.ToolsApprovedBy
+	}
 	if o.TrustedCA != nil {
 		s.TrustedCA = o.TrustedCA
 	}
@@ -2326,14 +2422,14 @@ func (o *SparseProvider) SetBSON(raw bson.Raw) error {
 
 	id := s.ID.Hex()
 	o.ID = &id
+	if s.LLMType != nil {
+		o.LLMType = s.LLMType
+	}
 	if s.MCPURL != nil {
 		o.MCPURL = s.MCPURL
 	}
 	if s.Capabilities != nil {
 		o.Capabilities = s.Capabilities
-	}
-	if s.Category != nil {
-		o.Category = s.Category
 	}
 	if s.CreateTime != nil {
 		o.CreateTime = s.CreateTime
@@ -2410,6 +2506,12 @@ func (o *SparseProvider) SetBSON(raw bson.Raw) error {
 	if s.Tools != nil {
 		o.Tools = s.Tools
 	}
+	if s.ToolsApprovedAt != nil {
+		o.ToolsApprovedAt = s.ToolsApprovedAt
+	}
+	if s.ToolsApprovedBy != nil {
+		o.ToolsApprovedBy = s.ToolsApprovedBy
+	}
 	if s.TrustedCA != nil {
 		o.TrustedCA = s.TrustedCA
 	}
@@ -2445,14 +2547,14 @@ func (o *SparseProvider) ToPlain() elemental.PlainIdentifiable {
 	if o.ID != nil {
 		out.ID = *o.ID
 	}
+	if o.LLMType != nil {
+		out.LLMType = *o.LLMType
+	}
 	if o.MCPURL != nil {
 		out.MCPURL = *o.MCPURL
 	}
 	if o.Capabilities != nil {
 		out.Capabilities = o.Capabilities
-	}
-	if o.Category != nil {
-		out.Category = *o.Category
 	}
 	if o.CreateTime != nil {
 		out.CreateTime = *o.CreateTime
@@ -2528,6 +2630,12 @@ func (o *SparseProvider) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.Tools != nil {
 		out.Tools = *o.Tools
+	}
+	if o.ToolsApprovedAt != nil {
+		out.ToolsApprovedAt = *o.ToolsApprovedAt
+	}
+	if o.ToolsApprovedBy != nil {
+		out.ToolsApprovedBy = *o.ToolsApprovedBy
 	}
 	if o.TrustedCA != nil {
 		out.TrustedCA = *o.TrustedCA
@@ -2851,9 +2959,9 @@ func (o *SparseProvider) DeepCopyInto(out *SparseProvider) {
 
 type mongoAttributesProvider struct {
 	ID                   bson.ObjectId             `bson:"_id,omitempty"`
+	LLMType              ProviderLLMTypeValue      `bson:"llmtype"`
 	MCPURL               string                    `bson:"mcpurl,omitempty"`
 	Capabilities         *ProviderCapabilities     `bson:"capabilities,omitempty"`
-	Category             ProviderCategoryValue     `bson:"category"`
 	CreateTime           time.Time                 `bson:"createtime"`
 	Description          string                    `bson:"description"`
 	ErrorTransformer     *ErrorTransformer         `bson:"errortransformer,omitempty"`
@@ -2879,6 +2987,8 @@ type mongoAttributesProvider struct {
 	RiskScore            float64                   `bson:"riskscore"`
 	Status               ProviderStatusValue       `bson:"status"`
 	Tools                []*Tool                   `bson:"tools,omitempty"`
+	ToolsApprovedAt      time.Time                 `bson:"toolsapprovedat,omitempty"`
+	ToolsApprovedBy      string                    `bson:"toolsapprovedby,omitempty"`
 	TrustedCA            string                    `bson:"trustedca,omitempty"`
 	UpdateTime           time.Time                 `bson:"updatetime"`
 	UpstreamUnsecure     bool                      `bson:"upstreamunsecure"`
@@ -2888,9 +2998,9 @@ type mongoAttributesProvider struct {
 }
 type mongoAttributesSparseProvider struct {
 	ID                   bson.ObjectId              `bson:"_id,omitempty"`
+	LLMType              *ProviderLLMTypeValue      `bson:"llmtype,omitempty"`
 	MCPURL               *string                    `bson:"mcpurl,omitempty"`
 	Capabilities         *ProviderCapabilities      `bson:"capabilities,omitempty"`
-	Category             *ProviderCategoryValue     `bson:"category,omitempty"`
 	CreateTime           *time.Time                 `bson:"createtime,omitempty"`
 	Description          *string                    `bson:"description,omitempty"`
 	ErrorTransformer     *ErrorTransformer          `bson:"errortransformer,omitempty"`
@@ -2916,6 +3026,8 @@ type mongoAttributesSparseProvider struct {
 	RiskScore            *float64                   `bson:"riskscore,omitempty"`
 	Status               *ProviderStatusValue       `bson:"status,omitempty"`
 	Tools                *[]*Tool                   `bson:"tools,omitempty"`
+	ToolsApprovedAt      *time.Time                 `bson:"toolsapprovedat,omitempty"`
+	ToolsApprovedBy      *string                    `bson:"toolsapprovedby,omitempty"`
 	TrustedCA            *string                    `bson:"trustedca,omitempty"`
 	UpdateTime           *time.Time                 `bson:"updatetime,omitempty"`
 	UpstreamUnsecure     *bool                      `bson:"upstreamunsecure,omitempty"`

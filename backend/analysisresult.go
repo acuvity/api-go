@@ -230,7 +230,7 @@ func (o *AnalysisResult) DeepCopyInto(out *AnalysisResult) {
 	*out = *target.(*AnalysisResult)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AnalysisResult) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

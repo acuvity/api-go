@@ -307,6 +307,7 @@ This is a police response.
 
 ```json
 {
+  "approvalTaskID": "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10",
   "client": "curl",
   "clientVersion": "7.64.1",
   "contentRedacted": false,
@@ -363,6 +364,13 @@ Type: `map[string]string`
 Annotations carried alongside the content, like the conversation ID. They are
 set during extraction, passed to the analysis and kept on what it produces.
 
+##### `approvalTaskID`
+
+Type: `string`
+
+The ID of the task that apex created when it held the operation for approval.
+It links this object to its approval request.
+
 ##### `client`
 
 Type: `string`
@@ -386,7 +394,7 @@ because the caller has no other way to know it happened.
 
 ##### `decision`
 
-Type: `enum(Deny | Allow | Ask | Report | Bypassed | ForbiddenUser | Skipped | Redirected | NotApplicable | Error | UpstreamError)`
+Type: `enum(Deny | Allow | Ask | PendingApproval | Declined | Approved | Report | Bypassed | ForbiddenUser | Skipped | Redirected | NotApplicable | Error | UpstreamError)`
 
 User-facing outcome of the roundtrip. Reflects the policy
 engine's verdict, or in case of platform failure, the result of the
@@ -399,6 +407,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.
@@ -1102,7 +1116,7 @@ redactContentBypass can leave the content in place.
 
 ##### `decision`
 
-Type: `enum(Deny | Allow | Ask | Report | Bypassed | ForbiddenUser | Skipped | Redirected | NotApplicable | Error | UpstreamError)`
+Type: `enum(Deny | Allow | Ask | PendingApproval | Declined | Approved | Report | Bypassed | ForbiddenUser | Skipped | Redirected | NotApplicable | Error | UpstreamError)`
 
 User-facing outcome of the roundtrip. Reflects the policy
 engine's verdict, or in case of platform failure, the result of the
@@ -1115,6 +1129,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.
@@ -1349,6 +1369,7 @@ Represents an alert event raised by a policy.
 ```json
 {
   "alertDefinition": "warning-notification",
+  "link": "https://app.acuvity.ai/approvals",
   "principal": "{
   \"type\": \"User\",
   \"user\": {
@@ -1373,6 +1394,13 @@ The name of the alert definition that triggered the alert event.
 Type: `string`
 
 The namespace of the alert definition.
+
+##### `link`
+
+Type: `string`
+
+An optional link to open from the notification. If not set, the sinks link to
+the alert.
 
 ##### `principal` [`required`]
 

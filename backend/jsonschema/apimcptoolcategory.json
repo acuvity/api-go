@@ -1,0 +1,46 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Category",
+  "$friendlyNamePlural": "API MCP Tool Categories",
+  "$modelName": "APIMCPToolCategory",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoolcategorys",
+  "$modelRestName": "apimcptoolcategory",
+  "additionalProperties": false,
+  "description": "A category of objects of the Proofpoint AI Security REST API, as list_api returns it.",
+  "properties": {
+    "category": {
+      "$friendlyName": "Category",
+      "description": "The name of the category.",
+      "title": "category",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "$friendlyName": "Description",
+      "description": "The description of the category.",
+      "title": "description",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verbs": {
+      "$friendlyName": "Verbs",
+      "description": "what you can do on the category: read, create, modify or delete.",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": "verbs",
+      "type": "array"
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolCategory",
+  "type": "object"
+}

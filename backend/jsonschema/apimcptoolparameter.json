@@ -1,0 +1,40 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Parameter",
+  "$friendlyNamePlural": "API MCP Tool Parameters",
+  "$modelName": "APIMCPToolParameter",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoolparameters",
+  "$modelRestName": "apimcptoolparameter",
+  "additionalProperties": false,
+  "description": "A query parameter of an operation of the Proofpoint AI Security REST API.",
+  "properties": {
+    "description": {
+      "$friendlyName": "Description",
+      "description": "The description of the parameter.",
+      "title": "description",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "$friendlyName": "Name",
+      "description": "The name of the parameter.",
+      "title": "name",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "$friendlyName": "Schema",
+      "description": "The JSON schema of the parameter.",
+      "title": "schema",
+      "type": "object"
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolParameter",
+  "type": "object"
+}

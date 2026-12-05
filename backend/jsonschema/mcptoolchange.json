@@ -1,0 +1,60 @@
+{
+  "$extends": [],
+  "$friendlyName": "MCP Tool Change",
+  "$friendlyNamePlural": "MCP Tool Changes",
+  "$modelName": "MCPToolChange",
+  "$modelPackage": "torii",
+  "$modelResourceName": "mcptoolchanges",
+  "$modelRestName": "mcptoolchange",
+  "additionalProperties": false,
+  "description": "Holds one field of an MCP tool, or one item of a list in the tool, that differs from the baseline.",
+  "properties": {
+    "hunks": {
+      "$friendlyName": "Hunks",
+      "description": "The blocks of lines that differ. Only set when the kind is Modified and the value type is String or Object. A Modified String or Object without hunks shows no changed lines, or is too large to compare line by line. An Object is compared as JSON with its keys sorted, indented by two spaces, and with no character escaped that JSON allows as is, such as \u003c, \u0026 or U+2028.",
+      "items": {
+        "$ref": "mcptoolhunk.json"
+      },
+      "title": "hunks",
+      "type": "array"
+    },
+    "kind": {
+      "$friendlyName": "Kind",
+      "$required": true,
+      "description": "How the value differs, measured from the baseline to the live tools list. Added means it is only in the live tools list, Removed means it is only in the baseline, and Modified means it is in both and differs.",
+      "enum": [
+        "Added",
+        "Removed",
+        "Modified"
+      ],
+      "title": "kind"
+    },
+    "path": {
+      "$friendlyName": "Path",
+      "$required": true,
+      "description": "Where the change is, as a JSON Pointer into the tool. An item of a list that has names is addressed by its name, so /arguments/units is the argument named units. A slash in a name is written as ~1 and a tilde as ~0.",
+      "title": "path",
+      "type": "string"
+    },
+    "valueType": {
+      "$friendlyName": "Value Type",
+      "$required": true,
+      "description": "The type of the value at the path, using the JSON type names. Lets the UI pick how to draw the change without reading the value first.",
+      "enum": [
+        "String",
+        "Number",
+        "Boolean",
+        "Object",
+        "Array"
+      ],
+      "title": "valueType"
+    }
+  },
+  "required": [
+    "kind",
+    "path",
+    "valueType"
+  ],
+  "title": "MCPToolChange",
+  "type": "object"
+}

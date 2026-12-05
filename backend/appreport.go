@@ -402,7 +402,7 @@ func (o *AppReport) DeepCopyInto(out *AppReport) {
 	*out = *target.(*AppReport)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AppReport) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

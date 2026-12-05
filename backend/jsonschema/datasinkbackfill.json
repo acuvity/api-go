@@ -23,6 +23,18 @@
         "null"
       ]
     },
+    "completedRegions": {
+      "$friendlyName": "Completed Regions",
+      "description": "The regions of the export service that exported the whole range. The backfill is Completed when every region of the organization is in the list (only the default region for a data sink that exists from before the data realms). Each export service adds its own region; the others stay. Set by the export service.",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": "completedRegions",
+      "type": "array"
+    },
     "createTime": {
       "$friendlyName": "CreateTime",
       "$readOnly": true,

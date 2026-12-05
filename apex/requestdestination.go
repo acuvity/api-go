@@ -145,7 +145,7 @@ func (o *RequestDestination) DeepCopyInto(out *RequestDestination) {
 	*out = *target.(*RequestDestination)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *RequestDestination) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

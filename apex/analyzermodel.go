@@ -124,7 +124,7 @@ func (o *AnalyzerModel) DeepCopyInto(out *AnalyzerModel) {
 	*out = *target.(*AnalyzerModel)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AnalyzerModel) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

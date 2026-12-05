@@ -255,7 +255,7 @@ func (o *IngressPolicy) DeepCopyInto(out *IngressPolicy) {
 	*out = *target.(*IngressPolicy)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *IngressPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

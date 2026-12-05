@@ -24,20 +24,6 @@ const (
 	ContentPolicyKindThreat ContentPolicyKindValue = "Threat"
 )
 
-// ContentPolicyTypeValue represents the possible values for attribute "type".
-type ContentPolicyTypeValue string
-
-const (
-	// ContentPolicyTypeBoth represents the value Both.
-	ContentPolicyTypeBoth ContentPolicyTypeValue = "Both"
-
-	// ContentPolicyTypeRequest represents the value Request.
-	ContentPolicyTypeRequest ContentPolicyTypeValue = "Request"
-
-	// ContentPolicyTypeResponse represents the value Response.
-	ContentPolicyTypeResponse ContentPolicyTypeValue = "Response"
-)
-
 // ContentPolicyIdentity represents the Identity of the object.
 var ContentPolicyIdentity = elemental.Identity{
 	Name:     "contentpolicy",
@@ -133,8 +119,8 @@ type ContentPolicy struct {
 	// (Threat) or is a standalone user-defined policy (Classic).
 	Kind ContentPolicyKindValue `json:"-" msgpack:"-" bson:"-" mapstructure:"-,omitempty"`
 
-	// The list of moderations to take when the user has access to the provider.
-	Moderations []*Moderation `json:"moderations" msgpack:"moderations" bson:"moderations" mapstructure:"moderations,omitempty"`
+	// DEPRECATED Moved to request and response. Setting it is rejected.
+	Moderations []*Moderation `json:"moderations" msgpack:"moderations" bson:"-" mapstructure:"moderations,omitempty"`
 
 	// The internal reference name of the object. It is a sanitized version of Friendly
 	// Name if empty.
@@ -146,8 +132,14 @@ type ContentPolicy struct {
 	// Propagates the object to all child namespaces. This is always true.
 	Propagate bool `json:"propagate" msgpack:"propagate" bson:"propagate" mapstructure:"propagate,omitempty"`
 
-	// Choose on what the content policy should apply.
-	Type ContentPolicyTypeValue `json:"type" msgpack:"type" bson:"type" mapstructure:"type,omitempty"`
+	// The moderations applied to the request sent to the provider. An empty list
+	// checks nothing on the request.
+	Request []*Moderation `json:"request" msgpack:"request" bson:"request" mapstructure:"request,omitempty"`
+
+	// The moderations applied to the response returned by the provider. An empty
+	// list checks nothing on the response. Warn and RequireApproval are not
+	// allowed on a response.
+	Response []*Moderation `json:"response" msgpack:"response" bson:"response" mapstructure:"response,omitempty"`
 
 	// Last update date of the object.
 	UpdateTime time.Time `json:"updateTime" msgpack:"updateTime" bson:"updatetime" mapstructure:"updateTime,omitempty"`
@@ -167,7 +159,8 @@ func NewContentPolicy() *ContentPolicy {
 	return &ContentPolicy{
 		ModelVersion: 1,
 		Propagate:    true,
-		Type:         ContentPolicyTypeRequest,
+		Request:      []*Moderation{},
+		Response:     []*Moderation{},
 	}
 }
 
@@ -207,11 +200,11 @@ func (o *ContentPolicy) GetBSON() (any, error) {
 	s.FriendlyName = o.FriendlyName
 	s.ImportHash = o.ImportHash
 	s.ImportLabel = o.ImportLabel
-	s.Moderations = o.Moderations
 	s.Name = o.Name
 	s.Namespace = o.Namespace
 	s.Propagate = o.Propagate
-	s.Type = o.Type
+	s.Request = o.Request
+	s.Response = o.Response
 	s.UpdateTime = o.UpdateTime
 	s.ZHash = o.ZHash
 	s.Zone = o.Zone
@@ -238,11 +231,11 @@ func (o *ContentPolicy) SetBSON(raw bson.Raw) error {
 	o.FriendlyName = s.FriendlyName
 	o.ImportHash = s.ImportHash
 	o.ImportLabel = s.ImportLabel
-	o.Moderations = s.Moderations
 	o.Name = s.Name
 	o.Namespace = s.Namespace
 	o.Propagate = s.Propagate
-	o.Type = s.Type
+	o.Request = s.Request
+	o.Response = s.Response
 	o.UpdateTime = s.UpdateTime
 	o.ZHash = s.ZHash
 	o.Zone = s.Zone
@@ -396,7 +389,8 @@ func (o *ContentPolicy) ToSparse(fields ...string) elemental.SparseIdentifiable 
 			Name:         &o.Name,
 			Namespace:    &o.Namespace,
 			Propagate:    &o.Propagate,
-			Type:         &o.Type,
+			Request:      &o.Request,
+			Response:     &o.Response,
 			UpdateTime:   &o.UpdateTime,
 			ZHash:        &o.ZHash,
 			Zone:         &o.Zone,
@@ -428,8 +422,10 @@ func (o *ContentPolicy) ToSparse(fields ...string) elemental.SparseIdentifiable 
 			sp.Namespace = &(o.Namespace)
 		case "propagate":
 			sp.Propagate = &(o.Propagate)
-		case "type":
-			sp.Type = &(o.Type)
+		case "request":
+			sp.Request = &(o.Request)
+		case "response":
+			sp.Response = &(o.Response)
 		case "updateTime":
 			sp.UpdateTime = &(o.UpdateTime)
 		case "zHash":
@@ -482,8 +478,11 @@ func (o *ContentPolicy) Patch(sparse elemental.SparseIdentifiable) {
 	if so.Propagate != nil {
 		o.Propagate = *so.Propagate
 	}
-	if so.Type != nil {
-		o.Type = *so.Type
+	if so.Request != nil {
+		o.Request = *so.Request
+	}
+	if so.Response != nil {
+		o.Response = *so.Response
 	}
 	if so.UpdateTime != nil {
 		o.UpdateTime = *so.UpdateTime
@@ -508,6 +507,24 @@ func (o *ContentPolicy) EncryptAttributes(encrypter elemental.AttributeEncrypter
 		}
 	}
 
+	for _, sub := range o.Request {
+		if sub == nil {
+			continue
+		}
+		if err := sub.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt refList/refMap attribute 'Request' for 'ContentPolicy' (%s): %s", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.Response {
+		if sub == nil {
+			continue
+		}
+		if err := sub.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt refList/refMap attribute 'Response' for 'ContentPolicy' (%s): %s", o.Identifier(), err)
+		}
+	}
+
 	return nil
 }
 
@@ -520,6 +537,24 @@ func (o *ContentPolicy) DecryptAttributes(encrypter elemental.AttributeEncrypter
 		}
 		if err := sub.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt refList/refMap attribute 'Moderations' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.Request {
+		if sub == nil {
+			continue
+		}
+		if err := sub.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt refList/refMap attribute 'Request' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.Response {
+		if sub == nil {
+			continue
+		}
+		if err := sub.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt refList/refMap attribute 'Response' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -550,7 +585,7 @@ func (o *ContentPolicy) DeepCopyInto(out *ContentPolicy) {
 	*out = *target.(*ContentPolicy)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ContentPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -583,12 +618,24 @@ func (o *ContentPolicy) Validate() error {
 		errors = errors.Append(err)
 	}
 
-	if err := elemental.ValidateRequiredString("type", string(o.Type)); err != nil {
-		requiredErrors = requiredErrors.Append(err)
+	for i, sub := range o.Request {
+		if sub == nil {
+			continue
+		}
+		if err := sub.Validate(); err != nil {
+			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "request", i))
+			errors = errors.Append(err)
+		}
 	}
 
-	if err := elemental.ValidateStringInList("type", string(o.Type), []string{"Both", "Request", "Response"}, false); err != nil {
-		errors = errors.Append(err)
+	for i, sub := range o.Response {
+		if sub == nil {
+			continue
+		}
+		if err := sub.Validate(); err != nil {
+			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "response", i))
+			errors = errors.Append(err)
+		}
 	}
 
 	// Custom object validation.
@@ -652,8 +699,10 @@ func (o *ContentPolicy) ValueForAttribute(name string) any {
 		return o.Namespace
 	case "propagate":
 		return o.Propagate
-	case "type":
-		return o.Type
+	case "request":
+		return o.Request
+	case "response":
+		return o.Response
 	case "updateTime":
 		return o.UpdateTime
 	case "zHash":
@@ -751,12 +800,11 @@ same import operation.`,
 
 	"Moderations": {
 		AllowedChoices: []string{},
-		BSONFieldName:  "moderations",
 		ConvertedName:  "Moderations",
-		Description:    `The list of moderations to take when the user has access to the provider.`,
+		Deprecated:     true,
+		Description:    `DEPRECATED Moved to request and response. Setting it is rejected.`,
 		Exposed:        true,
 		Name:           "moderations",
-		Stored:         true,
 		SubType:        "moderation",
 		Type:           "refList",
 	},
@@ -803,17 +851,30 @@ Name if empty.`,
 		Stored:         true,
 		Type:           "boolean",
 	},
-	"Type": {
-		AllowedChoices: []string{"Both", "Request", "Response"},
-		BSONFieldName:  "type",
-		ConvertedName:  "Type",
-		DefaultValue:   ContentPolicyTypeRequest,
-		Description:    `Choose on what the content policy should apply.`,
-		Exposed:        true,
-		Name:           "type",
-		Required:       true,
-		Stored:         true,
-		Type:           "enum",
+	"Request": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "request",
+		ConvertedName:  "Request",
+		Description: `The moderations applied to the request sent to the provider. An empty list
+checks nothing on the request.`,
+		Exposed: true,
+		Name:    "request",
+		Stored:  true,
+		SubType: "moderation",
+		Type:    "refList",
+	},
+	"Response": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "response",
+		ConvertedName:  "Response",
+		Description: `The moderations applied to the response returned by the provider. An empty
+list checks nothing on the response. Warn and RequireApproval are not
+allowed on a response.`,
+		Exposed: true,
+		Name:    "response",
+		Stored:  true,
+		SubType: "moderation",
+		Type:    "refList",
 	},
 	"UpdateTime": {
 		AllowedChoices: []string{},
@@ -918,12 +979,11 @@ same import operation.`,
 
 	"moderations": {
 		AllowedChoices: []string{},
-		BSONFieldName:  "moderations",
 		ConvertedName:  "Moderations",
-		Description:    `The list of moderations to take when the user has access to the provider.`,
+		Deprecated:     true,
+		Description:    `DEPRECATED Moved to request and response. Setting it is rejected.`,
 		Exposed:        true,
 		Name:           "moderations",
-		Stored:         true,
 		SubType:        "moderation",
 		Type:           "refList",
 	},
@@ -970,17 +1030,30 @@ Name if empty.`,
 		Stored:         true,
 		Type:           "boolean",
 	},
-	"type": {
-		AllowedChoices: []string{"Both", "Request", "Response"},
-		BSONFieldName:  "type",
-		ConvertedName:  "Type",
-		DefaultValue:   ContentPolicyTypeRequest,
-		Description:    `Choose on what the content policy should apply.`,
-		Exposed:        true,
-		Name:           "type",
-		Required:       true,
-		Stored:         true,
-		Type:           "enum",
+	"request": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "request",
+		ConvertedName:  "Request",
+		Description: `The moderations applied to the request sent to the provider. An empty list
+checks nothing on the request.`,
+		Exposed: true,
+		Name:    "request",
+		Stored:  true,
+		SubType: "moderation",
+		Type:    "refList",
+	},
+	"response": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "response",
+		ConvertedName:  "Response",
+		Description: `The moderations applied to the response returned by the provider. An empty
+list checks nothing on the response. Warn and RequireApproval are not
+allowed on a response.`,
+		Exposed: true,
+		Name:    "response",
+		Stored:  true,
+		SubType: "moderation",
+		Type:    "refList",
 	},
 	"updatetime": {
 		AllowedChoices: []string{},
@@ -1085,8 +1158,8 @@ type SparseContentPolicy struct {
 	// (Threat) or is a standalone user-defined policy (Classic).
 	Kind *ContentPolicyKindValue `json:"-" msgpack:"-" bson:"-" mapstructure:"-,omitempty"`
 
-	// The list of moderations to take when the user has access to the provider.
-	Moderations *[]*Moderation `json:"moderations,omitempty" msgpack:"moderations,omitempty" bson:"moderations,omitempty" mapstructure:"moderations,omitempty"`
+	// DEPRECATED Moved to request and response. Setting it is rejected.
+	Moderations *[]*Moderation `json:"moderations,omitempty" msgpack:"moderations,omitempty" bson:"-" mapstructure:"moderations,omitempty"`
 
 	// The internal reference name of the object. It is a sanitized version of Friendly
 	// Name if empty.
@@ -1098,8 +1171,14 @@ type SparseContentPolicy struct {
 	// Propagates the object to all child namespaces. This is always true.
 	Propagate *bool `json:"propagate,omitempty" msgpack:"propagate,omitempty" bson:"propagate,omitempty" mapstructure:"propagate,omitempty"`
 
-	// Choose on what the content policy should apply.
-	Type *ContentPolicyTypeValue `json:"type,omitempty" msgpack:"type,omitempty" bson:"type,omitempty" mapstructure:"type,omitempty"`
+	// The moderations applied to the request sent to the provider. An empty list
+	// checks nothing on the request.
+	Request *[]*Moderation `json:"request,omitempty" msgpack:"request,omitempty" bson:"request,omitempty" mapstructure:"request,omitempty"`
+
+	// The moderations applied to the response returned by the provider. An empty
+	// list checks nothing on the response. Warn and RequireApproval are not
+	// allowed on a response.
+	Response *[]*Moderation `json:"response,omitempty" msgpack:"response,omitempty" bson:"response,omitempty" mapstructure:"response,omitempty"`
 
 	// Last update date of the object.
 	UpdateTime *time.Time `json:"updateTime,omitempty" msgpack:"updateTime,omitempty" bson:"updatetime,omitempty" mapstructure:"updateTime,omitempty"`
@@ -1171,9 +1250,6 @@ func (o *SparseContentPolicy) GetBSON() (any, error) {
 	if o.ImportLabel != nil {
 		s.ImportLabel = o.ImportLabel
 	}
-	if o.Moderations != nil {
-		s.Moderations = o.Moderations
-	}
 	if o.Name != nil {
 		s.Name = o.Name
 	}
@@ -1183,8 +1259,11 @@ func (o *SparseContentPolicy) GetBSON() (any, error) {
 	if o.Propagate != nil {
 		s.Propagate = o.Propagate
 	}
-	if o.Type != nil {
-		s.Type = o.Type
+	if o.Request != nil {
+		s.Request = o.Request
+	}
+	if o.Response != nil {
+		s.Response = o.Response
 	}
 	if o.UpdateTime != nil {
 		s.UpdateTime = o.UpdateTime
@@ -1229,9 +1308,6 @@ func (o *SparseContentPolicy) SetBSON(raw bson.Raw) error {
 	if s.ImportLabel != nil {
 		o.ImportLabel = s.ImportLabel
 	}
-	if s.Moderations != nil {
-		o.Moderations = s.Moderations
-	}
 	if s.Name != nil {
 		o.Name = s.Name
 	}
@@ -1241,8 +1317,11 @@ func (o *SparseContentPolicy) SetBSON(raw bson.Raw) error {
 	if s.Propagate != nil {
 		o.Propagate = s.Propagate
 	}
-	if s.Type != nil {
-		o.Type = s.Type
+	if s.Request != nil {
+		o.Request = s.Request
+	}
+	if s.Response != nil {
+		o.Response = s.Response
 	}
 	if s.UpdateTime != nil {
 		o.UpdateTime = s.UpdateTime
@@ -1300,8 +1379,11 @@ func (o *SparseContentPolicy) ToPlain() elemental.PlainIdentifiable {
 	if o.Propagate != nil {
 		out.Propagate = *o.Propagate
 	}
-	if o.Type != nil {
-		out.Type = *o.Type
+	if o.Request != nil {
+		out.Request = *o.Request
+	}
+	if o.Response != nil {
+		out.Response = *o.Response
 	}
 	if o.UpdateTime != nil {
 		out.UpdateTime = *o.UpdateTime
@@ -1330,6 +1412,28 @@ func (o *SparseContentPolicy) EncryptAttributes(encrypter elemental.AttributeEnc
 		}
 	}
 
+	if o.Request != nil {
+		for _, sub := range *o.Request {
+			if sub == nil {
+				continue
+			}
+			if err := sub.EncryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to encrypt refList/refMap attribute 'Request' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.Response != nil {
+		for _, sub := range *o.Response {
+			if sub == nil {
+				continue
+			}
+			if err := sub.EncryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to encrypt refList/refMap attribute 'Response' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
 	return nil
 }
 
@@ -1343,6 +1447,28 @@ func (o *SparseContentPolicy) DecryptAttributes(encrypter elemental.AttributeEnc
 			}
 			if err := sub.DecryptAttributes(encrypter); err != nil {
 				return fmt.Errorf("unable to decrypt refList/refMap attribute 'Moderations' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.Request != nil {
+		for _, sub := range *o.Request {
+			if sub == nil {
+				continue
+			}
+			if err := sub.DecryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to decrypt refList/refMap attribute 'Request' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.Response != nil {
+		for _, sub := range *o.Response {
+			if sub == nil {
+				continue
+			}
+			if err := sub.DecryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to decrypt refList/refMap attribute 'Response' for 'ContentPolicy' (%s): %w", o.Identifier(), err)
 			}
 		}
 	}
@@ -1503,34 +1629,34 @@ func (o *SparseContentPolicy) DeepCopyInto(out *SparseContentPolicy) {
 }
 
 type mongoAttributesContentPolicy struct {
-	ID           bson.ObjectId          `bson:"_id,omitempty"`
-	CreateTime   time.Time              `bson:"createtime"`
-	Description  string                 `bson:"description"`
-	FriendlyName string                 `bson:"friendlyname"`
-	ImportHash   string                 `bson:"importhash,omitempty"`
-	ImportLabel  string                 `bson:"importlabel,omitempty"`
-	Moderations  []*Moderation          `bson:"moderations"`
-	Name         string                 `bson:"name"`
-	Namespace    string                 `bson:"namespace,omitempty"`
-	Propagate    bool                   `bson:"propagate"`
-	Type         ContentPolicyTypeValue `bson:"type"`
-	UpdateTime   time.Time              `bson:"updatetime"`
-	ZHash        int                    `bson:"zhash"`
-	Zone         int                    `bson:"zone"`
+	ID           bson.ObjectId `bson:"_id,omitempty"`
+	CreateTime   time.Time     `bson:"createtime"`
+	Description  string        `bson:"description"`
+	FriendlyName string        `bson:"friendlyname"`
+	ImportHash   string        `bson:"importhash,omitempty"`
+	ImportLabel  string        `bson:"importlabel,omitempty"`
+	Name         string        `bson:"name"`
+	Namespace    string        `bson:"namespace,omitempty"`
+	Propagate    bool          `bson:"propagate"`
+	Request      []*Moderation `bson:"request"`
+	Response     []*Moderation `bson:"response"`
+	UpdateTime   time.Time     `bson:"updatetime"`
+	ZHash        int           `bson:"zhash"`
+	Zone         int           `bson:"zone"`
 }
 type mongoAttributesSparseContentPolicy struct {
-	ID           bson.ObjectId           `bson:"_id,omitempty"`
-	CreateTime   *time.Time              `bson:"createtime,omitempty"`
-	Description  *string                 `bson:"description,omitempty"`
-	FriendlyName *string                 `bson:"friendlyname,omitempty"`
-	ImportHash   *string                 `bson:"importhash,omitempty"`
-	ImportLabel  *string                 `bson:"importlabel,omitempty"`
-	Moderations  *[]*Moderation          `bson:"moderations,omitempty"`
-	Name         *string                 `bson:"name,omitempty"`
-	Namespace    *string                 `bson:"namespace,omitempty"`
-	Propagate    *bool                   `bson:"propagate,omitempty"`
-	Type         *ContentPolicyTypeValue `bson:"type,omitempty"`
-	UpdateTime   *time.Time              `bson:"updatetime,omitempty"`
-	ZHash        *int                    `bson:"zhash,omitempty"`
-	Zone         *int                    `bson:"zone,omitempty"`
+	ID           bson.ObjectId  `bson:"_id,omitempty"`
+	CreateTime   *time.Time     `bson:"createtime,omitempty"`
+	Description  *string        `bson:"description,omitempty"`
+	FriendlyName *string        `bson:"friendlyname,omitempty"`
+	ImportHash   *string        `bson:"importhash,omitempty"`
+	ImportLabel  *string        `bson:"importlabel,omitempty"`
+	Name         *string        `bson:"name,omitempty"`
+	Namespace    *string        `bson:"namespace,omitempty"`
+	Propagate    *bool          `bson:"propagate,omitempty"`
+	Request      *[]*Moderation `bson:"request,omitempty"`
+	Response     *[]*Moderation `bson:"response,omitempty"`
+	UpdateTime   *time.Time     `bson:"updatetime,omitempty"`
+	ZHash        *int           `bson:"zhash,omitempty"`
+	Zone         *int           `bson:"zone,omitempty"`
 }

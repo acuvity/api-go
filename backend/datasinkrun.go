@@ -179,6 +179,11 @@ type DataSinkRun struct {
 	// The start of the exported range in event time, UTC, inclusive.
 	RangeStart time.Time `json:"rangeStart" msgpack:"rangeStart" bson:"rangestart" mapstructure:"rangeStart,omitempty"`
 
+	// The region of the export service that ran the export, part of the run
+	// identity. Empty for the runs of the data sinks that exist from before the
+	// data realms.
+	Region string `json:"region,omitempty" msgpack:"region,omitempty" bson:"region,omitempty" mapstructure:"region,omitempty"`
+
 	// The data sink revision the run uses. The export service may update it when
 	// restarting a failed run with corrected configuration.
 	Revision int `json:"revision" msgpack:"revision" bson:"revision" mapstructure:"revision,omitempty"`
@@ -277,6 +282,7 @@ func (o *DataSinkRun) GetBSON() (any, error) {
 	s.Namespace = o.Namespace
 	s.RangeEnd = o.RangeEnd
 	s.RangeStart = o.RangeStart
+	s.Region = o.Region
 	s.Revision = o.Revision
 	s.RowsDropped = o.RowsDropped
 	s.RowsRead = o.RowsRead
@@ -319,6 +325,7 @@ func (o *DataSinkRun) SetBSON(raw bson.Raw) error {
 	o.Namespace = s.Namespace
 	o.RangeEnd = s.RangeEnd
 	o.RangeStart = s.RangeStart
+	o.Region = s.Region
 	o.Revision = s.Revision
 	o.RowsDropped = s.RowsDropped
 	o.RowsRead = s.RowsRead
@@ -424,6 +431,7 @@ func (o *DataSinkRun) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			Namespace:         &o.Namespace,
 			RangeEnd:          &o.RangeEnd,
 			RangeStart:        &o.RangeStart,
+			Region:            &o.Region,
 			Revision:          &o.Revision,
 			RowsDropped:       &o.RowsDropped,
 			RowsRead:          &o.RowsRead,
@@ -470,6 +478,8 @@ func (o *DataSinkRun) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.RangeEnd = &(o.RangeEnd)
 		case "rangeStart":
 			sp.RangeStart = &(o.RangeStart)
+		case "region":
+			sp.Region = &(o.Region)
 		case "revision":
 			sp.Revision = &(o.Revision)
 		case "rowsDropped":
@@ -548,6 +558,9 @@ func (o *DataSinkRun) Patch(sparse elemental.SparseIdentifiable) {
 	if so.RangeStart != nil {
 		o.RangeStart = *so.RangeStart
 	}
+	if so.Region != nil {
+		o.Region = *so.Region
+	}
 	if so.Revision != nil {
 		o.Revision = *so.Revision
 	}
@@ -616,7 +629,7 @@ func (o *DataSinkRun) DeepCopyInto(out *DataSinkRun) {
 	*out = *target.(*DataSinkRun)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSinkRun) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -749,6 +762,8 @@ func (o *DataSinkRun) ValueForAttribute(name string) any {
 		return o.RangeEnd
 	case "rangeStart":
 		return o.RangeStart
+	case "region":
+		return o.Region
 	case "revision":
 		return o.Revision
 	case "rowsDropped":
@@ -961,6 +976,20 @@ May reset when the run restarts with corrected configuration.`,
 		Required:       true,
 		Stored:         true,
 		Type:           "time",
+	},
+	"Region": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "region",
+		ConvertedName:  "Region",
+		CreationOnly:   true,
+		Description: `The region of the export service that ran the export, part of the run
+identity. Empty for the runs of the data sinks that exist from before the
+data realms.`,
+		Exposed:    true,
+		Filterable: true,
+		Name:       "region",
+		Stored:     true,
+		Type:       "string",
 	},
 	"Revision": {
 		AllowedChoices: []string{},
@@ -1257,6 +1286,20 @@ May reset when the run restarts with corrected configuration.`,
 		Stored:         true,
 		Type:           "time",
 	},
+	"region": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "region",
+		ConvertedName:  "Region",
+		CreationOnly:   true,
+		Description: `The region of the export service that ran the export, part of the run
+identity. Empty for the runs of the data sinks that exist from before the
+data realms.`,
+		Exposed:    true,
+		Filterable: true,
+		Name:       "region",
+		Stored:     true,
+		Type:       "string",
+	},
 	"revision": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "revision",
@@ -1476,6 +1519,11 @@ type SparseDataSinkRun struct {
 	// The start of the exported range in event time, UTC, inclusive.
 	RangeStart *time.Time `json:"rangeStart,omitempty" msgpack:"rangeStart,omitempty" bson:"rangestart,omitempty" mapstructure:"rangeStart,omitempty"`
 
+	// The region of the export service that ran the export, part of the run
+	// identity. Empty for the runs of the data sinks that exist from before the
+	// data realms.
+	Region *string `json:"region,omitempty" msgpack:"region,omitempty" bson:"region,omitempty" mapstructure:"region,omitempty"`
+
 	// The data sink revision the run uses. The export service may update it when
 	// restarting a failed run with corrected configuration.
 	Revision *int `json:"revision,omitempty" msgpack:"revision,omitempty" bson:"revision,omitempty" mapstructure:"revision,omitempty"`
@@ -1604,6 +1652,9 @@ func (o *SparseDataSinkRun) GetBSON() (any, error) {
 	if o.RangeStart != nil {
 		s.RangeStart = o.RangeStart
 	}
+	if o.Region != nil {
+		s.Region = o.Region
+	}
 	if o.Revision != nil {
 		s.Revision = o.Revision
 	}
@@ -1695,6 +1746,9 @@ func (o *SparseDataSinkRun) SetBSON(raw bson.Raw) error {
 	if s.RangeStart != nil {
 		o.RangeStart = s.RangeStart
 	}
+	if s.Region != nil {
+		o.Region = s.Region
+	}
 	if s.Revision != nil {
 		o.Revision = s.Revision
 	}
@@ -1783,6 +1837,9 @@ func (o *SparseDataSinkRun) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.RangeStart != nil {
 		out.RangeStart = *o.RangeStart
+	}
+	if o.Region != nil {
+		out.Region = *o.Region
 	}
 	if o.Revision != nil {
 		out.Revision = *o.Revision
@@ -1918,6 +1975,7 @@ type mongoAttributesDataSinkRun struct {
 	Namespace         string                  `bson:"namespace,omitempty"`
 	RangeEnd          time.Time               `bson:"rangeend"`
 	RangeStart        time.Time               `bson:"rangestart"`
+	Region            string                  `bson:"region,omitempty"`
 	Revision          int                     `bson:"revision"`
 	RowsDropped       int                     `bson:"rowsdropped"`
 	RowsRead          int                     `bson:"rowsread"`
@@ -1945,6 +2003,7 @@ type mongoAttributesSparseDataSinkRun struct {
 	Namespace         *string                  `bson:"namespace,omitempty"`
 	RangeEnd          *time.Time               `bson:"rangeend,omitempty"`
 	RangeStart        *time.Time               `bson:"rangestart,omitempty"`
+	Region            *string                  `bson:"region,omitempty"`
 	Revision          *int                     `bson:"revision,omitempty"`
 	RowsDropped       *int                     `bson:"rowsdropped,omitempty"`
 	RowsRead          *int                     `bson:"rowsread,omitempty"`

@@ -147,7 +147,7 @@ func (o *AppGraphLinkDNS) DeepCopyInto(out *AppGraphLinkDNS) {
 	*out = *target.(*AppGraphLinkDNS)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AppGraphLinkDNS) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

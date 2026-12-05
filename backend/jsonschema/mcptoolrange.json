@@ -1,0 +1,43 @@
+{
+  "$extends": [],
+  "$friendlyName": "MCP Tool Range",
+  "$friendlyNamePlural": "MCP Tool Ranges",
+  "$modelName": "MCPToolRange",
+  "$modelPackage": "torii",
+  "$modelResourceName": "mcptoolranges",
+  "$modelRestName": "mcptoolrange",
+  "additionalProperties": false,
+  "description": "Holds the changed characters of one line of a text field of an MCP tool.",
+  "properties": {
+    "end": {
+      "$friendlyName": "End",
+      "description": "The position just after the last changed character in the line. It is not part of the range. Positions count UTF-16 code units, like a JavaScript string.",
+      "title": "end",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "line": {
+      "$friendlyName": "Line",
+      "description": "The number of the line in its text. The first line is 1.",
+      "title": "line",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "start": {
+      "$friendlyName": "Start",
+      "description": "The position of the first changed character in the line. It is part of the range. The first position is 0. Positions count UTF-16 code units, like a JavaScript string.",
+      "title": "start",
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [],
+  "title": "MCPToolRange",
+  "type": "object"
+}

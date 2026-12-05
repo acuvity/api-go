@@ -179,7 +179,7 @@ func (o *CustomDataTypeIngestion) DeepCopyInto(out *CustomDataTypeIngestion) {
 	*out = *target.(*CustomDataTypeIngestion)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CustomDataTypeIngestion) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -20,11 +20,17 @@ const (
 	// PoliceResponseDecisionAllow represents the value Allow.
 	PoliceResponseDecisionAllow PoliceResponseDecisionValue = "Allow"
 
+	// PoliceResponseDecisionApproved represents the value Approved.
+	PoliceResponseDecisionApproved PoliceResponseDecisionValue = "Approved"
+
 	// PoliceResponseDecisionAsk represents the value Ask.
 	PoliceResponseDecisionAsk PoliceResponseDecisionValue = "Ask"
 
 	// PoliceResponseDecisionBypassed represents the value Bypassed.
 	PoliceResponseDecisionBypassed PoliceResponseDecisionValue = "Bypassed"
+
+	// PoliceResponseDecisionDeclined represents the value Declined.
+	PoliceResponseDecisionDeclined PoliceResponseDecisionValue = "Declined"
 
 	// PoliceResponseDecisionDeny represents the value Deny.
 	PoliceResponseDecisionDeny PoliceResponseDecisionValue = "Deny"
@@ -37,6 +43,9 @@ const (
 
 	// PoliceResponseDecisionNotApplicable represents the value NotApplicable.
 	PoliceResponseDecisionNotApplicable PoliceResponseDecisionValue = "NotApplicable"
+
+	// PoliceResponseDecisionPendingApproval represents the value PendingApproval.
+	PoliceResponseDecisionPendingApproval PoliceResponseDecisionValue = "PendingApproval"
 
 	// PoliceResponseDecisionRedirected represents the value Redirected.
 	PoliceResponseDecisionRedirected PoliceResponseDecisionValue = "Redirected"
@@ -192,6 +201,10 @@ type PoliceResponse struct {
 	// set during extraction, passed to the analysis and kept on what it produces.
 	Annotations map[string]string `json:"annotations,omitempty" msgpack:"annotations,omitempty" bson:"annotations,omitempty" mapstructure:"annotations,omitempty"`
 
+	// The ID of the task that apex created when it held the operation for approval.
+	// It links this object to its approval request.
+	ApprovalTaskID string `json:"approvalTaskID,omitempty" msgpack:"approvalTaskID,omitempty" bson:"approvaltaskid,omitempty" mapstructure:"approvalTaskID,omitempty"`
+
 	// The client used to send the request.
 	Client string `json:"client,omitempty" msgpack:"client,omitempty" bson:"client,omitempty" mapstructure:"client,omitempty"`
 
@@ -215,6 +228,12 @@ type PoliceResponse struct {
 	// clients that still PUT those values; new round-trips never emit
 	// them — platform/upstream failures now surface via the structured
 	// Error field instead.
+	// PendingApproval means apex holds the operation after creating an
+	// approval request. Apex forwards the operation after approval, whether it replays
+	// the held operation or the caller sends it again.
+	// Approved means the operation was held as PendingApproval and then approved, so
+	// apex forwarded it.
+	// Declined means the operation was held as PendingApproval and then declined.
 	// NOTE: safe to drop Error and UpstreamError from this enum on or
 	// after 2026-07-19 (two months after the structured RoundtripError
 	// landed on 2026-05-19), once consumers have rolled forward.
@@ -367,6 +386,7 @@ func (o *PoliceResponse) GetBSON() (any, error) {
 	s.A2aMessage = o.A2aMessage
 	s.Alerts = o.Alerts
 	s.Annotations = o.Annotations
+	s.ApprovalTaskID = o.ApprovalTaskID
 	s.Client = o.Client
 	s.ClientVersion = o.ClientVersion
 	s.ContentRedacted = o.ContentRedacted
@@ -417,6 +437,7 @@ func (o *PoliceResponse) SetBSON(raw bson.Raw) error {
 	o.A2aMessage = s.A2aMessage
 	o.Alerts = s.Alerts
 	o.Annotations = s.Annotations
+	o.ApprovalTaskID = s.ApprovalTaskID
 	o.Client = s.Client
 	o.ClientVersion = s.ClientVersion
 	o.ContentRedacted = s.ContentRedacted
@@ -502,6 +523,7 @@ func (o *PoliceResponse) ToSparse(fields ...string) elemental.SparseIdentifiable
 			A2aMessage:             o.A2aMessage,
 			Alerts:                 &o.Alerts,
 			Annotations:            &o.Annotations,
+			ApprovalTaskID:         &o.ApprovalTaskID,
 			Client:                 &o.Client,
 			ClientVersion:          &o.ClientVersion,
 			ContentRedacted:        &o.ContentRedacted,
@@ -546,6 +568,8 @@ func (o *PoliceResponse) ToSparse(fields ...string) elemental.SparseIdentifiable
 			sp.Alerts = &(o.Alerts)
 		case "annotations":
 			sp.Annotations = &(o.Annotations)
+		case "approvalTaskID":
+			sp.ApprovalTaskID = &(o.ApprovalTaskID)
 		case "client":
 			sp.Client = &(o.Client)
 		case "clientVersion":
@@ -630,6 +654,9 @@ func (o *PoliceResponse) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.Annotations != nil {
 		o.Annotations = *so.Annotations
+	}
+	if so.ApprovalTaskID != nil {
+		o.ApprovalTaskID = *so.ApprovalTaskID
 	}
 	if so.Client != nil {
 		o.Client = *so.Client
@@ -963,7 +990,7 @@ func (o *PoliceResponse) DeepCopyInto(out *PoliceResponse) {
 	*out = *target.(*PoliceResponse)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *PoliceResponse) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -988,7 +1015,7 @@ func (o *PoliceResponse) Validate() error {
 		}
 	}
 
-	if err := elemental.ValidateStringInList("decision", string(o.Decision), []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"}, false); err != nil {
+	if err := elemental.ValidateStringInList("decision", string(o.Decision), []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1154,6 +1181,8 @@ func (o *PoliceResponse) ValueForAttribute(name string) any {
 		return o.Alerts
 	case "annotations":
 		return o.Annotations
+	case "approvalTaskID":
+		return o.ApprovalTaskID
 	case "client":
 		return o.Client
 	case "clientVersion":
@@ -1270,6 +1299,17 @@ set during extraction, passed to the analysis and kept on what it produces.`,
 		SubType: "map[string]string",
 		Type:    "external",
 	},
+	"ApprovalTaskID": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "approvaltaskid",
+		ConvertedName:  "ApprovalTaskID",
+		Description: `The ID of the task that apex created when it held the operation for approval.
+It links this object to its approval request.`,
+		Exposed: true,
+		Name:    "approvalTaskID",
+		Stored:  true,
+		Type:    "string",
+	},
 	"Client": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "client",
@@ -1304,7 +1344,7 @@ because the caller has no other way to know it happened.`,
 		Type:    "boolean",
 	},
 	"Decision": {
-		AllowedChoices: []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
+		AllowedChoices: []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
 		BSONFieldName:  "decision",
 		ConvertedName:  "Decision",
 		Description: `User-facing outcome of the roundtrip. Reflects the policy
@@ -1318,6 +1358,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.`,
@@ -1679,6 +1725,17 @@ set during extraction, passed to the analysis and kept on what it produces.`,
 		SubType: "map[string]string",
 		Type:    "external",
 	},
+	"approvaltaskid": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "approvaltaskid",
+		ConvertedName:  "ApprovalTaskID",
+		Description: `The ID of the task that apex created when it held the operation for approval.
+It links this object to its approval request.`,
+		Exposed: true,
+		Name:    "approvalTaskID",
+		Stored:  true,
+		Type:    "string",
+	},
 	"client": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "client",
@@ -1713,7 +1770,7 @@ because the caller has no other way to know it happened.`,
 		Type:    "boolean",
 	},
 	"decision": {
-		AllowedChoices: []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
+		AllowedChoices: []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
 		BSONFieldName:  "decision",
 		ConvertedName:  "Decision",
 		Description: `User-facing outcome of the roundtrip. Reflects the policy
@@ -1727,6 +1784,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.`,
@@ -2113,6 +2176,10 @@ type SparsePoliceResponse struct {
 	// set during extraction, passed to the analysis and kept on what it produces.
 	Annotations *map[string]string `json:"annotations,omitempty" msgpack:"annotations,omitempty" bson:"annotations,omitempty" mapstructure:"annotations,omitempty"`
 
+	// The ID of the task that apex created when it held the operation for approval.
+	// It links this object to its approval request.
+	ApprovalTaskID *string `json:"approvalTaskID,omitempty" msgpack:"approvalTaskID,omitempty" bson:"approvaltaskid,omitempty" mapstructure:"approvalTaskID,omitempty"`
+
 	// The client used to send the request.
 	Client *string `json:"client,omitempty" msgpack:"client,omitempty" bson:"client,omitempty" mapstructure:"client,omitempty"`
 
@@ -2136,6 +2203,12 @@ type SparsePoliceResponse struct {
 	// clients that still PUT those values; new round-trips never emit
 	// them — platform/upstream failures now surface via the structured
 	// Error field instead.
+	// PendingApproval means apex holds the operation after creating an
+	// approval request. Apex forwards the operation after approval, whether it replays
+	// the held operation or the caller sends it again.
+	// Approved means the operation was held as PendingApproval and then approved, so
+	// apex forwarded it.
+	// Declined means the operation was held as PendingApproval and then declined.
 	// NOTE: safe to drop Error and UpstreamError from this enum on or
 	// after 2026-07-19 (two months after the structured RoundtripError
 	// landed on 2026-05-19), once consumers have rolled forward.
@@ -2293,6 +2366,9 @@ func (o *SparsePoliceResponse) GetBSON() (any, error) {
 	if o.Annotations != nil {
 		s.Annotations = o.Annotations
 	}
+	if o.ApprovalTaskID != nil {
+		s.ApprovalTaskID = o.ApprovalTaskID
+	}
 	if o.Client != nil {
 		s.Client = o.Client
 	}
@@ -2408,6 +2484,9 @@ func (o *SparsePoliceResponse) SetBSON(raw bson.Raw) error {
 	if s.Annotations != nil {
 		o.Annotations = s.Annotations
 	}
+	if s.ApprovalTaskID != nil {
+		o.ApprovalTaskID = s.ApprovalTaskID
+	}
 	if s.Client != nil {
 		o.Client = s.Client
 	}
@@ -2520,6 +2599,9 @@ func (o *SparsePoliceResponse) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.Annotations != nil {
 		out.Annotations = *o.Annotations
+	}
+	if o.ApprovalTaskID != nil {
+		out.ApprovalTaskID = *o.ApprovalTaskID
 	}
 	if o.Client != nil {
 		out.Client = *o.Client
@@ -2892,6 +2974,7 @@ type mongoAttributesPoliceResponse struct {
 	A2aMessage             *A2AMessage                               `bson:"a2amessage,omitempty"`
 	Alerts                 []*AlertEvent                             `bson:"alerts,omitempty"`
 	Annotations            map[string]string                         `bson:"annotations,omitempty"`
+	ApprovalTaskID         string                                    `bson:"approvaltaskid,omitempty"`
 	Client                 string                                    `bson:"client,omitempty"`
 	ClientVersion          string                                    `bson:"clientversion,omitempty"`
 	ContentRedacted        bool                                      `bson:"contentredacted,omitempty"`
@@ -2927,6 +3010,7 @@ type mongoAttributesSparsePoliceResponse struct {
 	A2aMessage             *A2AMessage                                `bson:"a2amessage,omitempty"`
 	Alerts                 *[]*AlertEvent                             `bson:"alerts,omitempty"`
 	Annotations            *map[string]string                         `bson:"annotations,omitempty"`
+	ApprovalTaskID         *string                                    `bson:"approvaltaskid,omitempty"`
 	Client                 *string                                    `bson:"client,omitempty"`
 	ClientVersion          *string                                    `bson:"clientversion,omitempty"`
 	ContentRedacted        *bool                                      `bson:"contentredacted,omitempty"`

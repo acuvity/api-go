@@ -1,0 +1,65 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Response",
+  "$friendlyNamePlural": "API MCP Tool Responses",
+  "$modelName": "APIMCPToolResponse",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoolresponses",
+  "$modelRestName": "apimcptoolresponse",
+  "additionalProperties": false,
+  "description": "The answer of the Proofpoint AI Security REST API to read_api or write_api.",
+  "properties": {
+    "body": {
+      "$friendlyName": "Body",
+      "description": "The body of the answer.",
+      "title": "body",
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "next": {
+      "$friendlyName": "Next",
+      "description": "give it as after to get the next page.",
+      "title": "next",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "$friendlyName": "Status",
+      "description": "The HTTP status of the answer.",
+      "title": "status",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "total": {
+      "$friendlyName": "Total",
+      "description": "the number of objects that match, when listing.",
+      "title": "total",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "truncated": {
+      "$friendlyName": "Truncated",
+      "description": "the body was cut because it is too large.",
+      "title": "truncated",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolResponse",
+  "type": "object"
+}

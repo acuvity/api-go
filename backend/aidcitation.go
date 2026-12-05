@@ -135,7 +135,7 @@ func (o *AIDCitation) DeepCopyInto(out *AIDCitation) {
 	*out = *target.(*AIDCitation)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AIDCitation) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

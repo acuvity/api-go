@@ -1,0 +1,117 @@
+{
+  "$extends": [
+    "@sharded",
+    "@identifiable",
+    "@timed",
+    "@namelinkable"
+  ],
+  "$friendlyName": "API MCP Server",
+  "$friendlyNamePlural": "API MCP Servers",
+  "$modelName": "APIMCPServer",
+  "$modelPackage": "hanko",
+  "$modelResourceName": "apimcpservers",
+  "$modelRestName": "apimcpserver",
+  "additionalProperties": false,
+  "description": "Represents the MCP server exposed over the backend API.",
+  "properties": {
+    "ID": {
+      "$friendlyName": "ID",
+      "$readOnly": true,
+      "description": "ID is the identifier of the object.",
+      "title": "ID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "availablePermissions": {
+      "$friendlyName": "Available Permissions",
+      "$readOnly": true,
+      "description": "The permissions the MCP server can be given: each API category it can be allowed on, with the kinds of operations the API supports on it.",
+      "items": {
+        "$ref": "apimcpserverpermission.json"
+      },
+      "title": "availablePermissions",
+      "type": "array"
+    },
+    "createTime": {
+      "$friendlyName": "CreateTime",
+      "$readOnly": true,
+      "description": "Creation date of the object.",
+      "title": "createTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "enabled": {
+      "$defaultValue": false,
+      "$friendlyName": "Enabled",
+      "description": "Defines if the MCP server is enabled.",
+      "title": "enabled",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "friendlyName": {
+      "$friendlyName": "Friendly Name",
+      "$required": true,
+      "description": "Friendly name of the object.",
+      "title": "friendlyName",
+      "type": "string"
+    },
+    "name": {
+      "$creationOnly": true,
+      "$friendlyName": "Name",
+      "description": "The internal reference name of the object. It is a sanitized version of Friendly Name if empty.",
+      "pattern": "(^[a-zA-Z0-9-_]+$)?",
+      "title": "name",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "namespace": {
+      "$friendlyName": "Namespace",
+      "$readOnly": true,
+      "description": "The namespace of the object.",
+      "title": "namespace",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "oauthApplication": {
+      "$friendlyName": "OAuth Application",
+      "$readOnly": true,
+      "$ref": "identityref.json",
+      "description": "The a3s OAuth application associated with this MCP server.",
+      "title": "oauthApplication"
+    },
+    "permissions": {
+      "$friendlyName": "Permissions",
+      "description": "The kinds of operations the MCP server can run, by API category. Anything that is not listed is not allowed. The callers can still only do what their own permissions allow.",
+      "items": {
+        "$ref": "apimcpserverpermission.json"
+      },
+      "title": "permissions",
+      "type": "array"
+    },
+    "updateTime": {
+      "$friendlyName": "UpdateTime",
+      "$readOnly": true,
+      "description": "Last update date of the object.",
+      "title": "updateTime",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "friendlyName"
+  ],
+  "title": "APIMCPServer",
+  "type": "object"
+}

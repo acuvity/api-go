@@ -13,6 +13,20 @@ import (
 	"go.acuvity.ai/elemental"
 )
 
+// MCPToolSnapshotDriftStatusValue represents the possible values for attribute "driftStatus".
+type MCPToolSnapshotDriftStatusValue string
+
+const (
+	// MCPToolSnapshotDriftStatusIgnored represents the value Ignored.
+	MCPToolSnapshotDriftStatusIgnored MCPToolSnapshotDriftStatusValue = "Ignored"
+
+	// MCPToolSnapshotDriftStatusInSync represents the value InSync.
+	MCPToolSnapshotDriftStatusInSync MCPToolSnapshotDriftStatusValue = "InSync"
+
+	// MCPToolSnapshotDriftStatusPendingReview represents the value PendingReview.
+	MCPToolSnapshotDriftStatusPendingReview MCPToolSnapshotDriftStatusValue = "PendingReview"
+)
+
 // MCPToolSnapshotIdentity represents the Identity of the object.
 var MCPToolSnapshotIdentity = elemental.Identity{
 	Name:     "mcptoolsnapshot",
@@ -88,6 +102,10 @@ type MCPToolSnapshot struct {
 	// ID is the identifier of the object.
 	ID string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// Approves the live tools list. Must equal the toolsHash the caller reviewed.
+	// Never stored.
+	ApproveToolsHash string `json:"approveToolsHash,omitempty" msgpack:"approveToolsHash,omitempty" bson:"-" mapstructure:"approveToolsHash,omitempty"`
+
 	// The hash of the resolved connector at the time of the snapshot. Used to
 	// distinguish upstream drift from connector configuration changes.
 	ConnectorHash string `json:"connectorHash,omitempty" msgpack:"connectorHash,omitempty" bson:"connectorhash,omitempty" mapstructure:"connectorHash,omitempty"`
@@ -101,6 +119,11 @@ type MCPToolSnapshot struct {
 	// A diagnostic explaining the drift outcome.
 	Diagnostic []*Diagnostic `json:"diagnostic" msgpack:"diagnostic" bson:"diagnostic" mapstructure:"diagnostic,omitempty"`
 
+	// The review state of the live tools list. InSync when it equals the baseline,
+	// PendingReview when it differs and no admin dealt with it, Ignored when an admin
+	// chose to ignore this exact difference.
+	DriftStatus MCPToolSnapshotDriftStatusValue `json:"driftStatus" msgpack:"driftStatus" bson:"driftstatus" mapstructure:"driftStatus,omitempty"`
+
 	// Whether the live tools list diverges from the baseline.
 	Drifted bool `json:"drifted" msgpack:"drifted" bson:"drifted" mapstructure:"drifted,omitempty"`
 
@@ -110,6 +133,20 @@ type MCPToolSnapshot struct {
 
 	// The Name of the AI gateway this snapshot belongs to.
 	GatewayName string `json:"gatewayName" msgpack:"gatewayName" bson:"gatewayname" mapstructure:"gatewayName,omitempty"`
+
+	// Ignores the live tools list. Must equal the toolsHash the caller reviewed.
+	// Never stored.
+	IgnoreToolsHash string `json:"ignoreToolsHash,omitempty" msgpack:"ignoreToolsHash,omitempty" bson:"-" mapstructure:"ignoreToolsHash,omitempty"`
+
+	// When the live tools list was ignored.
+	IgnoredAt time.Time `json:"ignoredAt" msgpack:"ignoredAt" bson:"ignoredat" mapstructure:"ignoredAt,omitempty"`
+
+	// Who ignored the live tools list.
+	IgnoredBy string `json:"ignoredBy" msgpack:"ignoredBy" bson:"ignoredby" mapstructure:"ignoredBy,omitempty"`
+
+	// The fingerprint of the live list and baseline pair that was ignored. An ignore
+	// ends when the pair changes.
+	IgnoredFor string `json:"-" msgpack:"-" bson:"ignoredfor" mapstructure:"-,omitempty"`
 
 	// When the last successful upstream fetch occurred.
 	LastFetchedAt time.Time `json:"lastFetchedAt" msgpack:"lastFetchedAt" bson:"lastfetchedat" mapstructure:"lastFetchedAt,omitempty"`
@@ -124,12 +161,20 @@ type MCPToolSnapshot struct {
 	// The raw tools list as fetched from upstream, sent by the gateway on create.
 	RawTools string `json:"rawTools" msgpack:"rawTools" bson:"-" mapstructure:"rawTools,omitempty"`
 
+	// How each tool differs between the live tools list and the baseline. Empty when
+	// the snapshot is not in a drifted state.
+	ToolDrifts []*MCPToolDrift `json:"toolDrifts" msgpack:"toolDrifts" bson:"tooldrifts" mapstructure:"toolDrifts,omitempty"`
+
 	// Per-tool analyzer findings from running each drifted tool through the
 	// analyzers. Populated only when the snapshot is in a drifted state.
 	ToolExtractions []*MCPToolExtraction `json:"toolExtractions" msgpack:"toolExtractions" bson:"toolextractions" mapstructure:"toolExtractions,omitempty"`
 
 	// The tools list as last fetched from upstream.
 	Tools []*Tool `json:"tools" msgpack:"tools" bson:"tools" mapstructure:"tools,omitempty"`
+
+	// The hash of the live tools list. The caller sends it back to approve or ignore
+	// exactly the list it reviewed.
+	ToolsHash string `json:"toolsHash,omitempty" msgpack:"toolsHash,omitempty" bson:"toolshash,omitempty" mapstructure:"toolsHash,omitempty"`
 
 	// Last update date of the object.
 	UpdateTime time.Time `json:"updateTime" msgpack:"updateTime" bson:"updatetime" mapstructure:"updateTime,omitempty"`
@@ -148,6 +193,7 @@ func NewMCPToolSnapshot() *MCPToolSnapshot {
 
 	return &MCPToolSnapshot{
 		ModelVersion: 1,
+		DriftStatus:  MCPToolSnapshotDriftStatusInSync,
 	}
 }
 
@@ -186,14 +232,20 @@ func (o *MCPToolSnapshot) GetBSON() (any, error) {
 	s.ConnectorName = o.ConnectorName
 	s.CreateTime = o.CreateTime
 	s.Diagnostic = o.Diagnostic
+	s.DriftStatus = o.DriftStatus
 	s.Drifted = o.Drifted
 	s.FirstDriftedAt = o.FirstDriftedAt
 	s.GatewayName = o.GatewayName
+	s.IgnoredAt = o.IgnoredAt
+	s.IgnoredBy = o.IgnoredBy
+	s.IgnoredFor = o.IgnoredFor
 	s.LastFetchedAt = o.LastFetchedAt
 	s.McpServer = o.McpServer
 	s.Namespace = o.Namespace
+	s.ToolDrifts = o.ToolDrifts
 	s.ToolExtractions = o.ToolExtractions
 	s.Tools = o.Tools
+	s.ToolsHash = o.ToolsHash
 	s.UpdateTime = o.UpdateTime
 	s.ZHash = o.ZHash
 	s.Zone = o.Zone
@@ -219,14 +271,20 @@ func (o *MCPToolSnapshot) SetBSON(raw bson.Raw) error {
 	o.ConnectorName = s.ConnectorName
 	o.CreateTime = s.CreateTime
 	o.Diagnostic = s.Diagnostic
+	o.DriftStatus = s.DriftStatus
 	o.Drifted = s.Drifted
 	o.FirstDriftedAt = s.FirstDriftedAt
 	o.GatewayName = s.GatewayName
+	o.IgnoredAt = s.IgnoredAt
+	o.IgnoredBy = s.IgnoredBy
+	o.IgnoredFor = s.IgnoredFor
 	o.LastFetchedAt = s.LastFetchedAt
 	o.McpServer = s.McpServer
 	o.Namespace = s.Namespace
+	o.ToolDrifts = s.ToolDrifts
 	o.ToolExtractions = s.ToolExtractions
 	o.Tools = s.Tools
+	o.ToolsHash = s.ToolsHash
 	o.UpdateTime = s.UpdateTime
 	o.ZHash = s.ZHash
 	o.Zone = s.Zone
@@ -307,23 +365,31 @@ func (o *MCPToolSnapshot) ToSparse(fields ...string) elemental.SparseIdentifiabl
 	if len(fields) == 0 {
 		// nolint: goimports
 		return &SparseMCPToolSnapshot{
-			ID:              &o.ID,
-			ConnectorHash:   &o.ConnectorHash,
-			ConnectorName:   &o.ConnectorName,
-			CreateTime:      &o.CreateTime,
-			Diagnostic:      &o.Diagnostic,
-			Drifted:         &o.Drifted,
-			FirstDriftedAt:  &o.FirstDriftedAt,
-			GatewayName:     &o.GatewayName,
-			LastFetchedAt:   &o.LastFetchedAt,
-			McpServer:       &o.McpServer,
-			Namespace:       &o.Namespace,
-			RawTools:        &o.RawTools,
-			ToolExtractions: &o.ToolExtractions,
-			Tools:           &o.Tools,
-			UpdateTime:      &o.UpdateTime,
-			ZHash:           &o.ZHash,
-			Zone:            &o.Zone,
+			ID:               &o.ID,
+			ApproveToolsHash: &o.ApproveToolsHash,
+			ConnectorHash:    &o.ConnectorHash,
+			ConnectorName:    &o.ConnectorName,
+			CreateTime:       &o.CreateTime,
+			Diagnostic:       &o.Diagnostic,
+			DriftStatus:      &o.DriftStatus,
+			Drifted:          &o.Drifted,
+			FirstDriftedAt:   &o.FirstDriftedAt,
+			GatewayName:      &o.GatewayName,
+			IgnoreToolsHash:  &o.IgnoreToolsHash,
+			IgnoredAt:        &o.IgnoredAt,
+			IgnoredBy:        &o.IgnoredBy,
+			IgnoredFor:       &o.IgnoredFor,
+			LastFetchedAt:    &o.LastFetchedAt,
+			McpServer:        &o.McpServer,
+			Namespace:        &o.Namespace,
+			RawTools:         &o.RawTools,
+			ToolDrifts:       &o.ToolDrifts,
+			ToolExtractions:  &o.ToolExtractions,
+			Tools:            &o.Tools,
+			ToolsHash:        &o.ToolsHash,
+			UpdateTime:       &o.UpdateTime,
+			ZHash:            &o.ZHash,
+			Zone:             &o.Zone,
 		}
 	}
 
@@ -332,6 +398,8 @@ func (o *MCPToolSnapshot) ToSparse(fields ...string) elemental.SparseIdentifiabl
 		switch f {
 		case "ID":
 			sp.ID = &(o.ID)
+		case "approveToolsHash":
+			sp.ApproveToolsHash = &(o.ApproveToolsHash)
 		case "connectorHash":
 			sp.ConnectorHash = &(o.ConnectorHash)
 		case "connectorName":
@@ -340,12 +408,22 @@ func (o *MCPToolSnapshot) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.CreateTime = &(o.CreateTime)
 		case "diagnostic":
 			sp.Diagnostic = &(o.Diagnostic)
+		case "driftStatus":
+			sp.DriftStatus = &(o.DriftStatus)
 		case "drifted":
 			sp.Drifted = &(o.Drifted)
 		case "firstDriftedAt":
 			sp.FirstDriftedAt = &(o.FirstDriftedAt)
 		case "gatewayName":
 			sp.GatewayName = &(o.GatewayName)
+		case "ignoreToolsHash":
+			sp.IgnoreToolsHash = &(o.IgnoreToolsHash)
+		case "ignoredAt":
+			sp.IgnoredAt = &(o.IgnoredAt)
+		case "ignoredBy":
+			sp.IgnoredBy = &(o.IgnoredBy)
+		case "ignoredFor":
+			sp.IgnoredFor = &(o.IgnoredFor)
 		case "lastFetchedAt":
 			sp.LastFetchedAt = &(o.LastFetchedAt)
 		case "mcpServer":
@@ -354,10 +432,14 @@ func (o *MCPToolSnapshot) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.Namespace = &(o.Namespace)
 		case "rawTools":
 			sp.RawTools = &(o.RawTools)
+		case "toolDrifts":
+			sp.ToolDrifts = &(o.ToolDrifts)
 		case "toolExtractions":
 			sp.ToolExtractions = &(o.ToolExtractions)
 		case "tools":
 			sp.Tools = &(o.Tools)
+		case "toolsHash":
+			sp.ToolsHash = &(o.ToolsHash)
 		case "updateTime":
 			sp.UpdateTime = &(o.UpdateTime)
 		case "zHash":
@@ -380,6 +462,9 @@ func (o *MCPToolSnapshot) Patch(sparse elemental.SparseIdentifiable) {
 	if so.ID != nil {
 		o.ID = *so.ID
 	}
+	if so.ApproveToolsHash != nil {
+		o.ApproveToolsHash = *so.ApproveToolsHash
+	}
 	if so.ConnectorHash != nil {
 		o.ConnectorHash = *so.ConnectorHash
 	}
@@ -392,6 +477,9 @@ func (o *MCPToolSnapshot) Patch(sparse elemental.SparseIdentifiable) {
 	if so.Diagnostic != nil {
 		o.Diagnostic = *so.Diagnostic
 	}
+	if so.DriftStatus != nil {
+		o.DriftStatus = *so.DriftStatus
+	}
 	if so.Drifted != nil {
 		o.Drifted = *so.Drifted
 	}
@@ -400,6 +488,18 @@ func (o *MCPToolSnapshot) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.GatewayName != nil {
 		o.GatewayName = *so.GatewayName
+	}
+	if so.IgnoreToolsHash != nil {
+		o.IgnoreToolsHash = *so.IgnoreToolsHash
+	}
+	if so.IgnoredAt != nil {
+		o.IgnoredAt = *so.IgnoredAt
+	}
+	if so.IgnoredBy != nil {
+		o.IgnoredBy = *so.IgnoredBy
+	}
+	if so.IgnoredFor != nil {
+		o.IgnoredFor = *so.IgnoredFor
 	}
 	if so.LastFetchedAt != nil {
 		o.LastFetchedAt = *so.LastFetchedAt
@@ -413,11 +513,17 @@ func (o *MCPToolSnapshot) Patch(sparse elemental.SparseIdentifiable) {
 	if so.RawTools != nil {
 		o.RawTools = *so.RawTools
 	}
+	if so.ToolDrifts != nil {
+		o.ToolDrifts = *so.ToolDrifts
+	}
 	if so.ToolExtractions != nil {
 		o.ToolExtractions = *so.ToolExtractions
 	}
 	if so.Tools != nil {
 		o.Tools = *so.Tools
+	}
+	if so.ToolsHash != nil {
+		o.ToolsHash = *so.ToolsHash
 	}
 	if so.UpdateTime != nil {
 		o.UpdateTime = *so.UpdateTime
@@ -439,6 +545,15 @@ func (o *MCPToolSnapshot) EncryptAttributes(encrypter elemental.AttributeEncrypt
 		}
 		if err := sub.EncryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to encrypt refList/refMap attribute 'Diagnostic' for 'MCPToolSnapshot' (%s): %s", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.ToolDrifts {
+		if sub == nil {
+			continue
+		}
+		if err := sub.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt refList/refMap attribute 'ToolDrifts' for 'MCPToolSnapshot' (%s): %s", o.Identifier(), err)
 		}
 	}
 
@@ -472,6 +587,15 @@ func (o *MCPToolSnapshot) DecryptAttributes(encrypter elemental.AttributeEncrypt
 		}
 		if err := sub.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt refList/refMap attribute 'Diagnostic' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.ToolDrifts {
+		if sub == nil {
+			continue
+		}
+		if err := sub.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt refList/refMap attribute 'ToolDrifts' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -520,7 +644,7 @@ func (o *MCPToolSnapshot) DeepCopyInto(out *MCPToolSnapshot) {
 	*out = *target.(*MCPToolSnapshot)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *MCPToolSnapshot) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -542,8 +666,22 @@ func (o *MCPToolSnapshot) Validate() error {
 		}
 	}
 
+	if err := elemental.ValidateStringInList("driftStatus", string(o.DriftStatus), []string{"InSync", "PendingReview", "Ignored"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
 	if err := elemental.ValidateRequiredString("gatewayName", o.GatewayName); err != nil {
 		requiredErrors = requiredErrors.Append(err)
+	}
+
+	for i, sub := range o.ToolDrifts {
+		if sub == nil {
+			continue
+		}
+		if err := sub.Validate(); err != nil {
+			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "toolDrifts", i))
+			errors = errors.Append(err)
+		}
 	}
 
 	for i, sub := range o.ToolExtractions {
@@ -602,6 +740,8 @@ func (o *MCPToolSnapshot) ValueForAttribute(name string) any {
 	switch name {
 	case "ID":
 		return o.ID
+	case "approveToolsHash":
+		return o.ApproveToolsHash
 	case "connectorHash":
 		return o.ConnectorHash
 	case "connectorName":
@@ -610,12 +750,22 @@ func (o *MCPToolSnapshot) ValueForAttribute(name string) any {
 		return o.CreateTime
 	case "diagnostic":
 		return o.Diagnostic
+	case "driftStatus":
+		return o.DriftStatus
 	case "drifted":
 		return o.Drifted
 	case "firstDriftedAt":
 		return o.FirstDriftedAt
 	case "gatewayName":
 		return o.GatewayName
+	case "ignoreToolsHash":
+		return o.IgnoreToolsHash
+	case "ignoredAt":
+		return o.IgnoredAt
+	case "ignoredBy":
+		return o.IgnoredBy
+	case "ignoredFor":
+		return o.IgnoredFor
 	case "lastFetchedAt":
 		return o.LastFetchedAt
 	case "mcpServer":
@@ -624,10 +774,14 @@ func (o *MCPToolSnapshot) ValueForAttribute(name string) any {
 		return o.Namespace
 	case "rawTools":
 		return o.RawTools
+	case "toolDrifts":
+		return o.ToolDrifts
 	case "toolExtractions":
 		return o.ToolExtractions
 	case "tools":
 		return o.Tools
+	case "toolsHash":
+		return o.ToolsHash
 	case "updateTime":
 		return o.UpdateTime
 	case "zHash":
@@ -655,6 +809,16 @@ var MCPToolSnapshotAttributesMap = map[string]elemental.AttributeSpecification{
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"ApproveToolsHash": {
+		AllowedChoices: []string{},
+		ConvertedName:  "ApproveToolsHash",
+		Description: `Approves the live tools list. Must equal the toolsHash the caller reviewed.
+Never stored.`,
+		Exposed:   true,
+		Name:      "approveToolsHash",
+		Transient: true,
+		Type:      "string",
 	},
 	"ConnectorHash": {
 		AllowedChoices: []string{},
@@ -705,6 +869,20 @@ distinguish upstream drift from connector configuration changes.`,
 		SubType:        "diagnostic",
 		Type:           "refList",
 	},
+	"DriftStatus": {
+		AllowedChoices: []string{"InSync", "PendingReview", "Ignored"},
+		BSONFieldName:  "driftstatus",
+		ConvertedName:  "DriftStatus",
+		DefaultValue:   MCPToolSnapshotDriftStatusInSync,
+		Description: `The review state of the live tools list. InSync when it equals the baseline,
+PendingReview when it differs and no admin dealt with it, Ignored when an admin
+chose to ignore this exact difference.`,
+		Exposed:  true,
+		Name:     "driftStatus",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"Drifted": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "drifted",
@@ -737,6 +915,39 @@ it.`,
 		Stored:         true,
 		Type:           "string",
 	},
+	"IgnoreToolsHash": {
+		AllowedChoices: []string{},
+		ConvertedName:  "IgnoreToolsHash",
+		Description: `Ignores the live tools list. Must equal the toolsHash the caller reviewed.
+Never stored.`,
+		Exposed:   true,
+		Name:      "ignoreToolsHash",
+		Transient: true,
+		Type:      "string",
+	},
+	"IgnoredAt": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "ignoredat",
+		ConvertedName:  "IgnoredAt",
+		Description:    `When the live tools list was ignored.`,
+		Exposed:        true,
+		Name:           "ignoredAt",
+		ReadOnly:       true,
+		Stored:         true,
+		Type:           "time",
+	},
+	"IgnoredBy": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "ignoredby",
+		ConvertedName:  "IgnoredBy",
+		Description:    `Who ignored the live tools list.`,
+		Exposed:        true,
+		Name:           "ignoredBy",
+		ReadOnly:       true,
+		Stored:         true,
+		Type:           "string",
+	},
+
 	"LastFetchedAt": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "lastfetchedat",
@@ -782,6 +993,19 @@ when resolving MCP attack findings.`,
 		Transient:      true,
 		Type:           "string",
 	},
+	"ToolDrifts": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "tooldrifts",
+		ConvertedName:  "ToolDrifts",
+		Description: `How each tool differs between the live tools list and the baseline. Empty when
+the snapshot is not in a drifted state.`,
+		Exposed:  true,
+		Name:     "toolDrifts",
+		ReadOnly: true,
+		Stored:   true,
+		SubType:  "mcptooldrift",
+		Type:     "refList",
+	},
 	"ToolExtractions": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "toolextractions",
@@ -804,6 +1028,18 @@ analyzers. Populated only when the snapshot is in a drifted state.`,
 		Stored:         true,
 		SubType:        "tool",
 		Type:           "refList",
+	},
+	"ToolsHash": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolshash",
+		ConvertedName:  "ToolsHash",
+		Description: `The hash of the live tools list. The caller sends it back to approve or ignore
+exactly the list it reviewed.`,
+		Exposed:  true,
+		Name:     "toolsHash",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "string",
 	},
 	"UpdateTime": {
 		AllowedChoices: []string{},
@@ -838,6 +1074,16 @@ var MCPToolSnapshotLowerCaseAttributesMap = map[string]elemental.AttributeSpecif
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"approvetoolshash": {
+		AllowedChoices: []string{},
+		ConvertedName:  "ApproveToolsHash",
+		Description: `Approves the live tools list. Must equal the toolsHash the caller reviewed.
+Never stored.`,
+		Exposed:   true,
+		Name:      "approveToolsHash",
+		Transient: true,
+		Type:      "string",
 	},
 	"connectorhash": {
 		AllowedChoices: []string{},
@@ -888,6 +1134,20 @@ distinguish upstream drift from connector configuration changes.`,
 		SubType:        "diagnostic",
 		Type:           "refList",
 	},
+	"driftstatus": {
+		AllowedChoices: []string{"InSync", "PendingReview", "Ignored"},
+		BSONFieldName:  "driftstatus",
+		ConvertedName:  "DriftStatus",
+		DefaultValue:   MCPToolSnapshotDriftStatusInSync,
+		Description: `The review state of the live tools list. InSync when it equals the baseline,
+PendingReview when it differs and no admin dealt with it, Ignored when an admin
+chose to ignore this exact difference.`,
+		Exposed:  true,
+		Name:     "driftStatus",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"drifted": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "drifted",
@@ -920,6 +1180,39 @@ it.`,
 		Stored:         true,
 		Type:           "string",
 	},
+	"ignoretoolshash": {
+		AllowedChoices: []string{},
+		ConvertedName:  "IgnoreToolsHash",
+		Description: `Ignores the live tools list. Must equal the toolsHash the caller reviewed.
+Never stored.`,
+		Exposed:   true,
+		Name:      "ignoreToolsHash",
+		Transient: true,
+		Type:      "string",
+	},
+	"ignoredat": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "ignoredat",
+		ConvertedName:  "IgnoredAt",
+		Description:    `When the live tools list was ignored.`,
+		Exposed:        true,
+		Name:           "ignoredAt",
+		ReadOnly:       true,
+		Stored:         true,
+		Type:           "time",
+	},
+	"ignoredby": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "ignoredby",
+		ConvertedName:  "IgnoredBy",
+		Description:    `Who ignored the live tools list.`,
+		Exposed:        true,
+		Name:           "ignoredBy",
+		ReadOnly:       true,
+		Stored:         true,
+		Type:           "string",
+	},
+
 	"lastfetchedat": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "lastfetchedat",
@@ -965,6 +1258,19 @@ when resolving MCP attack findings.`,
 		Transient:      true,
 		Type:           "string",
 	},
+	"tooldrifts": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "tooldrifts",
+		ConvertedName:  "ToolDrifts",
+		Description: `How each tool differs between the live tools list and the baseline. Empty when
+the snapshot is not in a drifted state.`,
+		Exposed:  true,
+		Name:     "toolDrifts",
+		ReadOnly: true,
+		Stored:   true,
+		SubType:  "mcptooldrift",
+		Type:     "refList",
+	},
 	"toolextractions": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "toolextractions",
@@ -987,6 +1293,18 @@ analyzers. Populated only when the snapshot is in a drifted state.`,
 		Stored:         true,
 		SubType:        "tool",
 		Type:           "refList",
+	},
+	"toolshash": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "toolshash",
+		ConvertedName:  "ToolsHash",
+		Description: `The hash of the live tools list. The caller sends it back to approve or ignore
+exactly the list it reviewed.`,
+		Exposed:  true,
+		Name:     "toolsHash",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "string",
 	},
 	"updatetime": {
 		AllowedChoices: []string{},
@@ -1071,6 +1389,10 @@ type SparseMCPToolSnapshot struct {
 	// ID is the identifier of the object.
 	ID *string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// Approves the live tools list. Must equal the toolsHash the caller reviewed.
+	// Never stored.
+	ApproveToolsHash *string `json:"approveToolsHash,omitempty" msgpack:"approveToolsHash,omitempty" bson:"-" mapstructure:"approveToolsHash,omitempty"`
+
 	// The hash of the resolved connector at the time of the snapshot. Used to
 	// distinguish upstream drift from connector configuration changes.
 	ConnectorHash *string `json:"connectorHash,omitempty" msgpack:"connectorHash,omitempty" bson:"connectorhash,omitempty" mapstructure:"connectorHash,omitempty"`
@@ -1084,6 +1406,11 @@ type SparseMCPToolSnapshot struct {
 	// A diagnostic explaining the drift outcome.
 	Diagnostic *[]*Diagnostic `json:"diagnostic,omitempty" msgpack:"diagnostic,omitempty" bson:"diagnostic,omitempty" mapstructure:"diagnostic,omitempty"`
 
+	// The review state of the live tools list. InSync when it equals the baseline,
+	// PendingReview when it differs and no admin dealt with it, Ignored when an admin
+	// chose to ignore this exact difference.
+	DriftStatus *MCPToolSnapshotDriftStatusValue `json:"driftStatus,omitempty" msgpack:"driftStatus,omitempty" bson:"driftstatus,omitempty" mapstructure:"driftStatus,omitempty"`
+
 	// Whether the live tools list diverges from the baseline.
 	Drifted *bool `json:"drifted,omitempty" msgpack:"drifted,omitempty" bson:"drifted,omitempty" mapstructure:"drifted,omitempty"`
 
@@ -1093,6 +1420,20 @@ type SparseMCPToolSnapshot struct {
 
 	// The Name of the AI gateway this snapshot belongs to.
 	GatewayName *string `json:"gatewayName,omitempty" msgpack:"gatewayName,omitempty" bson:"gatewayname,omitempty" mapstructure:"gatewayName,omitempty"`
+
+	// Ignores the live tools list. Must equal the toolsHash the caller reviewed.
+	// Never stored.
+	IgnoreToolsHash *string `json:"ignoreToolsHash,omitempty" msgpack:"ignoreToolsHash,omitempty" bson:"-" mapstructure:"ignoreToolsHash,omitempty"`
+
+	// When the live tools list was ignored.
+	IgnoredAt *time.Time `json:"ignoredAt,omitempty" msgpack:"ignoredAt,omitempty" bson:"ignoredat,omitempty" mapstructure:"ignoredAt,omitempty"`
+
+	// Who ignored the live tools list.
+	IgnoredBy *string `json:"ignoredBy,omitempty" msgpack:"ignoredBy,omitempty" bson:"ignoredby,omitempty" mapstructure:"ignoredBy,omitempty"`
+
+	// The fingerprint of the live list and baseline pair that was ignored. An ignore
+	// ends when the pair changes.
+	IgnoredFor *string `json:"-" msgpack:"-" bson:"ignoredfor,omitempty" mapstructure:"-,omitempty"`
 
 	// When the last successful upstream fetch occurred.
 	LastFetchedAt *time.Time `json:"lastFetchedAt,omitempty" msgpack:"lastFetchedAt,omitempty" bson:"lastfetchedat,omitempty" mapstructure:"lastFetchedAt,omitempty"`
@@ -1107,12 +1448,20 @@ type SparseMCPToolSnapshot struct {
 	// The raw tools list as fetched from upstream, sent by the gateway on create.
 	RawTools *string `json:"rawTools,omitempty" msgpack:"rawTools,omitempty" bson:"-" mapstructure:"rawTools,omitempty"`
 
+	// How each tool differs between the live tools list and the baseline. Empty when
+	// the snapshot is not in a drifted state.
+	ToolDrifts *[]*MCPToolDrift `json:"toolDrifts,omitempty" msgpack:"toolDrifts,omitempty" bson:"tooldrifts,omitempty" mapstructure:"toolDrifts,omitempty"`
+
 	// Per-tool analyzer findings from running each drifted tool through the
 	// analyzers. Populated only when the snapshot is in a drifted state.
 	ToolExtractions *[]*MCPToolExtraction `json:"toolExtractions,omitempty" msgpack:"toolExtractions,omitempty" bson:"toolextractions,omitempty" mapstructure:"toolExtractions,omitempty"`
 
 	// The tools list as last fetched from upstream.
 	Tools *[]*Tool `json:"tools,omitempty" msgpack:"tools,omitempty" bson:"tools,omitempty" mapstructure:"tools,omitempty"`
+
+	// The hash of the live tools list. The caller sends it back to approve or ignore
+	// exactly the list it reviewed.
+	ToolsHash *string `json:"toolsHash,omitempty" msgpack:"toolsHash,omitempty" bson:"toolshash,omitempty" mapstructure:"toolsHash,omitempty"`
 
 	// Last update date of the object.
 	UpdateTime *time.Time `json:"updateTime,omitempty" msgpack:"updateTime,omitempty" bson:"updatetime,omitempty" mapstructure:"updateTime,omitempty"`
@@ -1181,6 +1530,9 @@ func (o *SparseMCPToolSnapshot) GetBSON() (any, error) {
 	if o.Diagnostic != nil {
 		s.Diagnostic = o.Diagnostic
 	}
+	if o.DriftStatus != nil {
+		s.DriftStatus = o.DriftStatus
+	}
 	if o.Drifted != nil {
 		s.Drifted = o.Drifted
 	}
@@ -1189,6 +1541,15 @@ func (o *SparseMCPToolSnapshot) GetBSON() (any, error) {
 	}
 	if o.GatewayName != nil {
 		s.GatewayName = o.GatewayName
+	}
+	if o.IgnoredAt != nil {
+		s.IgnoredAt = o.IgnoredAt
+	}
+	if o.IgnoredBy != nil {
+		s.IgnoredBy = o.IgnoredBy
+	}
+	if o.IgnoredFor != nil {
+		s.IgnoredFor = o.IgnoredFor
 	}
 	if o.LastFetchedAt != nil {
 		s.LastFetchedAt = o.LastFetchedAt
@@ -1199,11 +1560,17 @@ func (o *SparseMCPToolSnapshot) GetBSON() (any, error) {
 	if o.Namespace != nil {
 		s.Namespace = o.Namespace
 	}
+	if o.ToolDrifts != nil {
+		s.ToolDrifts = o.ToolDrifts
+	}
 	if o.ToolExtractions != nil {
 		s.ToolExtractions = o.ToolExtractions
 	}
 	if o.Tools != nil {
 		s.Tools = o.Tools
+	}
+	if o.ToolsHash != nil {
+		s.ToolsHash = o.ToolsHash
 	}
 	if o.UpdateTime != nil {
 		s.UpdateTime = o.UpdateTime
@@ -1245,6 +1612,9 @@ func (o *SparseMCPToolSnapshot) SetBSON(raw bson.Raw) error {
 	if s.Diagnostic != nil {
 		o.Diagnostic = s.Diagnostic
 	}
+	if s.DriftStatus != nil {
+		o.DriftStatus = s.DriftStatus
+	}
 	if s.Drifted != nil {
 		o.Drifted = s.Drifted
 	}
@@ -1253,6 +1623,15 @@ func (o *SparseMCPToolSnapshot) SetBSON(raw bson.Raw) error {
 	}
 	if s.GatewayName != nil {
 		o.GatewayName = s.GatewayName
+	}
+	if s.IgnoredAt != nil {
+		o.IgnoredAt = s.IgnoredAt
+	}
+	if s.IgnoredBy != nil {
+		o.IgnoredBy = s.IgnoredBy
+	}
+	if s.IgnoredFor != nil {
+		o.IgnoredFor = s.IgnoredFor
 	}
 	if s.LastFetchedAt != nil {
 		o.LastFetchedAt = s.LastFetchedAt
@@ -1263,11 +1642,17 @@ func (o *SparseMCPToolSnapshot) SetBSON(raw bson.Raw) error {
 	if s.Namespace != nil {
 		o.Namespace = s.Namespace
 	}
+	if s.ToolDrifts != nil {
+		o.ToolDrifts = s.ToolDrifts
+	}
 	if s.ToolExtractions != nil {
 		o.ToolExtractions = s.ToolExtractions
 	}
 	if s.Tools != nil {
 		o.Tools = s.Tools
+	}
+	if s.ToolsHash != nil {
+		o.ToolsHash = s.ToolsHash
 	}
 	if s.UpdateTime != nil {
 		o.UpdateTime = s.UpdateTime
@@ -1295,6 +1680,9 @@ func (o *SparseMCPToolSnapshot) ToPlain() elemental.PlainIdentifiable {
 	if o.ID != nil {
 		out.ID = *o.ID
 	}
+	if o.ApproveToolsHash != nil {
+		out.ApproveToolsHash = *o.ApproveToolsHash
+	}
 	if o.ConnectorHash != nil {
 		out.ConnectorHash = *o.ConnectorHash
 	}
@@ -1307,6 +1695,9 @@ func (o *SparseMCPToolSnapshot) ToPlain() elemental.PlainIdentifiable {
 	if o.Diagnostic != nil {
 		out.Diagnostic = *o.Diagnostic
 	}
+	if o.DriftStatus != nil {
+		out.DriftStatus = *o.DriftStatus
+	}
 	if o.Drifted != nil {
 		out.Drifted = *o.Drifted
 	}
@@ -1315,6 +1706,18 @@ func (o *SparseMCPToolSnapshot) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.GatewayName != nil {
 		out.GatewayName = *o.GatewayName
+	}
+	if o.IgnoreToolsHash != nil {
+		out.IgnoreToolsHash = *o.IgnoreToolsHash
+	}
+	if o.IgnoredAt != nil {
+		out.IgnoredAt = *o.IgnoredAt
+	}
+	if o.IgnoredBy != nil {
+		out.IgnoredBy = *o.IgnoredBy
+	}
+	if o.IgnoredFor != nil {
+		out.IgnoredFor = *o.IgnoredFor
 	}
 	if o.LastFetchedAt != nil {
 		out.LastFetchedAt = *o.LastFetchedAt
@@ -1328,11 +1731,17 @@ func (o *SparseMCPToolSnapshot) ToPlain() elemental.PlainIdentifiable {
 	if o.RawTools != nil {
 		out.RawTools = *o.RawTools
 	}
+	if o.ToolDrifts != nil {
+		out.ToolDrifts = *o.ToolDrifts
+	}
 	if o.ToolExtractions != nil {
 		out.ToolExtractions = *o.ToolExtractions
 	}
 	if o.Tools != nil {
 		out.Tools = *o.Tools
+	}
+	if o.ToolsHash != nil {
+		out.ToolsHash = *o.ToolsHash
 	}
 	if o.UpdateTime != nil {
 		out.UpdateTime = *o.UpdateTime
@@ -1357,6 +1766,17 @@ func (o *SparseMCPToolSnapshot) EncryptAttributes(encrypter elemental.AttributeE
 			}
 			if err := sub.EncryptAttributes(encrypter); err != nil {
 				return fmt.Errorf("unable to encrypt refList/refMap attribute 'Diagnostic' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.ToolDrifts != nil {
+		for _, sub := range *o.ToolDrifts {
+			if sub == nil {
+				continue
+			}
+			if err := sub.EncryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to encrypt refList/refMap attribute 'ToolDrifts' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
 			}
 		}
 	}
@@ -1396,6 +1816,17 @@ func (o *SparseMCPToolSnapshot) DecryptAttributes(encrypter elemental.AttributeE
 			}
 			if err := sub.DecryptAttributes(encrypter); err != nil {
 				return fmt.Errorf("unable to decrypt refList/refMap attribute 'Diagnostic' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.ToolDrifts != nil {
+		for _, sub := range *o.ToolDrifts {
+			if sub == nil {
+				continue
+			}
+			if err := sub.DecryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to decrypt refList/refMap attribute 'ToolDrifts' for 'MCPToolSnapshot' (%s): %w", o.Identifier(), err)
 			}
 		}
 	}
@@ -1498,38 +1929,50 @@ func (o *SparseMCPToolSnapshot) DeepCopyInto(out *SparseMCPToolSnapshot) {
 }
 
 type mongoAttributesMCPToolSnapshot struct {
-	ID              bson.ObjectId        `bson:"_id,omitempty"`
-	ConnectorHash   string               `bson:"connectorhash,omitempty"`
-	ConnectorName   string               `bson:"connectorname"`
-	CreateTime      time.Time            `bson:"createtime"`
-	Diagnostic      []*Diagnostic        `bson:"diagnostic"`
-	Drifted         bool                 `bson:"drifted"`
-	FirstDriftedAt  time.Time            `bson:"firstdriftedat"`
-	GatewayName     string               `bson:"gatewayname"`
-	LastFetchedAt   time.Time            `bson:"lastfetchedat"`
-	McpServer       string               `bson:"mcpserver,omitempty"`
-	Namespace       string               `bson:"namespace,omitempty"`
-	ToolExtractions []*MCPToolExtraction `bson:"toolextractions"`
-	Tools           []*Tool              `bson:"tools"`
-	UpdateTime      time.Time            `bson:"updatetime"`
-	ZHash           int                  `bson:"zhash"`
-	Zone            int                  `bson:"zone"`
+	ID              bson.ObjectId                   `bson:"_id,omitempty"`
+	ConnectorHash   string                          `bson:"connectorhash,omitempty"`
+	ConnectorName   string                          `bson:"connectorname"`
+	CreateTime      time.Time                       `bson:"createtime"`
+	Diagnostic      []*Diagnostic                   `bson:"diagnostic"`
+	DriftStatus     MCPToolSnapshotDriftStatusValue `bson:"driftstatus"`
+	Drifted         bool                            `bson:"drifted"`
+	FirstDriftedAt  time.Time                       `bson:"firstdriftedat"`
+	GatewayName     string                          `bson:"gatewayname"`
+	IgnoredAt       time.Time                       `bson:"ignoredat"`
+	IgnoredBy       string                          `bson:"ignoredby"`
+	IgnoredFor      string                          `bson:"ignoredfor"`
+	LastFetchedAt   time.Time                       `bson:"lastfetchedat"`
+	McpServer       string                          `bson:"mcpserver,omitempty"`
+	Namespace       string                          `bson:"namespace,omitempty"`
+	ToolDrifts      []*MCPToolDrift                 `bson:"tooldrifts"`
+	ToolExtractions []*MCPToolExtraction            `bson:"toolextractions"`
+	Tools           []*Tool                         `bson:"tools"`
+	ToolsHash       string                          `bson:"toolshash,omitempty"`
+	UpdateTime      time.Time                       `bson:"updatetime"`
+	ZHash           int                             `bson:"zhash"`
+	Zone            int                             `bson:"zone"`
 }
 type mongoAttributesSparseMCPToolSnapshot struct {
-	ID              bson.ObjectId         `bson:"_id,omitempty"`
-	ConnectorHash   *string               `bson:"connectorhash,omitempty"`
-	ConnectorName   *string               `bson:"connectorname,omitempty"`
-	CreateTime      *time.Time            `bson:"createtime,omitempty"`
-	Diagnostic      *[]*Diagnostic        `bson:"diagnostic,omitempty"`
-	Drifted         *bool                 `bson:"drifted,omitempty"`
-	FirstDriftedAt  *time.Time            `bson:"firstdriftedat,omitempty"`
-	GatewayName     *string               `bson:"gatewayname,omitempty"`
-	LastFetchedAt   *time.Time            `bson:"lastfetchedat,omitempty"`
-	McpServer       *string               `bson:"mcpserver,omitempty"`
-	Namespace       *string               `bson:"namespace,omitempty"`
-	ToolExtractions *[]*MCPToolExtraction `bson:"toolextractions,omitempty"`
-	Tools           *[]*Tool              `bson:"tools,omitempty"`
-	UpdateTime      *time.Time            `bson:"updatetime,omitempty"`
-	ZHash           *int                  `bson:"zhash,omitempty"`
-	Zone            *int                  `bson:"zone,omitempty"`
+	ID              bson.ObjectId                    `bson:"_id,omitempty"`
+	ConnectorHash   *string                          `bson:"connectorhash,omitempty"`
+	ConnectorName   *string                          `bson:"connectorname,omitempty"`
+	CreateTime      *time.Time                       `bson:"createtime,omitempty"`
+	Diagnostic      *[]*Diagnostic                   `bson:"diagnostic,omitempty"`
+	DriftStatus     *MCPToolSnapshotDriftStatusValue `bson:"driftstatus,omitempty"`
+	Drifted         *bool                            `bson:"drifted,omitempty"`
+	FirstDriftedAt  *time.Time                       `bson:"firstdriftedat,omitempty"`
+	GatewayName     *string                          `bson:"gatewayname,omitempty"`
+	IgnoredAt       *time.Time                       `bson:"ignoredat,omitempty"`
+	IgnoredBy       *string                          `bson:"ignoredby,omitempty"`
+	IgnoredFor      *string                          `bson:"ignoredfor,omitempty"`
+	LastFetchedAt   *time.Time                       `bson:"lastfetchedat,omitempty"`
+	McpServer       *string                          `bson:"mcpserver,omitempty"`
+	Namespace       *string                          `bson:"namespace,omitempty"`
+	ToolDrifts      *[]*MCPToolDrift                 `bson:"tooldrifts,omitempty"`
+	ToolExtractions *[]*MCPToolExtraction            `bson:"toolextractions,omitempty"`
+	Tools           *[]*Tool                         `bson:"tools,omitempty"`
+	ToolsHash       *string                          `bson:"toolshash,omitempty"`
+	UpdateTime      *time.Time                       `bson:"updatetime,omitempty"`
+	ZHash           *int                             `bson:"zhash,omitempty"`
+	Zone            *int                             `bson:"zone,omitempty"`
 }
