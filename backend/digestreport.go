@@ -365,7 +365,7 @@ func (o *DigestReport) DeepCopyInto(out *DigestReport) {
 	*out = *target.(*DigestReport)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DigestReport) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

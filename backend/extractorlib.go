@@ -447,7 +447,7 @@ func (o *ExtractorLib) DeepCopyInto(out *ExtractorLib) {
 	*out = *target.(*ExtractorLib)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ExtractorLib) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

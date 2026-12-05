@@ -1,0 +1,56 @@
+{
+  "$extends": [],
+  "$friendlyName": "Entra Admin Consent",
+  "$friendlyNamePlural": "Entra Admin Consents",
+  "$modelName": "EntraAdminConsent",
+  "$modelPackage": "hanko",
+  "$modelResourceName": "entraadminconsents",
+  "$modelRestName": "entraadminconsent",
+  "additionalProperties": false,
+  "description": "Computes the URLs where an Entra administrator grants the shared Entra applications access to the tenant of an Entra source.",
+  "properties": {
+    "consentURLs": {
+      "$friendlyName": "Consent URLs",
+      "$readOnly": true,
+      "description": "The Entra admin consent URLs to visit in order: the Entra API application first, as it creates the application in the tenant, then each Entra client application, to grant it access to the Entra API application.",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": "consentURLs",
+      "type": "array"
+    },
+    "redirectURI": {
+      "$friendlyName": "Redirect URI",
+      "$required": true,
+      "description": "The absolute URL Entra redirects the administrator to after each consent. It must be registered as a redirect URI on every Entra application.",
+      "title": "redirectURI",
+      "type": "string"
+    },
+    "sourceID": {
+      "$friendlyName": "Source ID",
+      "$required": true,
+      "description": "The ID of the Entra source to grant the admin consent for.",
+      "title": "sourceID",
+      "type": "string"
+    },
+    "state": {
+      "$friendlyName": "State",
+      "$readOnly": true,
+      "description": "The random value Entra echoes back once the administrator answered, on every consent. The caller must compare it with this value to accept the redirections.",
+      "title": "state",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "redirectURI",
+    "sourceID"
+  ],
+  "title": "EntraAdminConsent",
+  "type": "object"
+}

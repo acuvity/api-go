@@ -258,7 +258,7 @@ func (o *ScanDomain) DeepCopyInto(out *ScanDomain) {
 	*out = *target.(*ScanDomain)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ScanDomain) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

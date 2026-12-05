@@ -325,7 +325,7 @@ func (o *PolicyRef) DeepCopyInto(out *PolicyRef) {
 	*out = *target.(*PolicyRef)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *PolicyRef) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

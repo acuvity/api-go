@@ -1,0 +1,61 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Server Permission",
+  "$friendlyNamePlural": "API MCP Server Permissions",
+  "$modelName": "APIMCPServerPermission",
+  "$modelPackage": "hanko",
+  "$modelResourceName": "apimcpserverpermissions",
+  "$modelRestName": "apimcpserverpermission",
+  "additionalProperties": false,
+  "description": "Defines which kinds of operations the API MCP server can run on an API category. The callers can still only do what their own permissions allow.",
+  "properties": {
+    "category": {
+      "$friendlyName": "Category",
+      "$required": true,
+      "description": "The API category, which is the name of the API resource the operations apply to.",
+      "title": "category",
+      "type": "string"
+    },
+    "create": {
+      "$friendlyName": "Create",
+      "description": "Allows the operations that create objects of the category.",
+      "title": "create",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "delete": {
+      "$friendlyName": "Delete",
+      "description": "Allows the operations that delete objects of the category.",
+      "title": "delete",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "modify": {
+      "$friendlyName": "Modify",
+      "description": "Allows the operations that modify objects of the category.",
+      "title": "modify",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "read": {
+      "$friendlyName": "Read",
+      "description": "Allows the operations that read objects of the category.",
+      "title": "read",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "category"
+  ],
+  "title": "APIMCPServerPermission",
+  "type": "object"
+}

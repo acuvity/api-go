@@ -20,6 +20,10 @@ type AlertEvent struct {
 	// The namespace of the alert definition.
 	AlertDefinitionNamespace string `json:"alertDefinitionNamespace" msgpack:"alertDefinitionNamespace" bson:"-" mapstructure:"alertDefinitionNamespace,omitempty"`
 
+	// An optional link to open from the notification. If not set, the sinks link to
+	// the alert.
+	Link string `json:"link,omitempty" msgpack:"link,omitempty" bson:"-" mapstructure:"link,omitempty"`
+
 	// The principal of the object.
 	Principal *Principal `json:"principal" msgpack:"principal" bson:"principal" mapstructure:"principal,omitempty"`
 
@@ -151,7 +155,7 @@ func (o *AlertEvent) DeepCopyInto(out *AlertEvent) {
 	*out = *target.(*AlertEvent)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AlertEvent) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -208,6 +212,8 @@ func (o *AlertEvent) ValueForAttribute(name string) any {
 		return o.AlertDefinition
 	case "alertDefinitionNamespace":
 		return o.AlertDefinitionNamespace
+	case "link":
+		return o.Link
 	case "principal":
 		return o.Principal
 	case "provider":
@@ -237,6 +243,15 @@ var AlertEventAttributesMap = map[string]elemental.AttributeSpecification{
 		Exposed:        true,
 		Name:           "alertDefinitionNamespace",
 		Type:           "string",
+	},
+	"Link": {
+		AllowedChoices: []string{},
+		ConvertedName:  "Link",
+		Description: `An optional link to open from the notification. If not set, the sinks link to
+the alert.`,
+		Exposed: true,
+		Name:    "link",
+		Type:    "string",
 	},
 	"Principal": {
 		AllowedChoices: []string{},
@@ -288,6 +303,15 @@ var AlertEventLowerCaseAttributesMap = map[string]elemental.AttributeSpecificati
 		Exposed:        true,
 		Name:           "alertDefinitionNamespace",
 		Type:           "string",
+	},
+	"link": {
+		AllowedChoices: []string{},
+		ConvertedName:  "Link",
+		Description: `An optional link to open from the notification. If not set, the sinks link to
+the alert.`,
+		Exposed: true,
+		Name:    "link",
+		Type:    "string",
 	},
 	"principal": {
 		AllowedChoices: []string{},

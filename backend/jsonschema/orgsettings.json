@@ -37,6 +37,15 @@
         "null"
       ]
     },
+    "Logo": {
+      "$friendlyName": "Organization Logo",
+      "description": "A custom organization logo displayed on the Apex-injected Consent, Warn, Block, and Redact notifications, stored as a base64-encoded PNG, JPEG, or GIF data URL. The decoded image must be 56 KiB or smaller, at least 24 pixels tall (48 pixels recommended), and must not exceed 4 megapixels. Set this to an empty string to clear the logo.",
+      "title": "Logo",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "accessPolicy": {
       "$friendlyName": "Access Policy",
       "description": "The rego policy that decides if the incoming request can access the provider. If this empty, the dynamic policy transpiled from AccessPolicies API objects will be used by Apexes. If set however, everything computed by API objects are ignored and this becomes the final policy.",
@@ -57,7 +66,7 @@
     },
     "askConsent": {
       "$friendlyName": "Ask Consent",
-      "description": "Ask the user of web applications for consent before accessing a monitored provider, using an html splash screen the first time they connect. If this is not set, the users of the providers can still figure out the provider is monitored. This is a courtesy and not a security feature.",
+      "description": "Ask users of web applications for consent before accessing a monitored provider. After the first acceptance, ask again at the configured consent reminder interval. If no interval is set, ask only once. This is a courtesy and not a security feature.",
       "title": "askConsent",
       "type": [
         "boolean",
@@ -79,6 +88,15 @@
       "title": "consentMessage",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "consentReminderIntervalDays": {
+      "$friendlyName": "Consent Reminder Interval (Days)",
+      "description": "Number of days after consent acceptance before users are asked to accept again. Leave empty to ask only once.",
+      "title": "consentReminderIntervalDays",
+      "type": [
+        "integer",
         "null"
       ]
     },

@@ -139,7 +139,8 @@ func (o *TunnelProxyAuth) DeepCopyInto(out *TunnelProxyAuth) {
 	*out = *target.(*TunnelProxyAuth)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
+// Transient attributes are skipped and need to be validated separately with ValidateTransient.
 func (o *TunnelProxyAuth) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -149,6 +150,50 @@ func (o *TunnelProxyAuth) Validate() error {
 
 	if o.Basic != nil {
 		if err := o.Basic.Validate(); err != nil {
+			elemental.InjectAttributePath(err, "basic")
+			errors = errors.Append(err)
+		}
+	}
+
+	if len(requiredErrors) > 0 {
+		return requiredErrors
+	}
+
+	if len(errors) > 0 {
+		return errors
+	}
+
+	return nil
+}
+
+// ValidateTransient validates the transient attributes, nested ones included,
+// and records it in r if not nil. Call it once the object is complete.
+func (o *TunnelProxyAuth) ValidateTransient(r elemental.TransientValidationRecorder) error {
+
+	elemental.ResetDefaultForZeroValues(o)
+
+	if r != nil {
+		r.RecordTransientValidation()
+	}
+
+	return o.validateTransient(true)
+}
+
+// ValidateTransientValues only validates the transient attributes that are set.
+func (o *TunnelProxyAuth) ValidateTransientValues() error {
+
+	elemental.ResetDefaultForZeroValues(o)
+
+	return o.validateTransient(false)
+}
+
+func (o *TunnelProxyAuth) validateTransient(withRequired bool) error {
+
+	errors := elemental.Errors{}
+	requiredErrors := elemental.Errors{}
+
+	if o.Basic != nil {
+		if err := o.Basic.validateTransient(withRequired); err != nil {
 			elemental.InjectAttributePath(err, "basic")
 			errors = errors.Append(err)
 		}

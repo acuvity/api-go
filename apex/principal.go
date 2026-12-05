@@ -427,7 +427,7 @@ func (o *Principal) DeepCopyInto(out *Principal) {
 	*out = *target.(*Principal)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Principal) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

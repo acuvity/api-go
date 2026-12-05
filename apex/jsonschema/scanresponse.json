@@ -80,11 +80,14 @@
     },
     "decision": {
       "$friendlyName": "Decision",
-      "description": "User-facing outcome of the roundtrip. Reflects the policy engine's verdict, or in case of platform failure, the result of the failClose strategy (Deny on fail-close, Allow on fail-open, with structured error field carrying the detail). NotApplicable is used by the scan API, which analyzes content without evaluating any policy; the police API always renders an enforcement decision. Error and UpstreamError stay in the allowed_choices list for backward compatibility with clients that still PUT those values; new round-trips never emit them — platform/upstream failures now surface via the structured Error field instead. NOTE: safe to drop Error and UpstreamError from this enum on or after 2026-07-19 (two months after the structured RoundtripError landed on 2026-05-19), once consumers have rolled forward.",
+      "description": "User-facing outcome of the roundtrip. Reflects the policy engine's verdict, or in case of platform failure, the result of the failClose strategy (Deny on fail-close, Allow on fail-open, with structured error field carrying the detail). NotApplicable is used by the scan API, which analyzes content without evaluating any policy; the police API always renders an enforcement decision. Error and UpstreamError stay in the allowed_choices list for backward compatibility with clients that still PUT those values; new round-trips never emit them — platform/upstream failures now surface via the structured Error field instead. PendingApproval means apex holds the operation after creating an approval request. Apex forwards the operation after approval, whether it replays the held operation or the caller sends it again. Approved means the operation was held as PendingApproval and then approved, so apex forwarded it. Declined means the operation was held as PendingApproval and then declined. NOTE: safe to drop Error and UpstreamError from this enum on or after 2026-07-19 (two months after the structured RoundtripError landed on 2026-05-19), once consumers have rolled forward.",
       "enum": [
         "Deny",
         "Allow",
         "Ask",
+        "PendingApproval",
+        "Declined",
+        "Approved",
         "Report",
         "Bypassed",
         "ForbiddenUser",

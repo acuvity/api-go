@@ -11,15 +11,18 @@ import (
 	"go.acuvity.ai/elemental"
 )
 
-// AppComponentProviderCategoryValue represents the possible values for attribute "category".
-type AppComponentProviderCategoryValue string
+// AppComponentProviderLLMTypeValue represents the possible values for attribute "LLMType".
+type AppComponentProviderLLMTypeValue string
 
 const (
-	// AppComponentProviderCategoryApp represents the value App.
-	AppComponentProviderCategoryApp AppComponentProviderCategoryValue = "App"
+	// AppComponentProviderLLMTypeAPI represents the value API.
+	AppComponentProviderLLMTypeAPI AppComponentProviderLLMTypeValue = "API"
 
-	// AppComponentProviderCategoryUser represents the value User.
-	AppComponentProviderCategoryUser AppComponentProviderCategoryValue = "User"
+	// AppComponentProviderLLMTypeApplication represents the value Application.
+	AppComponentProviderLLMTypeApplication AppComponentProviderLLMTypeValue = "Application"
+
+	// AppComponentProviderLLMTypeNotApplicable represents the value NotApplicable.
+	AppComponentProviderLLMTypeNotApplicable AppComponentProviderLLMTypeValue = "NotApplicable"
 )
 
 // AppComponentProviderProviderTypeValue represents the possible values for attribute "providerType".
@@ -38,11 +41,13 @@ const (
 
 // AppComponentProvider represents the model of a appcomponentprovider
 type AppComponentProvider struct {
+	// The type of the LLM provider: an LLM Application (`Application`) is used
+	// directly by users, an LLM API (`API`) is called by applications. It must be
+	// `NotApplicable` on providers that are not LLMs.
+	LLMType AppComponentProviderLLMTypeValue `json:"LLMType" msgpack:"LLMType" bson:"llmtype" mapstructure:"LLMType,omitempty"`
+
 	// The MCP endpoint URL for MCP server providers.
 	MCPURL string `json:"MCPURL,omitempty" msgpack:"MCPURL,omitempty" bson:"mcpurl,omitempty" mapstructure:"MCPURL,omitempty"`
-
-	// The category of the provider.
-	Category AppComponentProviderCategoryValue `json:"category" msgpack:"category" bson:"category" mapstructure:"category,omitempty"`
 
 	// The description of the provider.
 	Description string `json:"description" msgpack:"description" bson:"description" mapstructure:"description,omitempty"`
@@ -90,7 +95,7 @@ type AppComponentProvider struct {
 
 	// The name of an existing provider to use as the base of this provider. The
 	// referenced provider is resolved like any other provider of the namespace.
-	// Hosts, models, model prefixes, category and provider type always come from
+	// Hosts, models, model prefixes, LLM type and provider type always come from
 	// this app component provider. MCP URL, trusted CA, description, error
 	// transformer and lib replace the ones of the referenced provider when set, and
 	// upstream unsecure is enabled when set on either. Extractors, mappers,
@@ -121,6 +126,7 @@ func NewAppComponentProvider() *AppComponentProvider {
 
 	return &AppComponentProvider{
 		ModelVersion:  1,
+		LLMType:       AppComponentProviderLLMTypeNotApplicable,
 		Hosts:         []string{},
 		ModelPrefixes: []string{},
 		Models:        []string{},
@@ -149,8 +155,8 @@ func (o *AppComponentProvider) GetBSON() (any, error) {
 
 	s := &mongoAttributesAppComponentProvider{}
 
+	s.LLMType = o.LLMType
 	s.MCPURL = o.MCPURL
-	s.Category = o.Category
 	s.Description = o.Description
 	s.ErrorTransformer = o.ErrorTransformer
 	s.Extractors = o.Extractors
@@ -182,8 +188,8 @@ func (o *AppComponentProvider) SetBSON(raw bson.Raw) error {
 		return err
 	}
 
+	o.LLMType = s.LLMType
 	o.MCPURL = s.MCPURL
-	o.Category = s.Category
 	o.Description = s.Description
 	o.ErrorTransformer = s.ErrorTransformer
 	o.Extractors = s.Extractors
@@ -340,7 +346,7 @@ func (o *AppComponentProvider) DeepCopyInto(out *AppComponentProvider) {
 	*out = *target.(*AppComponentProvider)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AppComponentProvider) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -348,18 +354,18 @@ func (o *AppComponentProvider) Validate() error {
 	errors := elemental.Errors{}
 	requiredErrors := elemental.Errors{}
 
+	if err := elemental.ValidateRequiredString("LLMType", string(o.LLMType)); err != nil {
+		requiredErrors = requiredErrors.Append(err)
+	}
+
+	if err := elemental.ValidateStringInList("LLMType", string(o.LLMType), []string{"Application", "API", "NotApplicable"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
 	if err := ValidateURL("MCPURL", o.MCPURL); err != nil {
 		errors = errors.Append(err)
 	}
 	if err := ValidateWebSchemeURL("MCPURL", o.MCPURL); err != nil {
-		errors = errors.Append(err)
-	}
-
-	if err := elemental.ValidateRequiredString("category", string(o.Category)); err != nil {
-		requiredErrors = requiredErrors.Append(err)
-	}
-
-	if err := elemental.ValidateStringInList("category", string(o.Category), []string{"User", "App"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -402,6 +408,10 @@ func (o *AppComponentProvider) Validate() error {
 			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "mappers", i))
 			errors = errors.Append(err)
 		}
+	}
+
+	if err := elemental.ValidateRequiredString("providerType", string(o.ProviderType)); err != nil {
+		requiredErrors = requiredErrors.Append(err)
 	}
 
 	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"Agent", "LLM", "MCPServer"}, false); err != nil {
@@ -461,10 +471,10 @@ func (*AppComponentProvider) AttributeSpecifications() map[string]elemental.Attr
 func (o *AppComponentProvider) ValueForAttribute(name string) any {
 
 	switch name {
+	case "LLMType":
+		return o.LLMType
 	case "MCPURL":
 		return o.MCPURL
-	case "category":
-		return o.Category
 	case "description":
 		return o.Description
 	case "errorTransformer":
@@ -500,6 +510,20 @@ func (o *AppComponentProvider) ValueForAttribute(name string) any {
 
 // AppComponentProviderAttributesMap represents the map of attribute for AppComponentProvider.
 var AppComponentProviderAttributesMap = map[string]elemental.AttributeSpecification{
+	"LLMType": {
+		AllowedChoices: []string{"Application", "API", "NotApplicable"},
+		BSONFieldName:  "llmtype",
+		ConvertedName:  "LLMType",
+		DefaultValue:   AppComponentProviderLLMTypeNotApplicable,
+		Description: `The type of the LLM provider: an LLM Application (` + "`" + `Application` + "`" + `) is used
+directly by users, an LLM API (` + "`" + `API` + "`" + `) is called by applications. It must be
+` + "`" + `NotApplicable` + "`" + ` on providers that are not LLMs.`,
+		Exposed:  true,
+		Name:     "LLMType",
+		Required: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"MCPURL": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "mcpurl",
@@ -509,18 +533,6 @@ var AppComponentProviderAttributesMap = map[string]elemental.AttributeSpecificat
 		Name:           "MCPURL",
 		Stored:         true,
 		Type:           "string",
-	},
-	"Category": {
-		AllowedChoices: []string{"User", "App"},
-		BSONFieldName:  "category",
-		ConvertedName:  "Category",
-		Description:    `The category of the provider.`,
-		Exposed:        true,
-		Name:           "category",
-		Required:       true,
-		Stored:         true,
-		SubType:        "string",
-		Type:           "enum",
 	},
 	"Description": {
 		AllowedChoices: []string{},
@@ -642,7 +654,7 @@ the same model, in which case the most specific pattern wins.`,
 		ConvertedName:  "ProviderRef",
 		Description: `The name of an existing provider to use as the base of this provider. The
 referenced provider is resolved like any other provider of the namespace.
-Hosts, models, model prefixes, category and provider type always come from
+Hosts, models, model prefixes, LLM type and provider type always come from
 this app component provider. MCP URL, trusted CA, description, error
 transformer and lib replace the ones of the referenced provider when set, and
 upstream unsecure is enabled when set on either. Extractors, mappers,
@@ -662,6 +674,7 @@ be found, this app component provider is not rendered.`,
 		Description:    `The type of the provider.`,
 		Exposed:        true,
 		Name:           "providerType",
+		Required:       true,
 		Stored:         true,
 		Type:           "enum",
 	},
@@ -702,6 +715,20 @@ for dev purposes.`,
 
 // AppComponentProviderLowerCaseAttributesMap represents the map of attribute for AppComponentProvider.
 var AppComponentProviderLowerCaseAttributesMap = map[string]elemental.AttributeSpecification{
+	"llmtype": {
+		AllowedChoices: []string{"Application", "API", "NotApplicable"},
+		BSONFieldName:  "llmtype",
+		ConvertedName:  "LLMType",
+		DefaultValue:   AppComponentProviderLLMTypeNotApplicable,
+		Description: `The type of the LLM provider: an LLM Application (` + "`" + `Application` + "`" + `) is used
+directly by users, an LLM API (` + "`" + `API` + "`" + `) is called by applications. It must be
+` + "`" + `NotApplicable` + "`" + ` on providers that are not LLMs.`,
+		Exposed:  true,
+		Name:     "LLMType",
+		Required: true,
+		Stored:   true,
+		Type:     "enum",
+	},
 	"mcpurl": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "mcpurl",
@@ -711,18 +738,6 @@ var AppComponentProviderLowerCaseAttributesMap = map[string]elemental.AttributeS
 		Name:           "MCPURL",
 		Stored:         true,
 		Type:           "string",
-	},
-	"category": {
-		AllowedChoices: []string{"User", "App"},
-		BSONFieldName:  "category",
-		ConvertedName:  "Category",
-		Description:    `The category of the provider.`,
-		Exposed:        true,
-		Name:           "category",
-		Required:       true,
-		Stored:         true,
-		SubType:        "string",
-		Type:           "enum",
 	},
 	"description": {
 		AllowedChoices: []string{},
@@ -844,7 +859,7 @@ the same model, in which case the most specific pattern wins.`,
 		ConvertedName:  "ProviderRef",
 		Description: `The name of an existing provider to use as the base of this provider. The
 referenced provider is resolved like any other provider of the namespace.
-Hosts, models, model prefixes, category and provider type always come from
+Hosts, models, model prefixes, LLM type and provider type always come from
 this app component provider. MCP URL, trusted CA, description, error
 transformer and lib replace the ones of the referenced provider when set, and
 upstream unsecure is enabled when set on either. Extractors, mappers,
@@ -864,6 +879,7 @@ be found, this app component provider is not rendered.`,
 		Description:    `The type of the provider.`,
 		Exposed:        true,
 		Name:           "providerType",
+		Required:       true,
 		Stored:         true,
 		Type:           "enum",
 	},
@@ -903,8 +919,8 @@ for dev purposes.`,
 }
 
 type mongoAttributesAppComponentProvider struct {
+	LLMType          AppComponentProviderLLMTypeValue      `bson:"llmtype"`
 	MCPURL           string                                `bson:"mcpurl,omitempty"`
-	Category         AppComponentProviderCategoryValue     `bson:"category"`
 	Description      string                                `bson:"description"`
 	ErrorTransformer *ErrorTransformer                     `bson:"errortransformer,omitempty"`
 	Extractors       []*ExtractorRef                       `bson:"extractors"`

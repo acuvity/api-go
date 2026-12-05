@@ -154,7 +154,7 @@ func (o *MCPGatewayServer) DeepCopyInto(out *MCPGatewayServer) {
 	*out = *target.(*MCPGatewayServer)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *MCPGatewayServer) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

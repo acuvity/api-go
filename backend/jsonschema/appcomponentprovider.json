@@ -11,6 +11,18 @@
   "additionalProperties": false,
   "description": "Represents the provider configuration of an application component.",
   "properties": {
+    "LLMType": {
+      "$defaultValue": "NotApplicable",
+      "$friendlyName": "LLM Type",
+      "$required": true,
+      "description": "The type of the LLM provider: an LLM Application (`Application`) is used directly by users, an LLM API (`API`) is called by applications. It must be `NotApplicable` on providers that are not LLMs.",
+      "enum": [
+        "Application",
+        "API",
+        "NotApplicable"
+      ],
+      "title": "LLMType"
+    },
     "MCPURL": {
       "$friendlyName": "MCP URL",
       "description": "The MCP endpoint URL for MCP server providers.",
@@ -19,16 +31,6 @@
         "string",
         "null"
       ]
-    },
-    "category": {
-      "$friendlyName": "Category",
-      "$required": true,
-      "description": "The category of the provider.",
-      "enum": [
-        "User",
-        "App"
-      ],
-      "title": "category"
     },
     "description": {
       "$friendlyName": "Description",
@@ -119,7 +121,7 @@
     },
     "providerRef": {
       "$friendlyName": "Provider Reference",
-      "description": "The name of an existing provider to use as the base of this provider. The referenced provider is resolved like any other provider of the namespace. Hosts, models, model prefixes, category and provider type always come from this app component provider. MCP URL, trusted CA, description, error transformer and lib replace the ones of the referenced provider when set, and upstream unsecure is enabled when set on either. Extractors, mappers, injectors and tools are appended to the ones of the referenced provider, whose own host restrictions are dropped. If the referenced provider cannot be found, this app component provider is not rendered.",
+      "description": "The name of an existing provider to use as the base of this provider. The referenced provider is resolved like any other provider of the namespace. Hosts, models, model prefixes, LLM type and provider type always come from this app component provider. MCP URL, trusted CA, description, error transformer and lib replace the ones of the referenced provider when set, and upstream unsecure is enabled when set on either. Extractors, mappers, injectors and tools are appended to the ones of the referenced provider, whose own host restrictions are dropped. If the referenced provider cannot be found, this app component provider is not rendered.",
       "title": "providerRef",
       "type": [
         "string",
@@ -129,6 +131,7 @@
     "providerType": {
       "$defaultValue": "LLM",
       "$friendlyName": "Provider Type",
+      "$required": true,
       "description": "The type of the provider.",
       "enum": [
         "Agent",
@@ -166,7 +169,8 @@
     }
   },
   "required": [
-    "category"
+    "LLMType",
+    "providerType"
   ],
   "title": "AppComponentProvider",
   "type": "object"

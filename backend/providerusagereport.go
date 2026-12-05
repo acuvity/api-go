@@ -23,17 +23,6 @@ const (
 	ProviderUsageReportGroupByTeam ProviderUsageReportGroupByValue = "Team"
 )
 
-// ProviderUsageReportProviderCategoryValue represents the possible values for attribute "providerCategory".
-type ProviderUsageReportProviderCategoryValue string
-
-const (
-	// ProviderUsageReportProviderCategoryApp represents the value App.
-	ProviderUsageReportProviderCategoryApp ProviderUsageReportProviderCategoryValue = "App"
-
-	// ProviderUsageReportProviderCategoryUser represents the value User.
-	ProviderUsageReportProviderCategoryUser ProviderUsageReportProviderCategoryValue = "User"
-)
-
 // ProviderUsageReportProviderTypeValue represents the possible values for attribute "providerType".
 type ProviderUsageReportProviderTypeValue string
 
@@ -132,9 +121,6 @@ type ProviderUsageReport struct {
 
 	// The namespace of the object.
 	Namespace string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
-
-	// Category of provider to filter by.
-	ProviderCategory ProviderUsageReportProviderCategoryValue `json:"providerCategory,omitempty" msgpack:"providerCategory,omitempty" bson:"-" mapstructure:"providerCategory,omitempty"`
 
 	// List of specific provider names to filter by.
 	ProviderNames []string `json:"providerNames,omitempty" msgpack:"providerNames,omitempty" bson:"-" mapstructure:"providerNames,omitempty"`
@@ -311,19 +297,18 @@ func (o *ProviderUsageReport) ToSparse(fields ...string) elemental.SparseIdentif
 	if len(fields) == 0 {
 		// nolint: goimports
 		return &SparseProviderUsageReport{
-			ID:               &o.ID,
-			End:              &o.End,
-			EndRelative:      &o.EndRelative,
-			GroupBy:          &o.GroupBy,
-			Limit:            &o.Limit,
-			Namespace:        &o.Namespace,
-			ProviderCategory: &o.ProviderCategory,
-			ProviderNames:    &o.ProviderNames,
-			ProviderType:     &o.ProviderType,
-			Result:           &o.Result,
-			Start:            &o.Start,
-			StartRelative:    &o.StartRelative,
-			TeamNames:        &o.TeamNames,
+			ID:            &o.ID,
+			End:           &o.End,
+			EndRelative:   &o.EndRelative,
+			GroupBy:       &o.GroupBy,
+			Limit:         &o.Limit,
+			Namespace:     &o.Namespace,
+			ProviderNames: &o.ProviderNames,
+			ProviderType:  &o.ProviderType,
+			Result:        &o.Result,
+			Start:         &o.Start,
+			StartRelative: &o.StartRelative,
+			TeamNames:     &o.TeamNames,
 		}
 	}
 
@@ -342,8 +327,6 @@ func (o *ProviderUsageReport) ToSparse(fields ...string) elemental.SparseIdentif
 			sp.Limit = &(o.Limit)
 		case "namespace":
 			sp.Namespace = &(o.Namespace)
-		case "providerCategory":
-			sp.ProviderCategory = &(o.ProviderCategory)
 		case "providerNames":
 			sp.ProviderNames = &(o.ProviderNames)
 		case "providerType":
@@ -386,9 +369,6 @@ func (o *ProviderUsageReport) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.Namespace != nil {
 		o.Namespace = *so.Namespace
-	}
-	if so.ProviderCategory != nil {
-		o.ProviderCategory = *so.ProviderCategory
 	}
 	if so.ProviderNames != nil {
 		o.ProviderNames = *so.ProviderNames
@@ -446,7 +426,7 @@ func (o *ProviderUsageReport) DeepCopyInto(out *ProviderUsageReport) {
 	*out = *target.(*ProviderUsageReport)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ProviderUsageReport) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -459,10 +439,6 @@ func (o *ProviderUsageReport) Validate() error {
 	}
 
 	if err := elemental.ValidateStringInList("groupBy", string(o.GroupBy), []string{"Provider", "Team"}, false); err != nil {
-		errors = errors.Append(err)
-	}
-
-	if err := elemental.ValidateStringInList("providerCategory", string(o.ProviderCategory), []string{"User", "App"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -525,8 +501,6 @@ func (o *ProviderUsageReport) ValueForAttribute(name string) any {
 		return o.Limit
 	case "namespace":
 		return o.Namespace
-	case "providerCategory":
-		return o.ProviderCategory
 	case "providerNames":
 		return o.ProviderNames
 	case "providerType":
@@ -613,14 +587,6 @@ https://github.com/araddon/dateparse.`,
 		Setter:         true,
 		Stored:         true,
 		Type:           "string",
-	},
-	"ProviderCategory": {
-		AllowedChoices: []string{"User", "App"},
-		ConvertedName:  "ProviderCategory",
-		Description:    `Category of provider to filter by.`,
-		Exposed:        true,
-		Name:           "providerCategory",
-		Type:           "enum",
 	},
 	"ProviderNames": {
 		AllowedChoices: []string{},
@@ -748,14 +714,6 @@ https://github.com/araddon/dateparse.`,
 		Setter:         true,
 		Stored:         true,
 		Type:           "string",
-	},
-	"providercategory": {
-		AllowedChoices: []string{"User", "App"},
-		ConvertedName:  "ProviderCategory",
-		Description:    `Category of provider to filter by.`,
-		Exposed:        true,
-		Name:           "providerCategory",
-		Type:           "enum",
 	},
 	"providernames": {
 		AllowedChoices: []string{},
@@ -896,9 +854,6 @@ type SparseProviderUsageReport struct {
 	// The namespace of the object.
 	Namespace *string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
 
-	// Category of provider to filter by.
-	ProviderCategory *ProviderUsageReportProviderCategoryValue `json:"providerCategory,omitempty" msgpack:"providerCategory,omitempty" bson:"-" mapstructure:"providerCategory,omitempty"`
-
 	// List of specific provider names to filter by.
 	ProviderNames *[]string `json:"providerNames,omitempty" msgpack:"providerNames,omitempty" bson:"-" mapstructure:"providerNames,omitempty"`
 
@@ -1020,9 +975,6 @@ func (o *SparseProviderUsageReport) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.Namespace != nil {
 		out.Namespace = *o.Namespace
-	}
-	if o.ProviderCategory != nil {
-		out.ProviderCategory = *o.ProviderCategory
 	}
 	if o.ProviderNames != nil {
 		out.ProviderNames = *o.ProviderNames

@@ -1,0 +1,61 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool Operation",
+  "$friendlyNamePlural": "API MCP Tool Operations",
+  "$modelName": "APIMCPToolOperation",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptooloperations",
+  "$modelRestName": "apimcptooloperation",
+  "additionalProperties": false,
+  "description": "An operation of the Proofpoint AI Security REST API, as describe_api returns it.",
+  "properties": {
+    "deprecated": {
+      "$friendlyName": "Deprecated",
+      "description": "The operation is deprecated.",
+      "title": "deprecated",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "description": {
+      "$friendlyName": "Description",
+      "description": "The description of the operation.",
+      "title": "description",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "operation": {
+      "$friendlyName": "Operation",
+      "description": "retrieve-many (list), retrieve (get one), create, update or delete.",
+      "title": "operation",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentCategory": {
+      "$friendlyName": "Parent Category",
+      "description": "the category of the parent object: give its id as parentId.",
+      "title": "parentCategory",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "queryParameters": {
+      "$friendlyName": "Query Parameters",
+      "description": "The query parameters of the operation.",
+      "items": {
+        "$ref": "apimcptoolparameter.json"
+      },
+      "title": "queryParameters",
+      "type": "array"
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolOperation",
+  "type": "object"
+}

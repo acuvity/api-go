@@ -91,6 +91,13 @@ type OrgSettings struct {
 	// ID is the identifier of the object.
 	ID string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// A custom organization logo displayed on the Apex-injected Consent, Warn,
+	// Block, and Redact notifications, stored as a base64-encoded PNG, JPEG, or
+	// GIF data URL. The decoded image must be 56 KiB or smaller, at least 24
+	// pixels tall (48 pixels recommended), and must not exceed 4 megapixels.
+	// Set this to an empty string to clear the logo.
+	Logo string `json:"Logo" msgpack:"Logo" bson:"logo" mapstructure:"Logo,omitempty"`
+
 	// The rego policy that decides if the incoming request can access the
 	// provider. If this empty, the dynamic policy transpiled from
 	// AccessPolicies API objects will be used by Apexes. If set however,
@@ -104,10 +111,10 @@ type OrgSettings struct {
 	// Disable it again to remove the permissions.
 	AllowSupportAccess bool `json:"allowSupportAccess" msgpack:"allowSupportAccess" bson:"allowsupportaccess" mapstructure:"allowSupportAccess,omitempty"`
 
-	// Ask the user of web applications for consent before accessing a monitored
-	// provider, using an html splash screen the first time they connect. If
-	// this is not set, the users of the providers can still figure out the
-	// provider is monitored. This is a courtesy and not a security feature.
+	// Ask users of web applications for consent before accessing a monitored
+	// provider. After the first acceptance, ask again at the configured consent
+	// reminder interval. If no interval is set, ask only once. This is a courtesy
+	// and not a security feature.
 	AskConsent bool `json:"askConsent" msgpack:"askConsent" bson:"askconsent" mapstructure:"askConsent,omitempty"`
 
 	// The rego policy that decides in which team an user should be in. The team
@@ -120,6 +127,10 @@ type OrgSettings struct {
 	// If set, defines the message that will be shown to the user during the consent
 	// acceptance. If empty a default message will be used.
 	ConsentMessage string `json:"consentMessage" msgpack:"consentMessage" bson:"consentmessage" mapstructure:"consentMessage,omitempty"`
+
+	// Number of days after consent acceptance before users are asked to accept
+	// again. Leave empty to ask only once.
+	ConsentReminderIntervalDays int `json:"consentReminderIntervalDays,omitempty" msgpack:"consentReminderIntervalDays,omitempty" bson:"consentreminderintervaldays,omitempty" mapstructure:"consentReminderIntervalDays,omitempty"`
 
 	// The policy that decides how to handle the request content, once access
 	// has been granted by accessPolicy and the content analysis was performed.
@@ -237,11 +248,13 @@ func (o *OrgSettings) GetBSON() (any, error) {
 	if o.ID != "" {
 		s.ID = bson.ObjectIdHex(o.ID)
 	}
+	s.Logo = o.Logo
 	s.AccessPolicy = o.AccessPolicy
 	s.AllowSupportAccess = o.AllowSupportAccess
 	s.AskConsent = o.AskConsent
 	s.AssignPolicy = o.AssignPolicy
 	s.ConsentMessage = o.ConsentMessage
+	s.ConsentReminderIntervalDays = o.ConsentReminderIntervalDays
 	s.ContentPolicy = o.ContentPolicy
 	s.CreateTime = o.CreateTime
 	s.DisableURLDiscovery = o.DisableURLDiscovery
@@ -280,11 +293,13 @@ func (o *OrgSettings) SetBSON(raw bson.Raw) error {
 
 	o.AIDomainsIndustryFilter = s.AIDomainsIndustryFilter
 	o.ID = s.ID.Hex()
+	o.Logo = s.Logo
 	o.AccessPolicy = s.AccessPolicy
 	o.AllowSupportAccess = s.AllowSupportAccess
 	o.AskConsent = s.AskConsent
 	o.AssignPolicy = s.AssignPolicy
 	o.ConsentMessage = s.ConsentMessage
+	o.ConsentReminderIntervalDays = s.ConsentReminderIntervalDays
 	o.ContentPolicy = s.ContentPolicy
 	o.CreateTime = s.CreateTime
 	o.DisableURLDiscovery = s.DisableURLDiscovery
@@ -416,32 +431,34 @@ func (o *OrgSettings) ToSparse(fields ...string) elemental.SparseIdentifiable {
 	if len(fields) == 0 {
 		// nolint: goimports
 		return &SparseOrgSettings{
-			AIDomainsIndustryFilter:  &o.AIDomainsIndustryFilter,
-			ID:                       &o.ID,
-			AccessPolicy:             &o.AccessPolicy,
-			AllowSupportAccess:       &o.AllowSupportAccess,
-			AskConsent:               &o.AskConsent,
-			AssignPolicy:             &o.AssignPolicy,
-			ConsentMessage:           &o.ConsentMessage,
-			ContentPolicy:            &o.ContentPolicy,
-			CreateTime:               &o.CreateTime,
-			DisableURLDiscovery:      &o.DisableURLDiscovery,
-			ImportHash:               &o.ImportHash,
-			ImportLabel:              &o.ImportLabel,
-			Namespace:                &o.Namespace,
-			Profile:                  &o.Profile,
-			Propagate:                &o.Propagate,
-			ProviderWhitelist:        &o.ProviderWhitelist,
-			ProviderWhitelistEnabled: &o.ProviderWhitelistEnabled,
-			ProvidersWithoutConsent:  &o.ProvidersWithoutConsent,
-			ReportRecipientEmails:    &o.ReportRecipientEmails,
-			SafeUsageURL:             &o.SafeUsageURL,
-			StoreInputFiles:          &o.StoreInputFiles,
-			StoreOutputFiles:         &o.StoreOutputFiles,
-			UpdateTime:               &o.UpdateTime,
-			UseRegoCodeOnly:          &o.UseRegoCodeOnly,
-			ZHash:                    &o.ZHash,
-			Zone:                     &o.Zone,
+			AIDomainsIndustryFilter:     &o.AIDomainsIndustryFilter,
+			ID:                          &o.ID,
+			Logo:                        &o.Logo,
+			AccessPolicy:                &o.AccessPolicy,
+			AllowSupportAccess:          &o.AllowSupportAccess,
+			AskConsent:                  &o.AskConsent,
+			AssignPolicy:                &o.AssignPolicy,
+			ConsentMessage:              &o.ConsentMessage,
+			ConsentReminderIntervalDays: &o.ConsentReminderIntervalDays,
+			ContentPolicy:               &o.ContentPolicy,
+			CreateTime:                  &o.CreateTime,
+			DisableURLDiscovery:         &o.DisableURLDiscovery,
+			ImportHash:                  &o.ImportHash,
+			ImportLabel:                 &o.ImportLabel,
+			Namespace:                   &o.Namespace,
+			Profile:                     &o.Profile,
+			Propagate:                   &o.Propagate,
+			ProviderWhitelist:           &o.ProviderWhitelist,
+			ProviderWhitelistEnabled:    &o.ProviderWhitelistEnabled,
+			ProvidersWithoutConsent:     &o.ProvidersWithoutConsent,
+			ReportRecipientEmails:       &o.ReportRecipientEmails,
+			SafeUsageURL:                &o.SafeUsageURL,
+			StoreInputFiles:             &o.StoreInputFiles,
+			StoreOutputFiles:            &o.StoreOutputFiles,
+			UpdateTime:                  &o.UpdateTime,
+			UseRegoCodeOnly:             &o.UseRegoCodeOnly,
+			ZHash:                       &o.ZHash,
+			Zone:                        &o.Zone,
 		}
 	}
 
@@ -452,6 +469,8 @@ func (o *OrgSettings) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.AIDomainsIndustryFilter = &(o.AIDomainsIndustryFilter)
 		case "ID":
 			sp.ID = &(o.ID)
+		case "Logo":
+			sp.Logo = &(o.Logo)
 		case "accessPolicy":
 			sp.AccessPolicy = &(o.AccessPolicy)
 		case "allowSupportAccess":
@@ -462,6 +481,8 @@ func (o *OrgSettings) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.AssignPolicy = &(o.AssignPolicy)
 		case "consentMessage":
 			sp.ConsentMessage = &(o.ConsentMessage)
+		case "consentReminderIntervalDays":
+			sp.ConsentReminderIntervalDays = &(o.ConsentReminderIntervalDays)
 		case "contentPolicy":
 			sp.ContentPolicy = &(o.ContentPolicy)
 		case "createTime":
@@ -519,6 +540,9 @@ func (o *OrgSettings) Patch(sparse elemental.SparseIdentifiable) {
 	if so.ID != nil {
 		o.ID = *so.ID
 	}
+	if so.Logo != nil {
+		o.Logo = *so.Logo
+	}
 	if so.AccessPolicy != nil {
 		o.AccessPolicy = *so.AccessPolicy
 	}
@@ -533,6 +557,9 @@ func (o *OrgSettings) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.ConsentMessage != nil {
 		o.ConsentMessage = *so.ConsentMessage
+	}
+	if so.ConsentReminderIntervalDays != nil {
+		o.ConsentReminderIntervalDays = *so.ConsentReminderIntervalDays
 	}
 	if so.ContentPolicy != nil {
 		o.ContentPolicy = *so.ContentPolicy
@@ -629,7 +656,7 @@ func (o *OrgSettings) DeepCopyInto(out *OrgSettings) {
 	*out = *target.(*OrgSettings)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *OrgSettings) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -638,6 +665,10 @@ func (o *OrgSettings) Validate() error {
 	requiredErrors := elemental.Errors{}
 
 	if err := ValidateAIDomainIndustries("AIDomainsIndustryFilter", o.AIDomainsIndustryFilter); err != nil {
+		errors = errors.Append(err)
+	}
+
+	if err := validateLogo("Logo", o.Logo); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -707,6 +738,8 @@ func (o *OrgSettings) ValueForAttribute(name string) any {
 		return o.AIDomainsIndustryFilter
 	case "ID":
 		return o.ID
+	case "Logo":
+		return o.Logo
 	case "accessPolicy":
 		return o.AccessPolicy
 	case "allowSupportAccess":
@@ -717,6 +750,8 @@ func (o *OrgSettings) ValueForAttribute(name string) any {
 		return o.AssignPolicy
 	case "consentMessage":
 		return o.ConsentMessage
+	case "consentReminderIntervalDays":
+		return o.ConsentReminderIntervalDays
 	case "contentPolicy":
 		return o.ContentPolicy
 	case "createTime":
@@ -788,6 +823,20 @@ var OrgSettingsAttributesMap = map[string]elemental.AttributeSpecification{
 		Stored:         true,
 		Type:           "string",
 	},
+	"Logo": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "logo",
+		ConvertedName:  "Logo",
+		Description: `A custom organization logo displayed on the Apex-injected Consent, Warn,
+Block, and Redact notifications, stored as a base64-encoded PNG, JPEG, or
+GIF data URL. The decoded image must be 56 KiB or smaller, at least 24
+pixels tall (48 pixels recommended), and must not exceed 4 megapixels.
+Set this to an empty string to clear the logo.`,
+		Exposed: true,
+		Name:    "Logo",
+		Stored:  true,
+		Type:    "string",
+	},
 	"AccessPolicy": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "accesspolicy",
@@ -819,10 +868,10 @@ Disable it again to remove the permissions.`,
 		AllowedChoices: []string{},
 		BSONFieldName:  "askconsent",
 		ConvertedName:  "AskConsent",
-		Description: `Ask the user of web applications for consent before accessing a monitored
-provider, using an html splash screen the first time they connect. If
-this is not set, the users of the providers can still figure out the
-provider is monitored. This is a courtesy and not a security feature.`,
+		Description: `Ask users of web applications for consent before accessing a monitored
+provider. After the first acceptance, ask again at the configured consent
+reminder interval. If no interval is set, ask only once. This is a courtesy
+and not a security feature.`,
 		Exposed: true,
 		Name:    "askConsent",
 		Stored:  true,
@@ -852,6 +901,17 @@ acceptance. If empty a default message will be used.`,
 		Name:    "consentMessage",
 		Stored:  true,
 		Type:    "string",
+	},
+	"ConsentReminderIntervalDays": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "consentreminderintervaldays",
+		ConvertedName:  "ConsentReminderIntervalDays",
+		Description: `Number of days after consent acceptance before users are asked to accept
+again. Leave empty to ask only once.`,
+		Exposed: true,
+		Name:    "consentReminderIntervalDays",
+		Stored:  true,
+		Type:    "integer",
 	},
 	"ContentPolicy": {
 		AllowedChoices: []string{},
@@ -1092,6 +1152,20 @@ var OrgSettingsLowerCaseAttributesMap = map[string]elemental.AttributeSpecificat
 		Stored:         true,
 		Type:           "string",
 	},
+	"logo": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "logo",
+		ConvertedName:  "Logo",
+		Description: `A custom organization logo displayed on the Apex-injected Consent, Warn,
+Block, and Redact notifications, stored as a base64-encoded PNG, JPEG, or
+GIF data URL. The decoded image must be 56 KiB or smaller, at least 24
+pixels tall (48 pixels recommended), and must not exceed 4 megapixels.
+Set this to an empty string to clear the logo.`,
+		Exposed: true,
+		Name:    "Logo",
+		Stored:  true,
+		Type:    "string",
+	},
 	"accesspolicy": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "accesspolicy",
@@ -1123,10 +1197,10 @@ Disable it again to remove the permissions.`,
 		AllowedChoices: []string{},
 		BSONFieldName:  "askconsent",
 		ConvertedName:  "AskConsent",
-		Description: `Ask the user of web applications for consent before accessing a monitored
-provider, using an html splash screen the first time they connect. If
-this is not set, the users of the providers can still figure out the
-provider is monitored. This is a courtesy and not a security feature.`,
+		Description: `Ask users of web applications for consent before accessing a monitored
+provider. After the first acceptance, ask again at the configured consent
+reminder interval. If no interval is set, ask only once. This is a courtesy
+and not a security feature.`,
 		Exposed: true,
 		Name:    "askConsent",
 		Stored:  true,
@@ -1156,6 +1230,17 @@ acceptance. If empty a default message will be used.`,
 		Name:    "consentMessage",
 		Stored:  true,
 		Type:    "string",
+	},
+	"consentreminderintervaldays": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "consentreminderintervaldays",
+		ConvertedName:  "ConsentReminderIntervalDays",
+		Description: `Number of days after consent acceptance before users are asked to accept
+again. Leave empty to ask only once.`,
+		Exposed: true,
+		Name:    "consentReminderIntervalDays",
+		Stored:  true,
+		Type:    "integer",
 	},
 	"contentpolicy": {
 		AllowedChoices: []string{},
@@ -1437,6 +1522,13 @@ type SparseOrgSettings struct {
 	// ID is the identifier of the object.
 	ID *string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
+	// A custom organization logo displayed on the Apex-injected Consent, Warn,
+	// Block, and Redact notifications, stored as a base64-encoded PNG, JPEG, or
+	// GIF data URL. The decoded image must be 56 KiB or smaller, at least 24
+	// pixels tall (48 pixels recommended), and must not exceed 4 megapixels.
+	// Set this to an empty string to clear the logo.
+	Logo *string `json:"Logo,omitempty" msgpack:"Logo,omitempty" bson:"logo,omitempty" mapstructure:"Logo,omitempty"`
+
 	// The rego policy that decides if the incoming request can access the
 	// provider. If this empty, the dynamic policy transpiled from
 	// AccessPolicies API objects will be used by Apexes. If set however,
@@ -1450,10 +1542,10 @@ type SparseOrgSettings struct {
 	// Disable it again to remove the permissions.
 	AllowSupportAccess *bool `json:"allowSupportAccess,omitempty" msgpack:"allowSupportAccess,omitempty" bson:"allowsupportaccess,omitempty" mapstructure:"allowSupportAccess,omitempty"`
 
-	// Ask the user of web applications for consent before accessing a monitored
-	// provider, using an html splash screen the first time they connect. If
-	// this is not set, the users of the providers can still figure out the
-	// provider is monitored. This is a courtesy and not a security feature.
+	// Ask users of web applications for consent before accessing a monitored
+	// provider. After the first acceptance, ask again at the configured consent
+	// reminder interval. If no interval is set, ask only once. This is a courtesy
+	// and not a security feature.
 	AskConsent *bool `json:"askConsent,omitempty" msgpack:"askConsent,omitempty" bson:"askconsent,omitempty" mapstructure:"askConsent,omitempty"`
 
 	// The rego policy that decides in which team an user should be in. The team
@@ -1466,6 +1558,10 @@ type SparseOrgSettings struct {
 	// If set, defines the message that will be shown to the user during the consent
 	// acceptance. If empty a default message will be used.
 	ConsentMessage *string `json:"consentMessage,omitempty" msgpack:"consentMessage,omitempty" bson:"consentmessage,omitempty" mapstructure:"consentMessage,omitempty"`
+
+	// Number of days after consent acceptance before users are asked to accept
+	// again. Leave empty to ask only once.
+	ConsentReminderIntervalDays *int `json:"consentReminderIntervalDays,omitempty" msgpack:"consentReminderIntervalDays,omitempty" bson:"consentreminderintervaldays,omitempty" mapstructure:"consentReminderIntervalDays,omitempty"`
 
 	// The policy that decides how to handle the request content, once access
 	// has been granted by accessPolicy and the content analysis was performed.
@@ -1584,6 +1680,9 @@ func (o *SparseOrgSettings) GetBSON() (any, error) {
 	if o.ID != nil {
 		s.ID = bson.ObjectIdHex(*o.ID)
 	}
+	if o.Logo != nil {
+		s.Logo = o.Logo
+	}
 	if o.AccessPolicy != nil {
 		s.AccessPolicy = o.AccessPolicy
 	}
@@ -1598,6 +1697,9 @@ func (o *SparseOrgSettings) GetBSON() (any, error) {
 	}
 	if o.ConsentMessage != nil {
 		s.ConsentMessage = o.ConsentMessage
+	}
+	if o.ConsentReminderIntervalDays != nil {
+		s.ConsentReminderIntervalDays = o.ConsentReminderIntervalDays
 	}
 	if o.ContentPolicy != nil {
 		s.ContentPolicy = o.ContentPolicy
@@ -1678,6 +1780,9 @@ func (o *SparseOrgSettings) SetBSON(raw bson.Raw) error {
 	}
 	id := s.ID.Hex()
 	o.ID = &id
+	if s.Logo != nil {
+		o.Logo = s.Logo
+	}
 	if s.AccessPolicy != nil {
 		o.AccessPolicy = s.AccessPolicy
 	}
@@ -1692,6 +1797,9 @@ func (o *SparseOrgSettings) SetBSON(raw bson.Raw) error {
 	}
 	if s.ConsentMessage != nil {
 		o.ConsentMessage = s.ConsentMessage
+	}
+	if s.ConsentReminderIntervalDays != nil {
+		o.ConsentReminderIntervalDays = s.ConsentReminderIntervalDays
 	}
 	if s.ContentPolicy != nil {
 		o.ContentPolicy = s.ContentPolicy
@@ -1770,6 +1878,9 @@ func (o *SparseOrgSettings) ToPlain() elemental.PlainIdentifiable {
 	if o.ID != nil {
 		out.ID = *o.ID
 	}
+	if o.Logo != nil {
+		out.Logo = *o.Logo
+	}
 	if o.AccessPolicy != nil {
 		out.AccessPolicy = *o.AccessPolicy
 	}
@@ -1784,6 +1895,9 @@ func (o *SparseOrgSettings) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.ConsentMessage != nil {
 		out.ConsentMessage = *o.ConsentMessage
+	}
+	if o.ConsentReminderIntervalDays != nil {
+		out.ConsentReminderIntervalDays = *o.ConsentReminderIntervalDays
 	}
 	if o.ContentPolicy != nil {
 		out.ContentPolicy = *o.ContentPolicy
@@ -1979,58 +2093,62 @@ func (o *SparseOrgSettings) DeepCopyInto(out *SparseOrgSettings) {
 }
 
 type mongoAttributesOrgSettings struct {
-	AIDomainsIndustryFilter  []string      `bson:"aidomainsindustryfilter"`
-	ID                       bson.ObjectId `bson:"_id,omitempty"`
-	AccessPolicy             string        `bson:"accesspolicy"`
-	AllowSupportAccess       bool          `bson:"allowsupportaccess"`
-	AskConsent               bool          `bson:"askconsent"`
-	AssignPolicy             string        `bson:"assignpolicy"`
-	ConsentMessage           string        `bson:"consentmessage"`
-	ContentPolicy            string        `bson:"contentpolicy"`
-	CreateTime               time.Time     `bson:"createtime"`
-	DisableURLDiscovery      bool          `bson:"disableurldiscovery"`
-	ImportHash               string        `bson:"importhash,omitempty"`
-	ImportLabel              string        `bson:"importlabel,omitempty"`
-	Namespace                string        `bson:"namespace,omitempty"`
-	Profile                  string        `bson:"profile"`
-	Propagate                bool          `bson:"propagate"`
-	ProviderWhitelist        []string      `bson:"providerwhitelist"`
-	ProviderWhitelistEnabled bool          `bson:"providerwhitelistenabled"`
-	ProvidersWithoutConsent  []string      `bson:"providerswithoutconsent"`
-	ReportRecipientEmails    []string      `bson:"reportrecipientemails"`
-	SafeUsageURL             string        `bson:"safeusageurl"`
-	StoreInputFiles          bool          `bson:"storeinputfiles"`
-	StoreOutputFiles         bool          `bson:"storeoutputfiles"`
-	UpdateTime               time.Time     `bson:"updatetime"`
-	UseRegoCodeOnly          bool          `bson:"useregocodeonly"`
-	ZHash                    int           `bson:"zhash"`
-	Zone                     int           `bson:"zone"`
+	AIDomainsIndustryFilter     []string      `bson:"aidomainsindustryfilter"`
+	ID                          bson.ObjectId `bson:"_id,omitempty"`
+	Logo                        string        `bson:"logo"`
+	AccessPolicy                string        `bson:"accesspolicy"`
+	AllowSupportAccess          bool          `bson:"allowsupportaccess"`
+	AskConsent                  bool          `bson:"askconsent"`
+	AssignPolicy                string        `bson:"assignpolicy"`
+	ConsentMessage              string        `bson:"consentmessage"`
+	ConsentReminderIntervalDays int           `bson:"consentreminderintervaldays,omitempty"`
+	ContentPolicy               string        `bson:"contentpolicy"`
+	CreateTime                  time.Time     `bson:"createtime"`
+	DisableURLDiscovery         bool          `bson:"disableurldiscovery"`
+	ImportHash                  string        `bson:"importhash,omitempty"`
+	ImportLabel                 string        `bson:"importlabel,omitempty"`
+	Namespace                   string        `bson:"namespace,omitempty"`
+	Profile                     string        `bson:"profile"`
+	Propagate                   bool          `bson:"propagate"`
+	ProviderWhitelist           []string      `bson:"providerwhitelist"`
+	ProviderWhitelistEnabled    bool          `bson:"providerwhitelistenabled"`
+	ProvidersWithoutConsent     []string      `bson:"providerswithoutconsent"`
+	ReportRecipientEmails       []string      `bson:"reportrecipientemails"`
+	SafeUsageURL                string        `bson:"safeusageurl"`
+	StoreInputFiles             bool          `bson:"storeinputfiles"`
+	StoreOutputFiles            bool          `bson:"storeoutputfiles"`
+	UpdateTime                  time.Time     `bson:"updatetime"`
+	UseRegoCodeOnly             bool          `bson:"useregocodeonly"`
+	ZHash                       int           `bson:"zhash"`
+	Zone                        int           `bson:"zone"`
 }
 type mongoAttributesSparseOrgSettings struct {
-	AIDomainsIndustryFilter  *[]string     `bson:"aidomainsindustryfilter,omitempty"`
-	ID                       bson.ObjectId `bson:"_id,omitempty"`
-	AccessPolicy             *string       `bson:"accesspolicy,omitempty"`
-	AllowSupportAccess       *bool         `bson:"allowsupportaccess,omitempty"`
-	AskConsent               *bool         `bson:"askconsent,omitempty"`
-	AssignPolicy             *string       `bson:"assignpolicy,omitempty"`
-	ConsentMessage           *string       `bson:"consentmessage,omitempty"`
-	ContentPolicy            *string       `bson:"contentpolicy,omitempty"`
-	CreateTime               *time.Time    `bson:"createtime,omitempty"`
-	DisableURLDiscovery      *bool         `bson:"disableurldiscovery,omitempty"`
-	ImportHash               *string       `bson:"importhash,omitempty"`
-	ImportLabel              *string       `bson:"importlabel,omitempty"`
-	Namespace                *string       `bson:"namespace,omitempty"`
-	Profile                  *string       `bson:"profile,omitempty"`
-	Propagate                *bool         `bson:"propagate,omitempty"`
-	ProviderWhitelist        *[]string     `bson:"providerwhitelist,omitempty"`
-	ProviderWhitelistEnabled *bool         `bson:"providerwhitelistenabled,omitempty"`
-	ProvidersWithoutConsent  *[]string     `bson:"providerswithoutconsent,omitempty"`
-	ReportRecipientEmails    *[]string     `bson:"reportrecipientemails,omitempty"`
-	SafeUsageURL             *string       `bson:"safeusageurl,omitempty"`
-	StoreInputFiles          *bool         `bson:"storeinputfiles,omitempty"`
-	StoreOutputFiles         *bool         `bson:"storeoutputfiles,omitempty"`
-	UpdateTime               *time.Time    `bson:"updatetime,omitempty"`
-	UseRegoCodeOnly          *bool         `bson:"useregocodeonly,omitempty"`
-	ZHash                    *int          `bson:"zhash,omitempty"`
-	Zone                     *int          `bson:"zone,omitempty"`
+	AIDomainsIndustryFilter     *[]string     `bson:"aidomainsindustryfilter,omitempty"`
+	ID                          bson.ObjectId `bson:"_id,omitempty"`
+	Logo                        *string       `bson:"logo,omitempty"`
+	AccessPolicy                *string       `bson:"accesspolicy,omitempty"`
+	AllowSupportAccess          *bool         `bson:"allowsupportaccess,omitempty"`
+	AskConsent                  *bool         `bson:"askconsent,omitempty"`
+	AssignPolicy                *string       `bson:"assignpolicy,omitempty"`
+	ConsentMessage              *string       `bson:"consentmessage,omitempty"`
+	ConsentReminderIntervalDays *int          `bson:"consentreminderintervaldays,omitempty"`
+	ContentPolicy               *string       `bson:"contentpolicy,omitempty"`
+	CreateTime                  *time.Time    `bson:"createtime,omitempty"`
+	DisableURLDiscovery         *bool         `bson:"disableurldiscovery,omitempty"`
+	ImportHash                  *string       `bson:"importhash,omitempty"`
+	ImportLabel                 *string       `bson:"importlabel,omitempty"`
+	Namespace                   *string       `bson:"namespace,omitempty"`
+	Profile                     *string       `bson:"profile,omitempty"`
+	Propagate                   *bool         `bson:"propagate,omitempty"`
+	ProviderWhitelist           *[]string     `bson:"providerwhitelist,omitempty"`
+	ProviderWhitelistEnabled    *bool         `bson:"providerwhitelistenabled,omitempty"`
+	ProvidersWithoutConsent     *[]string     `bson:"providerswithoutconsent,omitempty"`
+	ReportRecipientEmails       *[]string     `bson:"reportrecipientemails,omitempty"`
+	SafeUsageURL                *string       `bson:"safeusageurl,omitempty"`
+	StoreInputFiles             *bool         `bson:"storeinputfiles,omitempty"`
+	StoreOutputFiles            *bool         `bson:"storeoutputfiles,omitempty"`
+	UpdateTime                  *time.Time    `bson:"updatetime,omitempty"`
+	UseRegoCodeOnly             *bool         `bson:"useregocodeonly,omitempty"`
+	ZHash                       *int          `bson:"zhash,omitempty"`
+	Zone                        *int          `bson:"zone,omitempty"`
 }

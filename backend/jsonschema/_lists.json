@@ -360,6 +360,84 @@
       },
       "type": "array"
     },
+    "apimcpserverclients": {
+      "items": {
+        "$ref": "apimcpserverclient.json"
+      },
+      "type": "array"
+    },
+    "apimcpserverpermissions": {
+      "items": {
+        "$ref": "apimcpserverpermission.json"
+      },
+      "type": "array"
+    },
+    "apimcpservers": {
+      "items": {
+        "$ref": "apimcpserver.json"
+      },
+      "type": "array"
+    },
+    "apimcptoolcategorys": {
+      "items": {
+        "$ref": "apimcptoolcategory.json"
+      },
+      "type": "array"
+    },
+    "apimcptooldescribeoutputs": {
+      "items": {
+        "$ref": "apimcptooldescribeoutput.json"
+      },
+      "type": "array"
+    },
+    "apimcptooldescribes": {
+      "items": {
+        "$ref": "apimcptooldescribe.json"
+      },
+      "type": "array"
+    },
+    "apimcptoollistoutputs": {
+      "items": {
+        "$ref": "apimcptoollistoutput.json"
+      },
+      "type": "array"
+    },
+    "apimcptoollists": {
+      "items": {
+        "$ref": "apimcptoollist.json"
+      },
+      "type": "array"
+    },
+    "apimcptooloperations": {
+      "items": {
+        "$ref": "apimcptooloperation.json"
+      },
+      "type": "array"
+    },
+    "apimcptoolparameters": {
+      "items": {
+        "$ref": "apimcptoolparameter.json"
+      },
+      "type": "array"
+    },
+    "apimcptoolreads": {
+      "items": {
+        "$ref": "apimcptoolread.json"
+      },
+      "type": "array"
+    },
+    "apimcptoolresponses": {
+      "items": {
+        "$ref": "apimcptoolresponse.json"
+      },
+      "type": "array"
+    },
+    "apimcptoolwrites": {
+      "items": {
+        "$ref": "apimcptoolwrite.json"
+      },
+      "type": "array"
+    },
     "appagentconfs": {
       "items": {
         "$ref": "appagentconf.json"
@@ -471,6 +549,12 @@
     "appreports": {
       "items": {
         "$ref": "appreport.json"
+      },
+      "type": "array"
+    },
+    "approvalrequests": {
+      "items": {
+        "$ref": "approvalrequest.json"
       },
       "type": "array"
     },
@@ -846,6 +930,12 @@
       },
       "type": "array"
     },
+    "entraadminconsents": {
+      "items": {
+        "$ref": "entraadminconsent.json"
+      },
+      "type": "array"
+    },
     "entrasources": {
       "items": {
         "$ref": "entrasource.json"
@@ -1128,9 +1218,33 @@
       },
       "type": "array"
     },
+    "mcptoolchanges": {
+      "items": {
+        "$ref": "mcptoolchange.json"
+      },
+      "type": "array"
+    },
+    "mcptooldrifts": {
+      "items": {
+        "$ref": "mcptooldrift.json"
+      },
+      "type": "array"
+    },
     "mcptoolextractions": {
       "items": {
         "$ref": "mcptoolextraction.json"
+      },
+      "type": "array"
+    },
+    "mcptoolhunks": {
+      "items": {
+        "$ref": "mcptoolhunk.json"
+      },
+      "type": "array"
+    },
+    "mcptoolranges": {
+      "items": {
+        "$ref": "mcptoolrange.json"
       },
       "type": "array"
     },

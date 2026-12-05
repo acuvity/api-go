@@ -17,6 +17,7 @@
       "enum": [
         "Warn",
         "Block",
+        "RequireApproval",
         "None"
       ],
       "title": "action"
@@ -29,6 +30,40 @@
         "string",
         "null"
       ]
+    },
+    "approvalMode": {
+      "$defaultValue": "NotApplicable",
+      "$friendlyName": "Approval Mode",
+      "description": "Whether a person is interactively waiting for the approval. Only `ClientInteractive` moderations send the approval link. Must be `ClientInteractive` or `ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable` otherwise.",
+      "enum": [
+        "ClientInteractive",
+        "ClientNonInteractive",
+        "NotApplicable"
+      ],
+      "title": "approvalMode"
+    },
+    "approver": {
+      "$defaultValue": "NotApplicable",
+      "$friendlyName": "Approver",
+      "description": "Who can approve the operation. Must be `Admin` or `User` when `action` is `RequireApproval`, and `NotApplicable` otherwise. The caller must always match `approverClaims`. If `Admin`, the caller must also have `approvalrequests:update` in the namespace of the request.",
+      "enum": [
+        "Admin",
+        "User",
+        "NotApplicable"
+      ],
+      "title": "approver"
+    },
+    "approverClaims": {
+      "$friendlyName": "Approver Claims",
+      "description": "The claims of the users who can approve the operation. Required when `action` is `RequireApproval`, whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "approverClaims",
+      "type": "array"
     },
     "link": {
       "$friendlyName": "Link",
@@ -50,7 +85,7 @@
     },
     "message": {
       "$friendlyName": "Message",
-      "description": "The message if the moderation action is warn or block.",
+      "description": "The message if the moderation action is warn, block or require approval.",
       "title": "message",
       "type": [
         "string",

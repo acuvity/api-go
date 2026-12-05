@@ -180,6 +180,45 @@
     "apiauthorization": {
       "$ref": "apiauthorization.json"
     },
+    "apimcpserver": {
+      "$ref": "apimcpserver.json"
+    },
+    "apimcpserverclient": {
+      "$ref": "apimcpserverclient.json"
+    },
+    "apimcpserverpermission": {
+      "$ref": "apimcpserverpermission.json"
+    },
+    "apimcptoolcategory": {
+      "$ref": "apimcptoolcategory.json"
+    },
+    "apimcptooldescribe": {
+      "$ref": "apimcptooldescribe.json"
+    },
+    "apimcptooldescribeoutput": {
+      "$ref": "apimcptooldescribeoutput.json"
+    },
+    "apimcptoollist": {
+      "$ref": "apimcptoollist.json"
+    },
+    "apimcptoollistoutput": {
+      "$ref": "apimcptoollistoutput.json"
+    },
+    "apimcptooloperation": {
+      "$ref": "apimcptooloperation.json"
+    },
+    "apimcptoolparameter": {
+      "$ref": "apimcptoolparameter.json"
+    },
+    "apimcptoolread": {
+      "$ref": "apimcptoolread.json"
+    },
+    "apimcptoolresponse": {
+      "$ref": "apimcptoolresponse.json"
+    },
+    "apimcptoolwrite": {
+      "$ref": "apimcptoolwrite.json"
+    },
     "app": {
       "$ref": "app.json"
     },
@@ -242,6 +281,9 @@
     },
     "appreport": {
       "$ref": "appreport.json"
+    },
+    "approvalrequest": {
+      "$ref": "approvalrequest.json"
     },
     "appselector": {
       "$ref": "appselector.json"
@@ -423,6 +465,9 @@
     "endpointpolicypredicate": {
       "$ref": "endpointpolicypredicate.json"
     },
+    "entraadminconsent": {
+      "$ref": "entraadminconsent.json"
+    },
     "entrasource": {
       "$ref": "entrasource.json"
     },
@@ -570,8 +615,20 @@
     "mcptoolargumentscope": {
       "$ref": "mcptoolargumentscope.json"
     },
+    "mcptoolchange": {
+      "$ref": "mcptoolchange.json"
+    },
+    "mcptooldrift": {
+      "$ref": "mcptooldrift.json"
+    },
     "mcptoolextraction": {
       "$ref": "mcptoolextraction.json"
+    },
+    "mcptoolhunk": {
+      "$ref": "mcptoolhunk.json"
+    },
+    "mcptoolrange": {
+      "$ref": "mcptoolrange.json"
     },
     "mcptoolscope": {
       "$ref": "mcptoolscope.json"

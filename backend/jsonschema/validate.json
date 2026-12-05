@@ -15,6 +15,17 @@
       "title": "identifiable",
       "type": "object"
     },
+    "operation": {
+      "$defaultValue": "None",
+      "$friendlyName": "Operation",
+      "description": "With Create, the transient attributes are validated too. With Update, only the ones that are set.",
+      "enum": [
+        "None",
+        "Create",
+        "Update"
+      ],
+      "title": "operation"
+    },
     "restName": {
       "$friendlyName": "Identity REST Name",
       "$required": true,

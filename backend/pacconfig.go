@@ -413,7 +413,7 @@ func (o *PACConfig) DeepCopyInto(out *PACConfig) {
 	*out = *target.(*PACConfig)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *PACConfig) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

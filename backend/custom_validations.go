@@ -1,11 +1,17 @@
 package api
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"maps"
 	"net"
 	"net/http"
@@ -32,6 +38,12 @@ import (
 	"go.acuvity.ai/aculib/cryptoutil"
 	"go.acuvity.ai/elemental"
 	"go.opentelemetry.io/collector/pdata/ptrace"
+)
+
+const (
+	maxLogoBytes  = 56 * 1024
+	maxLogoPixels = 4 * 1024 * 1024
+	minLogoHeight = 24
 )
 
 func ValidateDeployment(deployment *Deployment) error {
@@ -100,6 +112,72 @@ func ValidateURL(attribute string, u string) error {
 
 	if uu.Hostname() == "" {
 		return makeErr(attribute, "invalid url: missing hostname")
+	}
+
+	return nil
+}
+
+func validateLogo(attribute string, dataURL string) error {
+	if dataURL == "" {
+		return nil
+	}
+
+	const maxEncodedSize = 76460 // base64.StdEncoding.EncodedLen(56 * 1024)
+	const maxDataURLSize = maxEncodedSize + len("data:image/jpeg;base64,")
+	if len(dataURL) > maxDataURLSize {
+		return makeErr(attribute, "logo image must be 56 KiB or smaller")
+	}
+
+	header, payload, ok := strings.Cut(dataURL, ",")
+	if !ok {
+		return makeErr(attribute, "logo must be a base64-encoded PNG, JPEG, or GIF data URL")
+	}
+
+	var expectedFormat string
+	switch header {
+	case "data:image/png;base64":
+		expectedFormat = "png"
+	case "data:image/jpeg;base64":
+		expectedFormat = "jpeg"
+	case "data:image/gif;base64":
+		expectedFormat = "gif"
+	default:
+		return makeErr(attribute, "logo must be a base64-encoded PNG, JPEG, or GIF data URL")
+	}
+
+	if len(payload) > maxEncodedSize {
+		return makeErr(attribute, "logo image must be 56 KiB or smaller")
+	}
+	if strings.ContainsAny(payload, "\r\n") {
+		return makeErr(attribute, "logo must contain valid base64 image data")
+	}
+
+	imageBytes, err := base64.StdEncoding.Strict().DecodeString(payload)
+	if err != nil {
+		return makeErr(attribute, "logo must contain valid base64 image data")
+	}
+	if len(imageBytes) > maxLogoBytes {
+		return makeErr(attribute, "logo image must be 56 KiB or smaller")
+	}
+
+	config, format, err := image.DecodeConfig(bytes.NewReader(imageBytes))
+	if err != nil {
+		return makeErr(attribute, "logo must contain a valid PNG, JPEG, or GIF image")
+	}
+	if format != expectedFormat {
+		return makeErr(attribute, "logo MIME type does not match its image format")
+	}
+	if config.Width <= 0 || config.Height <= 0 ||
+		int64(config.Width)*int64(config.Height) > maxLogoPixels {
+		return makeErr(attribute, "logo image dimensions are too large")
+	}
+	if config.Height < minLogoHeight {
+		return makeErr(attribute, fmt.Sprintf("logo image must be at least %d pixels tall", minLogoHeight))
+	}
+
+	_, decodedFormat, err := image.Decode(bytes.NewReader(imageBytes))
+	if err != nil || decodedFormat != expectedFormat {
+		return makeErr(attribute, "logo must contain a valid PNG, JPEG, or GIF image")
 	}
 
 	return nil
@@ -270,6 +348,18 @@ func ValidateTagsExpression(attribute string, expression [][]string) error {
 	return nil
 }
 
+// ValidateApproverClaims validates that the approver claims contain at least
+// one condition. The content of the conditions is validated by
+// ValidateTagsExpression.
+func ValidateApproverClaims(attribute string, claims [][]string) error {
+
+	if len(claims) == 0 {
+		return makeErr(attribute, "At least one claims condition is required")
+	}
+
+	return nil
+}
+
 var tagRegex = regexp.MustCompile(`^[^= ]+=.+`)
 
 // ValidateTag validates a single tag.
@@ -293,26 +383,49 @@ func ValidateTag(attribute string, tag string) error {
 // ValidateContentPolicy validates the entire content policy object.
 func ValidateContentPolicy(contentPolicy *ContentPolicy) error {
 
-	index := 0
-	for i, moderation := range contentPolicy.Moderations {
+	// moderations is deprecated and no longer stored: reject it rather than
+	// silently creating a policy without moderations.
+	if len(contentPolicy.Moderations) > 0 {
+		return makeErr("moderations", "'moderations' is no longer supported: use 'request' and 'response'")
+	}
 
-		if moderation.Action == ModerationActionNone && !moderation.Redact && strings.TrimSpace(moderation.AlertDefinition) == "" {
-			return makeErr(fmt.Sprintf("moderations/%d", i), "Each moderation must have at least one option enabled: Alert, Redact, or Action")
+	if err := validateModerations("request", contentPolicy.Request, false); err != nil {
+		return err
+	}
+
+	return validateModerations("response", contentPolicy.Response, true)
+}
+
+// validateModerations validates the moderations of one direction of a content
+// policy. attribute is the path of the list, used in the errors.
+func validateModerations(attribute string, moderations []*Moderation, response bool) error {
+
+	index := 0
+	for i, moderation := range moderations {
+
+		// Apex cannot ask anyone on a response, the user to confirm a warning or
+		// an approver to approve: it can only let it through or stop it.
+		if response && (moderation.Action == ModerationActionWarn || moderation.Action == ModerationActionRequireApproval) {
+			return makeErr(fmt.Sprintf("%s/%d/action", attribute, i), fmt.Sprintf("'%s' cannot be used on response moderations", moderation.Action))
 		}
 
-		if err := ValidateToolMisalignmentExploit(moderation, i); err != nil {
+		if moderation.Action == ModerationActionNone && !moderation.Redact && strings.TrimSpace(moderation.AlertDefinition) == "" {
+			return makeErr(fmt.Sprintf("%s/%d", attribute, i), "Each moderation must have at least one option enabled: Alert, Redact, or Action")
+		}
+
+		if err := ValidateToolMisalignmentExploit(moderation, fmt.Sprintf("%s/%d", attribute, i)); err != nil {
 			return err
 		}
 
 		for j, predicate := range moderation.Predicates {
 			if predicate.Key == PredicateKeyMCPAttacks {
-				return makeErr(fmt.Sprintf("moderations/%d/predicates/%d/key", i, j), "'MCPAttacks' can only be used in threat definitions")
+				return makeErr(fmt.Sprintf("%s/%d/predicates/%d/key", attribute, i, j), "'MCPAttacks' can only be used in threat definitions")
 			}
 			if _, ok := accessOnlyPredicateKeys[predicate.Key]; ok {
-				return makeErr(fmt.Sprintf("moderations/%d/predicates/%d/key", i, j), fmt.Sprintf("'%s' can only be used in access policies", predicate.Key))
+				return makeErr(fmt.Sprintf("%s/%d/predicates/%d/key", attribute, i, j), fmt.Sprintf("'%s' can only be used in access policies", predicate.Key))
 			}
-			if predicate.Key == PredicateKeyTools && contentPolicy.Type == ContentPolicyTypeResponse {
-				return makeErr(fmt.Sprintf("moderations/%d/predicates/%d/key", i, j), "'Tools' can only be used with policy type 'Request' or 'Both', not 'Response'")
+			if predicate.Key == PredicateKeyTools && response {
+				return makeErr(fmt.Sprintf("%s/%d/predicates/%d/key", attribute, i, j), "'Tools' can only be used on request moderations")
 			}
 		}
 
@@ -323,7 +436,7 @@ func ValidateContentPolicy(contentPolicy *ContentPolicy) error {
 					continue
 				}
 				if predicate.Operator == PredicateOperatorEqualsOrGreaterThan {
-					return makeErr(fmt.Sprintf("moderations/%d/predicates/%d", i, j), fmt.Sprintf("Cannot pair %s '%s' with redaction; use '%s' or '%s' instead",
+					return makeErr(fmt.Sprintf("%s/%d/predicates/%d", attribute, i, j), fmt.Sprintf("Cannot pair %s '%s' with redaction; use '%s' or '%s' instead",
 						predicate.Key, predicate.Operator, PredicateOperatorAny, PredicateOperatorNotEmpty,
 					))
 				}
@@ -332,16 +445,41 @@ func ValidateContentPolicy(contentPolicy *ContentPolicy) error {
 				break
 			}
 			if !hasRedactedValue {
-				return makeErr(fmt.Sprintf("moderations/%d/predicates/%d", i, index), "'Redact' must have at least one keyword, PII, CDT, secret or DLP tied to it")
+				return makeErr(fmt.Sprintf("%s/%d/predicates/%d", attribute, i, index), "'Redact' must have at least one keyword, PII, CDT, secret or DLP tied to it")
+			}
+		}
+
+		if moderation.Action == ModerationActionRequireApproval {
+			if moderation.Approver != ModerationApproverAdmin && moderation.Approver != ModerationApproverUser {
+				return makeErr(fmt.Sprintf("moderations/%d/approver", i), "'Approver' must be 'Admin' or 'User' when 'Action' is 'RequireApproval'")
+			}
+			if moderation.Approver == ModerationApproverAdmin && moderation.AlertDefinition == "" {
+				return makeErr(fmt.Sprintf("moderations/%d/alertDefinition", i), "'AlertDefinition' is required when 'Action' is 'RequireApproval' and 'Approver' is 'Admin'")
+			}
+			if moderation.ApprovalMode != ModerationApprovalModeClientInteractive && moderation.ApprovalMode != ModerationApprovalModeClientNonInteractive {
+				return makeErr(fmt.Sprintf("moderations/%d/approvalMode", i), "'ApprovalMode' must be 'ClientInteractive' or 'ClientNonInteractive' when 'Action' is 'RequireApproval'")
+			}
+			if err := ValidateApproverClaims(fmt.Sprintf("%s/%d/approverClaims", attribute, i), moderation.ApproverClaims); err != nil {
+				return err
+			}
+		} else {
+			if moderation.Approver != "" && moderation.Approver != ModerationApproverNotApplicable {
+				return makeErr(fmt.Sprintf("moderations/%d/approver", i), "'Approver' can only be set when 'Action' is 'RequireApproval'")
+			}
+			if moderation.ApprovalMode != "" && moderation.ApprovalMode != ModerationApprovalModeNotApplicable {
+				return makeErr(fmt.Sprintf("moderations/%d/approvalMode", i), "'ApprovalMode' can only be set when 'Action' is 'RequireApproval'")
+			}
+			if len(moderation.ApproverClaims) > 0 {
+				return makeErr(fmt.Sprintf("moderations/%d/approverClaims", i), "'ApproverClaims' can only be set when 'Action' is 'RequireApproval'")
 			}
 		}
 
 		if moderation.Action == ModerationActionWarn && strings.ReplaceAll(moderation.Message, " ", "") == "" {
-			return makeErr(fmt.Sprintf("moderations/%d/message", i), "'Message' must not be empty when 'Action' is 'Warn'")
+			return makeErr(fmt.Sprintf("%s/%d/message", attribute, i), "'Message' must not be empty when 'Action' is 'Warn'")
 		}
 
 		if moderation.Action == ModerationActionBlock && strings.ReplaceAll(moderation.Message, " ", "") == "" {
-			return makeErr(fmt.Sprintf("moderations/%d/message", i), "'Message' must not be empty when 'Action' is 'Block'")
+			return makeErr(fmt.Sprintf("%s/%d/message", attribute, i), "'Message' must not be empty when 'Action' is 'Block'")
 		}
 	}
 
@@ -526,6 +664,10 @@ func ValidateProvider(provider *Provider) error {
 		return makeErr("name", "provider name must not start with reserved prefix 'appc:'")
 	}
 
+	if err := validateLLMType(string(provider.ProviderType), string(provider.LLMType)); err != nil {
+		return err
+	}
+
 	if provider.RequiresHostOverride && len(provider.Hosts) != 0 {
 		return makeErr("hosts", "providers requiring a host override must not define catalog hosts")
 	}
@@ -629,11 +771,33 @@ func ValidateProvider(provider *Provider) error {
 // ValidateAppComponentProvider validates the entire app component provider.
 func ValidateAppComponentProvider(provider *AppComponentProvider) error {
 
+	if err := validateLLMType(string(provider.ProviderType), string(provider.LLMType)); err != nil {
+		return err
+	}
+
 	switch {
 	case len(provider.Hosts) == 0 && len(provider.Models) == 0 && len(provider.ModelPrefixes) == 0:
 		return makeErr("hosts", "at least one of hosts, models or modelPrefixes must be set")
 	case strings.HasPrefix(provider.ProviderRef, "appc:"):
 		return makeErr("providerRef", "provider reference must not start with reserved prefix 'appc:'")
+	default:
+		return nil
+	}
+}
+
+// validateLLMType validates that LLM providers are an LLM application or an LLM
+// API, and that no other provider is. It is shared by providers and app component
+// providers. The generated validation rejects any other value.
+func validateLLMType(providerType string, llmType string) error {
+
+	isLLM := providerType == string(ProviderProviderTypeLLM)
+	isLLMType := llmType == string(ProviderLLMTypeApplication) || llmType == string(ProviderLLMTypeAPI)
+
+	switch {
+	case isLLM && !isLLMType:
+		return makeErr("LLMType", "LLM providers must set LLMType to 'Application' or 'API'")
+	case !isLLM && isLLMType:
+		return makeErr("LLMType", "LLMType must be 'NotApplicable' on providers that are not LLMs")
 	default:
 		return nil
 	}
@@ -3457,62 +3621,223 @@ func ValidateOrgSetting(o *OrgSettings) error {
 		return makeErr("consentMessage", "The consent message must not contain any backtick ('`')")
 	}
 
+	if o.ConsentReminderIntervalDays < 0 {
+		return makeErr(
+			"consentReminderIntervalDays",
+			"Attribute 'consentReminderIntervalDays' must not be negative",
+		)
+	}
+
 	return nil
 }
 
-// ValidateToolMisalignmentExploit - validate that Tool misalignment exploit is paired
-// with a tool use scope, either some tool use names or every tool use of the
-// payload.
-func ValidateToolMisalignmentExploit(moderation *Moderation, moderationIndex int) error {
+// ValidateOSProbe validates an OS probe on its own. A probe must be one the
+// endpoint agent can use: the fields it needs and the shape of its paths
+// follow what the agent reads for its type, as the base probes do.
+func ValidateOSProbe(probe *OSProbe) error {
 
-	const exploitValueIntentToolMismatch = "intent_tool_mismatch"
-
-	exploitOperators := map[PredicateOperatorValue]struct{}{
-		PredicateOperatorAny:    {},
-		PredicateOperatorEquals: {},
+	if probe.Type == OSProbeTypeProcess {
+		if len(probe.Aliases) == 0 {
+			return makeErr("aliases", "A Process probe needs 'aliases': the process names to look for")
+		}
+		if len(probe.Paths) != 0 {
+			return makeErr("paths", "A Process probe has no 'paths': it only matches on 'aliases'")
+		}
+	} else if len(probe.Paths) == 0 {
+		return makeErr("paths", fmt.Sprintf("A %s probe needs 'paths'", probe.Type))
 	}
 
-	hasIntentToolMismatch := false
-	hasToolUsesScope := false
-	exploitIndex := -1
+	// The aliases of plugin probes are filled in from the AI plugins catalog.
+	if (probe.Type == OSProbeTypePluginIDE || probe.Type == OSProbeTypePluginBrowser) && len(probe.Aliases) != 0 {
+		return makeErr("aliases", fmt.Sprintf("A %s probe has no 'aliases': they come from the AI plugins catalog", probe.Type))
+	}
+
+	if err := validateOSProbeAliases(probe.Type, probe.Aliases); err != nil {
+		return err
+	}
+
+	return validateOSProbePaths(probe.Type, probe.Paths)
+}
+
+// validateOSProbeAliases checks the aliases of a probe. The agent uses an alias
+// as it is: it matches it, lowercased, against process names, and hands it to
+// 'which' as an argument. So the value is judged untrimmed.
+func validateOSProbeAliases(probeType OSProbeTypeValue, aliases []string) error {
+
+	seen := make(map[string]struct{}, len(aliases))
+	for i, alias := range aliases {
+
+		switch {
+		case strings.TrimSpace(alias) == "":
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: must not be empty", i))
+		case alias != strings.TrimSpace(alias):
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: '%s' must not start or end with whitespace", i, alias))
+		case strings.ContainsAny(alias, `"'`):
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: '%s' must not contain quotes", i, alias))
+		case strings.HasPrefix(alias, "-"):
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: '%s' must not start with '-'", i, alias))
+		case probeType == OSProbeTypeProcess && strings.ContainsAny(alias, `/\`):
+			// The agent matches a Process alias against process names, which have no path.
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: '%s' must be a process name, not a path", i, alias))
+		}
+
+		key := strings.ToLower(alias)
+		if _, ok := seen[key]; ok {
+			return makeErr("aliases", fmt.Sprintf("aliases[%d]: '%s' is listed more than once", i, alias))
+		}
+		seen[key] = struct{}{}
+	}
+
+	return nil
+}
+
+// osProbeDrive is a Windows drive at the start of a path, once '\' is read as '/'.
+var osProbeDrive = regexp.MustCompile(`^[A-Za-z]:/`)
+
+// validateOSProbePaths checks the paths of a probe. The agent trims the spaces
+// around a path and reads a '\' as a '/', so a path is judged the same way, and
+// Windows paths ('C:\Program Files\App', '~\AppData\Local\App') work too.
+func validateOSProbePaths(probeType OSProbeTypeValue, paths []string) error {
+
+	seen := make(map[string]struct{}, len(paths))
+	for i, path := range paths {
+
+		trimmed := strings.TrimSpace(path)
+		slashed := strings.ReplaceAll(trimmed, `\`, "/")
+
+		// What is below the root: '/' (the system drive on Windows), '~/' (the user's
+		// home) or a drive.
+		var belowRoot string
+		var rooted bool
+		switch {
+		case strings.HasPrefix(slashed, "~/"):
+			belowRoot, rooted = slashed[2:], true
+		case osProbeDrive.MatchString(slashed):
+			belowRoot, rooted = slashed[3:], true
+		case strings.HasPrefix(slashed, "/"):
+			belowRoot, rooted = slashed[1:], true
+		}
+
+		lastSegment := slashed[strings.LastIndex(slashed, "/")+1:]
+		firstSegment, afterFirst, _ := strings.Cut(strings.TrimLeft(belowRoot, "/"), "/")
+
+		switch {
+		case trimmed == "":
+			return makeErr("paths", fmt.Sprintf("paths[%d]: must not be empty", i))
+		case strings.ContainsAny(trimmed, `"'`):
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must not contain quotes", i, trimmed))
+		case strings.HasPrefix(slashed, "//"):
+			// The agent reads it as a folder of the system drive, not as a network share.
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must not be a network path", i, trimmed))
+		case !rooted:
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must start with '/', '~/' or a drive such as 'C:/' ('\\' works as '/')", i, trimmed))
+		case slices.ContainsFunc(strings.Split(slashed, "/"), func(s string) bool { return s == "." || s == ".." }):
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must not contain '.' or '..' segments", i, trimmed))
+		case strings.Trim(belowRoot, "/") == "":
+			// The agent crawls a Skill path to any depth, and an App path that exists marks
+			// the app as installed: the root or the home folder means the whole disk or
+			// every user.
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must point below the root, a drive or the home folder", i, trimmed))
+		case lastSegment != "" && strings.Trim(lastSegment, "*") == "":
+			// The agent matches a '*' as the prefix before it. With none, an App or Skill
+			// path is the folder itself and a browser path names no file, though it reads
+			// as everything in the folder.
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must have a name before its last '*' (e.g. 'MyApp*', end at a folder or a file)", i, trimmed))
+		case strings.Contains(firstSegment, "*") && strings.Trim(afterFirst, "/") != "":
+			// A '*' right under the root or the home folder, with more of the path after it,
+			// matches every folder there, e.g. each user's home for a browser profile path.
+			// A name prefix there ('/Apps*', '~/.claude*') is fine: it matches one entry.
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must name a folder before its first '*'", i, trimmed))
+		}
+
+		switch probeType {
+		case OSProbeTypeApp, OSProbeTypeSkill:
+			// The agent only expands a '*' that ends the path.
+			if strings.Contains(strings.TrimSuffix(slashed, "*"), "*") {
+				return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' may only have a '*' at its end", i, trimmed))
+			}
+		case OSProbeTypePluginIDE:
+			// The agent reads the file at the path as is, so a '*' in its name matches nothing.
+			if strings.Contains(lastSegment, "*") {
+				return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must end with the file listing the extensions, with no '*' in its name", i, trimmed))
+			}
+		case OSProbeTypePluginBrowser:
+			// The agent crawls the profiles before the '*' for the file after it.
+			// The last segment is the file name it reads as is, so a '*' there matches nothing.
+			if !strings.Contains(slashed, "*") {
+				return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must have a '*' for the browser profiles", i, trimmed))
+			}
+			if strings.Contains(lastSegment, "*") {
+				return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' must have the file after the '*' of the profiles, e.g. '.../*/Preferences'", i, trimmed))
+			}
+		}
+
+		if _, ok := seen[slashed]; ok {
+			return makeErr("paths", fmt.Sprintf("paths[%d]: '%s' is listed more than once", i, trimmed))
+		}
+		seen[slashed] = struct{}{}
+	}
+
+	return nil
+}
+
+// The IBAC exploit, under its current and former names.
+const (
+	ExploitIntentMismatch     = "intent_mismatch"
+	ExploitIntentToolMismatch = "intent_tool_mismatch"
+)
+
+// HasToolMisalignmentExploit reports whether the moderation matches the IBAC exploit.
+func HasToolMisalignmentExploit(moderation *Moderation) bool {
+
+	for _, p := range moderation.Predicates {
+		if p.Key != PredicateKeyExploits {
+			continue
+		}
+		if p.Operator != PredicateOperatorAny && p.Operator != PredicateOperatorEquals {
+			continue
+		}
+		for _, v := range p.Values {
+			if v == ExploitIntentMismatch || v == ExploitIntentToolMismatch {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+// ValidateToolMisalignmentExploit validates the ToolUses predicates scoping IBAC.
+// The attribute is the path of the moderation, like request/moderations/0.
+func ValidateToolMisalignmentExploit(moderation *Moderation, attribute string) error {
+
+	if !HasToolMisalignmentExploit(moderation) {
+		return nil
+	}
 
 	for i, p := range moderation.Predicates {
 
-		switch p.Key {
+		if p.Key != PredicateKeyToolUses {
+			continue
+		}
 
-		case "Exploits":
-			if _, ok := exploitOperators[p.Operator]; !ok {
+		switch p.Operator {
+		case PredicateOperatorNotEmpty:
+			continue
+		case PredicateOperatorAny, PredicateOperatorEquals:
+			if len(p.Values) > 0 {
 				continue
 			}
-			for _, v := range p.Values {
-				if v == exploitValueIntentToolMismatch {
-					hasIntentToolMismatch = true
-					exploitIndex = i
-					break
-				}
-			}
-
-		case "ToolUses":
-			switch p.Operator {
-			case PredicateOperatorAny, PredicateOperatorEquals:
-				if len(p.Values) > 0 {
-					hasToolUsesScope = true
-				}
-			case PredicateOperatorNotEmpty:
-				hasToolUsesScope = true
-			}
+			return makeErr(
+				fmt.Sprintf("%s/predicates/%d", attribute, i),
+				"With the tool misalignment exploit, Tool Use must list at least one tool. Leave it out to watch every tool",
+			)
 		}
 
-		if hasIntentToolMismatch && hasToolUsesScope {
-			return nil
-		}
-	}
-
-	if hasIntentToolMismatch && !hasToolUsesScope {
 		return makeErr(
-			fmt.Sprintf("moderations/%d/predicates/%d", moderationIndex, exploitIndex),
+			fmt.Sprintf("%s/predicates/%d", attribute, i),
 			fmt.Sprintf(
-				"Tool misalignment exploit need to be paired with Tool Use with '%s', '%s' or '%s' operator",
+				"With the tool misalignment exploit, Tool Use must use the '%s', '%s' or '%s' operator. Leave it out to watch every tool",
 				PredicateOperatorAny,
 				PredicateOperatorEquals,
 				PredicateOperatorNotEmpty,

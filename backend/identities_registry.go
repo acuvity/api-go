@@ -49,6 +49,9 @@ var (
 		"analyzer": AnalyzerIdentity,
 
 		"apiauthorization":   APIAuthorizationIdentity,
+		"apimcpserver":       APIMCPServerIdentity,
+		"apimcpserverclient": APIMCPServerClientIdentity,
+
 		"app":                AppIdentity,
 		"appagent":           AppAgentIdentity,
 		"appagentconf":       AppAgentConfIdentity,
@@ -57,7 +60,8 @@ var (
 
 		"appgraphquery": AppGraphQueryIdentity,
 
-		"appreport": AppReportIdentity,
+		"appreport":       AppReportIdentity,
+		"approvalrequest": ApprovalRequestIdentity,
 
 		"apptoken": AppTokenIdentity,
 
@@ -95,8 +99,9 @@ var (
 
 		"endpointpolicy": EndpointPolicyIdentity,
 
-		"entrasource":      EntraSourceIdentity,
-		"errortransformer": ErrorTransformerIdentity,
+		"entraadminconsent": EntraAdminConsentIdentity,
+		"entrasource":       EntraSourceIdentity,
+		"errortransformer":  ErrorTransformerIdentity,
 
 		"extractor":    ExtractorIdentity,
 		"extractorlib": ExtractorLibIdentity,
@@ -269,6 +274,9 @@ var (
 		"analyzers": AnalyzerIdentity,
 
 		"apiauthorizations":   APIAuthorizationIdentity,
+		"apimcpservers":       APIMCPServerIdentity,
+		"apimcpserverclients": APIMCPServerClientIdentity,
+
 		"apps":                AppIdentity,
 		"appagents":           AppAgentIdentity,
 		"appagentconfs":       AppAgentConfIdentity,
@@ -277,7 +285,8 @@ var (
 
 		"appgraphqueries": AppGraphQueryIdentity,
 
-		"appreports": AppReportIdentity,
+		"appreports":       AppReportIdentity,
+		"approvalrequests": ApprovalRequestIdentity,
 
 		"apptokens": AppTokenIdentity,
 
@@ -315,8 +324,9 @@ var (
 
 		"endpointpolicies": EndpointPolicyIdentity,
 
-		"entrasources":      EntraSourceIdentity,
-		"errortransformers": ErrorTransformerIdentity,
+		"entraadminconsents": EntraAdminConsentIdentity,
+		"entrasources":       EntraSourceIdentity,
+		"errortransformers":  ErrorTransformerIdentity,
 
 		"extractors":    ExtractorIdentity,
 		"extractorlibs": ExtractorLibIdentity,
@@ -598,6 +608,18 @@ var (
 			{"namespace", "importLabel"},
 			{"namespace", "name"},
 		},
+		"apimcpserver": {
+			{":shard", ":unique", "zone", "zHash"},
+			{"namespace"},
+			{"namespace", "ID"},
+			{"namespace", "name"},
+		},
+		"apimcpserverclient": {
+			{":shard", ":unique", "zone", "zHash"},
+			{"namespace"},
+			{"namespace", "ID"},
+			{"namespace", "parentID"},
+		},
 		"app": {
 			{":shard", ":unique", "zone", "zHash"},
 			{"namespace"},
@@ -628,6 +650,13 @@ var (
 			{"namespace"},
 			{"namespace", "ID"},
 			{"namespace", "importLabel"},
+		},
+		"approvalrequest": {
+			{":shard", ":unique", "zone", "zHash"},
+			{"namespace"},
+			{"namespace", "ID"},
+			{"namespace", "approvalTaskID"},
+			{"namespace", "state"},
 		},
 		"apptoken": {
 			{":shard", ":unique", "zone", "zHash"},
@@ -721,6 +750,7 @@ var (
 			{"namespace", "importLabel"},
 			{"namespace", "name"},
 		},
+		"entraadminconsent": nil,
 		"entrasource": {
 			{":shard", ":unique", "zone", "zHash"},
 			{"namespace"},
@@ -1263,6 +1293,10 @@ func (f modelManager) Identifiable(identity elemental.Identity) elemental.Identi
 		return NewAnalyzer()
 	case APIAuthorizationIdentity:
 		return NewAPIAuthorization()
+	case APIMCPServerIdentity:
+		return NewAPIMCPServer()
+	case APIMCPServerClientIdentity:
+		return NewAPIMCPServerClient()
 	case AppIdentity:
 		return NewApp()
 	case AppAgentIdentity:
@@ -1277,6 +1311,8 @@ func (f modelManager) Identifiable(identity elemental.Identity) elemental.Identi
 		return NewAppGraphQuery()
 	case AppReportIdentity:
 		return NewAppReport()
+	case ApprovalRequestIdentity:
+		return NewApprovalRequest()
 	case AppTokenIdentity:
 		return NewAppToken()
 	case AuthSettingsIdentity:
@@ -1327,6 +1363,8 @@ func (f modelManager) Identifiable(identity elemental.Identity) elemental.Identi
 		return NewDigestReportRequest()
 	case EndpointPolicyIdentity:
 		return NewEndpointPolicy()
+	case EntraAdminConsentIdentity:
+		return NewEntraAdminConsent()
 	case EntraSourceIdentity:
 		return NewEntraSource()
 	case ErrorTransformerIdentity:
@@ -1582,6 +1620,10 @@ func (f modelManager) SparseIdentifiable(identity elemental.Identity) elemental.
 		return NewSparseAnalyzer()
 	case APIAuthorizationIdentity:
 		return NewSparseAPIAuthorization()
+	case APIMCPServerIdentity:
+		return NewSparseAPIMCPServer()
+	case APIMCPServerClientIdentity:
+		return NewSparseAPIMCPServerClient()
 	case AppIdentity:
 		return NewSparseApp()
 	case AppAgentIdentity:
@@ -1596,6 +1638,8 @@ func (f modelManager) SparseIdentifiable(identity elemental.Identity) elemental.
 		return NewSparseAppGraphQuery()
 	case AppReportIdentity:
 		return NewSparseAppReport()
+	case ApprovalRequestIdentity:
+		return NewSparseApprovalRequest()
 	case AppTokenIdentity:
 		return NewSparseAppToken()
 	case AuthSettingsIdentity:
@@ -1646,6 +1690,8 @@ func (f modelManager) SparseIdentifiable(identity elemental.Identity) elemental.
 		return NewSparseDigestReportRequest()
 	case EndpointPolicyIdentity:
 		return NewSparseEndpointPolicy()
+	case EntraAdminConsentIdentity:
+		return NewSparseEntraAdminConsent()
 	case EntraSourceIdentity:
 		return NewSparseEntraSource()
 	case ErrorTransformerIdentity:
@@ -1909,6 +1955,10 @@ func (f modelManager) Identifiables(identity elemental.Identity) elemental.Ident
 		return &AnalyzersList{}
 	case APIAuthorizationIdentity:
 		return &APIAuthorizationsList{}
+	case APIMCPServerIdentity:
+		return &APIMCPServersList{}
+	case APIMCPServerClientIdentity:
+		return &APIMCPServerClientsList{}
 	case AppIdentity:
 		return &AppsList{}
 	case AppAgentIdentity:
@@ -1923,6 +1973,8 @@ func (f modelManager) Identifiables(identity elemental.Identity) elemental.Ident
 		return &AppGraphQueriesList{}
 	case AppReportIdentity:
 		return &AppReportsList{}
+	case ApprovalRequestIdentity:
+		return &ApprovalRequestsList{}
 	case AppTokenIdentity:
 		return &AppTokensList{}
 	case AuthSettingsIdentity:
@@ -1973,6 +2025,8 @@ func (f modelManager) Identifiables(identity elemental.Identity) elemental.Ident
 		return &DigestReportRequestsList{}
 	case EndpointPolicyIdentity:
 		return &EndpointPoliciesList{}
+	case EntraAdminConsentIdentity:
+		return &EntraAdminConsentsList{}
 	case EntraSourceIdentity:
 		return &EntraSourcesList{}
 	case ErrorTransformerIdentity:
@@ -2226,6 +2280,10 @@ func (f modelManager) SparseIdentifiables(identity elemental.Identity) elemental
 		return &SparseAnalyzersList{}
 	case APIAuthorizationIdentity:
 		return &SparseAPIAuthorizationsList{}
+	case APIMCPServerIdentity:
+		return &SparseAPIMCPServersList{}
+	case APIMCPServerClientIdentity:
+		return &SparseAPIMCPServerClientsList{}
 	case AppIdentity:
 		return &SparseAppsList{}
 	case AppAgentIdentity:
@@ -2240,6 +2298,8 @@ func (f modelManager) SparseIdentifiables(identity elemental.Identity) elemental
 		return &SparseAppGraphQueriesList{}
 	case AppReportIdentity:
 		return &SparseAppReportsList{}
+	case ApprovalRequestIdentity:
+		return &SparseApprovalRequestsList{}
 	case AppTokenIdentity:
 		return &SparseAppTokensList{}
 	case AuthSettingsIdentity:
@@ -2290,6 +2350,8 @@ func (f modelManager) SparseIdentifiables(identity elemental.Identity) elemental
 		return &SparseDigestReportRequestsList{}
 	case EndpointPolicyIdentity:
 		return &SparseEndpointPoliciesList{}
+	case EntraAdminConsentIdentity:
+		return &SparseEntraAdminConsentsList{}
 	case EntraSourceIdentity:
 		return &SparseEntraSourcesList{}
 	case ErrorTransformerIdentity:
@@ -2557,6 +2619,28 @@ func (f modelManager) DetachedFromString(name string) any {
 		return NewMatcher()
 	case "analyzermodel", "AnalyzerModel":
 		return NewAnalyzerModel()
+	case "apimcpserverpermission", "APIMCPServerPermission":
+		return NewAPIMCPServerPermission()
+	case "apimcptoolcategory", "APIMCPToolCategory":
+		return NewAPIMCPToolCategory()
+	case "apimcptooldescribe", "APIMCPToolDescribe":
+		return NewAPIMCPToolDescribe()
+	case "apimcptooldescribeoutput", "APIMCPToolDescribeOutput":
+		return NewAPIMCPToolDescribeOutput()
+	case "apimcptoollist", "APIMCPToolList":
+		return NewAPIMCPToolList()
+	case "apimcptoollistoutput", "APIMCPToolListOutput":
+		return NewAPIMCPToolListOutput()
+	case "apimcptooloperation", "APIMCPToolOperation":
+		return NewAPIMCPToolOperation()
+	case "apimcptoolparameter", "APIMCPToolParameter":
+		return NewAPIMCPToolParameter()
+	case "apimcptoolread", "APIMCPToolRead":
+		return NewAPIMCPToolRead()
+	case "apimcptoolresponse", "APIMCPToolResponse":
+		return NewAPIMCPToolResponse()
+	case "apimcptoolwrite", "APIMCPToolWrite":
+		return NewAPIMCPToolWrite()
 	case "appcomponentegress", "AppComponentEgress":
 		return NewAppComponentEgress()
 	case "appcomponentingress", "AppComponentIngress":
@@ -2699,8 +2783,16 @@ func (f modelManager) DetachedFromString(name string) any {
 		return NewMCPToolAnnotations()
 	case "mcptoolargumentscope", "MCPToolArgumentScope":
 		return NewMCPToolArgumentScope()
+	case "mcptoolchange", "MCPToolChange":
+		return NewMCPToolChange()
+	case "mcptooldrift", "MCPToolDrift":
+		return NewMCPToolDrift()
 	case "mcptoolextraction", "MCPToolExtraction":
 		return NewMCPToolExtraction()
+	case "mcptoolhunk", "MCPToolHunk":
+		return NewMCPToolHunk()
+	case "mcptoolrange", "MCPToolRange":
+		return NewMCPToolRange()
 	case "mcptoolscope", "MCPToolScope":
 		return NewMCPToolScope()
 	case "modality", "Modality":
@@ -2843,6 +2935,8 @@ func AllIdentities() []elemental.Identity {
 		AnalysisIdentity,
 		AnalyzerIdentity,
 		APIAuthorizationIdentity,
+		APIMCPServerIdentity,
+		APIMCPServerClientIdentity,
 		AppIdentity,
 		AppAgentIdentity,
 		AppAgentConfIdentity,
@@ -2850,6 +2944,7 @@ func AllIdentities() []elemental.Identity {
 		AppComponentIdentity,
 		AppGraphQueryIdentity,
 		AppReportIdentity,
+		ApprovalRequestIdentity,
 		AppTokenIdentity,
 		AuthSettingsIdentity,
 		ContentPolicyIdentity,
@@ -2875,6 +2970,7 @@ func AllIdentities() []elemental.Identity {
 		DigestReportIdentity,
 		DigestReportRequestIdentity,
 		EndpointPolicyIdentity,
+		EntraAdminConsentIdentity,
 		EntraSourceIdentity,
 		ErrorTransformerIdentity,
 		ExtractorIdentity,
@@ -3033,6 +3129,10 @@ func AliasesForIdentity(identity elemental.Identity) []string {
 		return []string{}
 	case APIAuthorizationIdentity:
 		return []string{}
+	case APIMCPServerIdentity:
+		return []string{}
+	case APIMCPServerClientIdentity:
+		return []string{}
 	case AppIdentity:
 		return []string{}
 	case AppAgentIdentity:
@@ -3046,6 +3146,8 @@ func AliasesForIdentity(identity elemental.Identity) []string {
 	case AppGraphQueryIdentity:
 		return []string{}
 	case AppReportIdentity:
+		return []string{}
+	case ApprovalRequestIdentity:
 		return []string{}
 	case AppTokenIdentity:
 		return []string{}
@@ -3096,6 +3198,8 @@ func AliasesForIdentity(identity elemental.Identity) []string {
 	case DigestReportRequestIdentity:
 		return []string{}
 	case EndpointPolicyIdentity:
+		return []string{}
+	case EntraAdminConsentIdentity:
 		return []string{}
 	case EntraSourceIdentity:
 		return []string{}

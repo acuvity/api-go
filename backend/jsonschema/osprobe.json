@@ -137,6 +137,7 @@
       "description": "The type of OS probe.",
       "enum": [
         "App",
+        "AppNonAI",
         "MCP",
         "PluginBrowser",
         "PluginIDE",

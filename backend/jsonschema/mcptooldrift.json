@@ -1,0 +1,46 @@
+{
+  "$extends": [],
+  "$friendlyName": "MCP Tool Drift",
+  "$friendlyNamePlural": "MCP Tool Drifts",
+  "$modelName": "MCPToolDrift",
+  "$modelPackage": "torii",
+  "$modelResourceName": "mcptooldrifts",
+  "$modelRestName": "mcptooldrift",
+  "additionalProperties": false,
+  "description": "Holds how a single MCP tool differs between the live tools list and the baseline.",
+  "properties": {
+    "changes": {
+      "$friendlyName": "Changes",
+      "description": "The fields of the tool that differ between the baseline and the live tools list. Only set when the kind is Modified.",
+      "items": {
+        "$ref": "mcptoolchange.json"
+      },
+      "title": "changes",
+      "type": "array"
+    },
+    "kind": {
+      "$friendlyName": "Kind",
+      "$required": true,
+      "description": "How the tool differs, measured from the baseline to the live tools list. Added means the tool is only in the live tools list, Removed means it is only in the baseline, and Modified means it is in both and something differs.",
+      "enum": [
+        "Added",
+        "Removed",
+        "Modified"
+      ],
+      "title": "kind"
+    },
+    "name": {
+      "$friendlyName": "Name",
+      "$required": true,
+      "description": "The name of the tool this drift corresponds to. When the tools list has more than one tool with the same name, the first keeps its name and the others are named name#N. N is the position of the tool among the tools with that name, counted from 1 in the tools array of this snapshot. The UI finds the tool by counting N tools with that name in that array.",
+      "title": "name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "name"
+  ],
+  "title": "MCPToolDrift",
+  "type": "object"
+}

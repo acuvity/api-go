@@ -20,11 +20,17 @@ const (
 	// ScanResponseDecisionAllow represents the value Allow.
 	ScanResponseDecisionAllow ScanResponseDecisionValue = "Allow"
 
+	// ScanResponseDecisionApproved represents the value Approved.
+	ScanResponseDecisionApproved ScanResponseDecisionValue = "Approved"
+
 	// ScanResponseDecisionAsk represents the value Ask.
 	ScanResponseDecisionAsk ScanResponseDecisionValue = "Ask"
 
 	// ScanResponseDecisionBypassed represents the value Bypassed.
 	ScanResponseDecisionBypassed ScanResponseDecisionValue = "Bypassed"
+
+	// ScanResponseDecisionDeclined represents the value Declined.
+	ScanResponseDecisionDeclined ScanResponseDecisionValue = "Declined"
 
 	// ScanResponseDecisionDeny represents the value Deny.
 	ScanResponseDecisionDeny ScanResponseDecisionValue = "Deny"
@@ -37,6 +43,9 @@ const (
 
 	// ScanResponseDecisionNotApplicable represents the value NotApplicable.
 	ScanResponseDecisionNotApplicable ScanResponseDecisionValue = "NotApplicable"
+
+	// ScanResponseDecisionPendingApproval represents the value PendingApproval.
+	ScanResponseDecisionPendingApproval ScanResponseDecisionValue = "PendingApproval"
 
 	// ScanResponseDecisionRedirected represents the value Redirected.
 	ScanResponseDecisionRedirected ScanResponseDecisionValue = "Redirected"
@@ -215,6 +224,12 @@ type ScanResponse struct {
 	// clients that still PUT those values; new round-trips never emit
 	// them — platform/upstream failures now surface via the structured
 	// Error field instead.
+	// PendingApproval means apex holds the operation after creating an
+	// approval request. Apex forwards the operation after approval, whether it replays
+	// the held operation or the caller sends it again.
+	// Approved means the operation was held as PendingApproval and then approved, so
+	// apex forwarded it.
+	// Declined means the operation was held as PendingApproval and then declined.
 	// NOTE: safe to drop Error and UpstreamError from this enum on or
 	// after 2026-07-19 (two months after the structured RoundtripError
 	// landed on 2026-05-19), once consumers have rolled forward.
@@ -899,7 +914,7 @@ func (o *ScanResponse) DeepCopyInto(out *ScanResponse) {
 	*out = *target.(*ScanResponse)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ScanResponse) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -924,7 +939,7 @@ func (o *ScanResponse) Validate() error {
 		}
 	}
 
-	if err := elemental.ValidateStringInList("decision", string(o.Decision), []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"}, false); err != nil {
+	if err := elemental.ValidateStringInList("decision", string(o.Decision), []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1224,7 +1239,7 @@ redactContentBypass can leave the content in place.`,
 		Type:    "boolean",
 	},
 	"Decision": {
-		AllowedChoices: []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
+		AllowedChoices: []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
 		BSONFieldName:  "decision",
 		ConvertedName:  "Decision",
 		Description: `User-facing outcome of the roundtrip. Reflects the policy
@@ -1238,6 +1253,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.`,
@@ -1590,7 +1611,7 @@ redactContentBypass can leave the content in place.`,
 		Type:    "boolean",
 	},
 	"decision": {
-		AllowedChoices: []string{"Deny", "Allow", "Ask", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
+		AllowedChoices: []string{"Deny", "Allow", "Ask", "PendingApproval", "Declined", "Approved", "Report", "Bypassed", "ForbiddenUser", "Skipped", "Redirected", "NotApplicable", "Error", "UpstreamError"},
 		BSONFieldName:  "decision",
 		ConvertedName:  "Decision",
 		Description: `User-facing outcome of the roundtrip. Reflects the policy
@@ -1604,6 +1625,12 @@ in the allowed_choices list for backward compatibility with
 clients that still PUT those values; new round-trips never emit
 them — platform/upstream failures now surface via the structured
 Error field instead.
+PendingApproval means apex holds the operation after creating an
+approval request. Apex forwards the operation after approval, whether it replays
+the held operation or the caller sends it again.
+Approved means the operation was held as PendingApproval and then approved, so
+apex forwarded it.
+Declined means the operation was held as PendingApproval and then declined.
 NOTE: safe to drop Error and UpstreamError from this enum on or
 after 2026-07-19 (two months after the structured RoundtripError
 landed on 2026-05-19), once consumers have rolled forward.`,
@@ -1970,6 +1997,12 @@ type SparseScanResponse struct {
 	// clients that still PUT those values; new round-trips never emit
 	// them — platform/upstream failures now surface via the structured
 	// Error field instead.
+	// PendingApproval means apex holds the operation after creating an
+	// approval request. Apex forwards the operation after approval, whether it replays
+	// the held operation or the caller sends it again.
+	// Approved means the operation was held as PendingApproval and then approved, so
+	// apex forwarded it.
+	// Declined means the operation was held as PendingApproval and then declined.
 	// NOTE: safe to drop Error and UpstreamError from this enum on or
 	// after 2026-07-19 (two months after the structured RoundtripError
 	// landed on 2026-05-19), once consumers have rolled forward.

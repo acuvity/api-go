@@ -132,7 +132,7 @@ func (o *K8sNamespaceMapping) DeepCopyInto(out *K8sNamespaceMapping) {
 	*out = *target.(*K8sNamespaceMapping)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *K8sNamespaceMapping) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

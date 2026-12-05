@@ -161,7 +161,7 @@ func (o *ConnectionMonitorSelector) DeepCopyInto(out *ConnectionMonitorSelector)
 	*out = *target.(*ConnectionMonitorSelector)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ConnectionMonitorSelector) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

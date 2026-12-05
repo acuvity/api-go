@@ -1,0 +1,25 @@
+{
+  "$extends": [],
+  "$friendlyName": "API MCP Tool List",
+  "$friendlyNamePlural": "API MCP Tool Lists",
+  "$modelName": "APIMCPToolList",
+  "$modelPackage": "acutron",
+  "$modelResourceName": "apimcptoollists",
+  "$modelRestName": "apimcptoollist",
+  "additionalProperties": false,
+  "description": "List the categories of objects of the Proofpoint AI Security REST API that the administrator allows this MCP server to use, with what you can do on each. Use describe_api to learn how to use one.",
+  "properties": {
+    "filter": {
+      "$friendlyName": "Filter",
+      "description": "only return the categories whose name or description contains this text, ignoring case.",
+      "title": "filter",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [],
+  "title": "APIMCPToolList",
+  "type": "object"
+}

@@ -188,6 +188,12 @@ type Analysis struct {
 	// it with their evidence, so a reported detection can be traced back.
 	ExtractionHash string `json:"extractionHash,omitempty" msgpack:"extractionHash,omitempty" bson:"-" mapstructure:"extractionHash,omitempty"`
 
+	// The entitlements the organization has, set from its admin org: each
+	// entitlement attribute that is true, lowercased and without its prefix
+	// (entitlementScanCloud is scancloud). The pipelines decide what to do with
+	// them.
+	Features []string `json:"features,omitempty" msgpack:"features,omitempty" bson:"-" mapstructure:"features,omitempty"`
+
 	// Which message this is in a multi-turn payload. Analyses run in parallel, so
 	// this is what puts the history back in order. Always sent: index 0 is a
 	// position, and an absent one means the order is unknown.
@@ -258,6 +264,7 @@ func NewAnalysis() *Analysis {
 		Analyzers:    []string{},
 		Annotations:  map[string]string{},
 		Coverage:     AnalysisCoverageAuto,
+		Features:     []string{},
 		Keywords:     []string{},
 		Kind:         AnalysisKindMessage,
 		Processing:   AnalysisProcessingInband,
@@ -374,6 +381,7 @@ func (o *Analysis) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			Coverage:        &o.Coverage,
 			CustomDataTypes: &o.CustomDataTypes,
 			ExtractionHash:  &o.ExtractionHash,
+			Features:        &o.Features,
 			Index:           &o.Index,
 			Keywords:        &o.Keywords,
 			Kind:            &o.Kind,
@@ -406,6 +414,8 @@ func (o *Analysis) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.CustomDataTypes = &(o.CustomDataTypes)
 		case "extractionHash":
 			sp.ExtractionHash = &(o.ExtractionHash)
+		case "features":
+			sp.Features = &(o.Features)
 		case "index":
 			sp.Index = &(o.Index)
 		case "keywords":
@@ -464,6 +474,9 @@ func (o *Analysis) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.ExtractionHash != nil {
 		o.ExtractionHash = *so.ExtractionHash
+	}
+	if so.Features != nil {
+		o.Features = *so.Features
 	}
 	if so.Index != nil {
 		o.Index = *so.Index
@@ -593,7 +606,7 @@ func (o *Analysis) DeepCopyInto(out *Analysis) {
 	*out = *target.(*Analysis)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Analysis) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -695,6 +708,8 @@ func (o *Analysis) ValueForAttribute(name string) any {
 		return o.CustomDataTypes
 	case "extractionHash":
 		return o.ExtractionHash
+	case "features":
+		return o.Features
 	case "index":
 		return o.Index
 	case "keywords":
@@ -788,6 +803,19 @@ it with their evidence, so a reported detection can be traced back.`,
 		Exposed: true,
 		Name:    "extractionHash",
 		Type:    "string",
+	},
+	"Features": {
+		AllowedChoices: []string{},
+		ConvertedName:  "Features",
+		Description: `The entitlements the organization has, set from its admin org: each
+entitlement attribute that is true, lowercased and without its prefix
+(entitlementScanCloud is scancloud). The pipelines decide what to do with
+them.`,
+		Exposed:  true,
+		Name:     "features",
+		ReadOnly: true,
+		SubType:  "string",
+		Type:     "list",
 	},
 	"Index": {
 		AllowedChoices: []string{},
@@ -1001,6 +1029,19 @@ it with their evidence, so a reported detection can be traced back.`,
 		Exposed: true,
 		Name:    "extractionHash",
 		Type:    "string",
+	},
+	"features": {
+		AllowedChoices: []string{},
+		ConvertedName:  "Features",
+		Description: `The entitlements the organization has, set from its admin org: each
+entitlement attribute that is true, lowercased and without its prefix
+(entitlementScanCloud is scancloud). The pipelines decide what to do with
+them.`,
+		Exposed:  true,
+		Name:     "features",
+		ReadOnly: true,
+		SubType:  "string",
+		Type:     "list",
 	},
 	"index": {
 		AllowedChoices: []string{},
@@ -1239,6 +1280,12 @@ type SparseAnalysis struct {
 	// it with their evidence, so a reported detection can be traced back.
 	ExtractionHash *string `json:"extractionHash,omitempty" msgpack:"extractionHash,omitempty" bson:"-" mapstructure:"extractionHash,omitempty"`
 
+	// The entitlements the organization has, set from its admin org: each
+	// entitlement attribute that is true, lowercased and without its prefix
+	// (entitlementScanCloud is scancloud). The pipelines decide what to do with
+	// them.
+	Features *[]string `json:"features,omitempty" msgpack:"features,omitempty" bson:"-" mapstructure:"features,omitempty"`
+
 	// Which message this is in a multi-turn payload. Analyses run in parallel, so
 	// this is what puts the history back in order. Always sent: index 0 is a
 	// position, and an absent one means the order is unknown.
@@ -1417,6 +1464,9 @@ func (o *SparseAnalysis) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.ExtractionHash != nil {
 		out.ExtractionHash = *o.ExtractionHash
+	}
+	if o.Features != nil {
+		out.Features = *o.Features
 	}
 	if o.Index != nil {
 		out.Index = *o.Index

@@ -180,7 +180,7 @@ func (o *ExtractionSummary) DeepCopyInto(out *ExtractionSummary) {
 	*out = *target.(*ExtractionSummary)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ExtractionSummary) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

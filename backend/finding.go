@@ -633,7 +633,7 @@ func (o *Finding) DeepCopyInto(out *Finding) {
 	*out = *target.(*Finding)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Finding) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

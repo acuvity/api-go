@@ -12,6 +12,20 @@ import (
 	"go.acuvity.ai/elemental"
 )
 
+// ValidateOperationValue represents the possible values for attribute "operation".
+type ValidateOperationValue string
+
+const (
+	// ValidateOperationCreate represents the value Create.
+	ValidateOperationCreate ValidateOperationValue = "Create"
+
+	// ValidateOperationNone represents the value None.
+	ValidateOperationNone ValidateOperationValue = "None"
+
+	// ValidateOperationUpdate represents the value Update.
+	ValidateOperationUpdate ValidateOperationValue = "Update"
+)
+
 // ValidateIdentity represents the Identity of the object.
 var ValidateIdentity = elemental.Identity{
 	Name:     "validate",
@@ -87,6 +101,10 @@ type Validate struct {
 	// The identifiable content to validate.
 	Identifiable map[string]any `json:"identifiable" msgpack:"identifiable" bson:"-" mapstructure:"identifiable,omitempty"`
 
+	// With Create, the transient attributes are validated too. With Update, only
+	// the ones that are set.
+	Operation ValidateOperationValue `json:"operation" msgpack:"operation" bson:"-" mapstructure:"operation,omitempty"`
+
 	// Identity REST name.
 	RestName string `json:"restName" msgpack:"restName" bson:"-" mapstructure:"restName,omitempty"`
 
@@ -99,6 +117,7 @@ func NewValidate() *Validate {
 	return &Validate{
 		ModelVersion: 1,
 		Identifiable: map[string]any{},
+		Operation:    ValidateOperationNone,
 	}
 }
 
@@ -185,6 +204,7 @@ func (o *Validate) ToSparse(fields ...string) elemental.SparseIdentifiable {
 		// nolint: goimports
 		return &SparseValidate{
 			Identifiable: &o.Identifiable,
+			Operation:    &o.Operation,
 			RestName:     &o.RestName,
 		}
 	}
@@ -194,6 +214,8 @@ func (o *Validate) ToSparse(fields ...string) elemental.SparseIdentifiable {
 		switch f {
 		case "identifiable":
 			sp.Identifiable = &(o.Identifiable)
+		case "operation":
+			sp.Operation = &(o.Operation)
 		case "restName":
 			sp.RestName = &(o.RestName)
 		}
@@ -211,6 +233,9 @@ func (o *Validate) Patch(sparse elemental.SparseIdentifiable) {
 	so := sparse.(*SparseValidate)
 	if so.Identifiable != nil {
 		o.Identifiable = *so.Identifiable
+	}
+	if so.Operation != nil {
+		o.Operation = *so.Operation
 	}
 	if so.RestName != nil {
 		o.RestName = *so.RestName
@@ -253,13 +278,17 @@ func (o *Validate) DeepCopyInto(out *Validate) {
 	*out = *target.(*Validate)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Validate) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
 
 	errors := elemental.Errors{}
 	requiredErrors := elemental.Errors{}
+
+	if err := elemental.ValidateStringInList("operation", string(o.Operation), []string{"None", "Create", "Update"}, false); err != nil {
+		errors = errors.Append(err)
+	}
 
 	if err := elemental.ValidateRequiredString("restName", o.RestName); err != nil {
 		requiredErrors = requiredErrors.Append(err)
@@ -301,6 +330,8 @@ func (o *Validate) ValueForAttribute(name string) any {
 	switch name {
 	case "identifiable":
 		return o.Identifiable
+	case "operation":
+		return o.Operation
 	case "restName":
 		return o.RestName
 	}
@@ -318,6 +349,16 @@ var ValidateAttributesMap = map[string]elemental.AttributeSpecification{
 		Name:           "identifiable",
 		SubType:        "map[string]any",
 		Type:           "external",
+	},
+	"Operation": {
+		AllowedChoices: []string{"None", "Create", "Update"},
+		ConvertedName:  "Operation",
+		DefaultValue:   ValidateOperationNone,
+		Description: `With Create, the transient attributes are validated too. With Update, only
+the ones that are set.`,
+		Exposed: true,
+		Name:    "operation",
+		Type:    "enum",
 	},
 	"RestName": {
 		AllowedChoices: []string{},
@@ -340,6 +381,16 @@ var ValidateLowerCaseAttributesMap = map[string]elemental.AttributeSpecification
 		Name:           "identifiable",
 		SubType:        "map[string]any",
 		Type:           "external",
+	},
+	"operation": {
+		AllowedChoices: []string{"None", "Create", "Update"},
+		ConvertedName:  "Operation",
+		DefaultValue:   ValidateOperationNone,
+		Description: `With Create, the transient attributes are validated too. With Update, only
+the ones that are set.`,
+		Exposed: true,
+		Name:    "operation",
+		Type:    "enum",
 	},
 	"restname": {
 		AllowedChoices: []string{},
@@ -418,6 +469,10 @@ type SparseValidate struct {
 	// The identifiable content to validate.
 	Identifiable *map[string]any `json:"identifiable,omitempty" msgpack:"identifiable,omitempty" bson:"-" mapstructure:"identifiable,omitempty"`
 
+	// With Create, the transient attributes are validated too. With Update, only
+	// the ones that are set.
+	Operation *ValidateOperationValue `json:"operation,omitempty" msgpack:"operation,omitempty" bson:"-" mapstructure:"operation,omitempty"`
+
 	// Identity REST name.
 	RestName *string `json:"restName,omitempty" msgpack:"restName,omitempty" bson:"-" mapstructure:"restName,omitempty"`
 
@@ -487,6 +542,9 @@ func (o *SparseValidate) ToPlain() elemental.PlainIdentifiable {
 	out := NewValidate()
 	if o.Identifiable != nil {
 		out.Identifiable = *o.Identifiable
+	}
+	if o.Operation != nil {
+		out.Operation = *o.Operation
 	}
 	if o.RestName != nil {
 		out.RestName = *o.RestName

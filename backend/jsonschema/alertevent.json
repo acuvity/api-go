@@ -27,6 +27,15 @@
         "null"
       ]
     },
+    "link": {
+      "$friendlyName": "Link",
+      "description": "An optional link to open from the notification. If not set, the sinks link to the alert.",
+      "title": "link",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "principal": {
       "$friendlyName": "Principal",
       "$ref": "principal.json",

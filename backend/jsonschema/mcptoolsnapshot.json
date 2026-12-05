@@ -23,6 +23,15 @@
         "null"
       ]
     },
+    "approveToolsHash": {
+      "$friendlyName": "Approve Tools Hash",
+      "description": "Approves the live tools list. Must equal the toolsHash the caller reviewed. Never stored.",
+      "title": "approveToolsHash",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "connectorHash": {
       "$friendlyName": "Connector Hash",
       "$readOnly": true,
@@ -59,6 +68,18 @@
       "title": "diagnostic",
       "type": "array"
     },
+    "driftStatus": {
+      "$defaultValue": "InSync",
+      "$friendlyName": "Drift Status",
+      "$readOnly": true,
+      "description": "The review state of the live tools list. InSync when it equals the baseline, PendingReview when it differs and no admin dealt with it, Ignored when an admin chose to ignore this exact difference.",
+      "enum": [
+        "InSync",
+        "PendingReview",
+        "Ignored"
+      ],
+      "title": "driftStatus"
+    },
     "drifted": {
       "$friendlyName": "Drifted",
       "description": "Whether the live tools list diverges from the baseline.",
@@ -83,6 +104,35 @@
       "description": "The Name of the AI gateway this snapshot belongs to.",
       "title": "gatewayName",
       "type": "string"
+    },
+    "ignoreToolsHash": {
+      "$friendlyName": "Ignore Tools Hash",
+      "description": "Ignores the live tools list. Must equal the toolsHash the caller reviewed. Never stored.",
+      "title": "ignoreToolsHash",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ignoredAt": {
+      "$friendlyName": "Ignored At",
+      "$readOnly": true,
+      "description": "When the live tools list was ignored.",
+      "title": "ignoredAt",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ignoredBy": {
+      "$friendlyName": "Ignored By",
+      "$readOnly": true,
+      "description": "Who ignored the live tools list.",
+      "title": "ignoredBy",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "lastFetchedAt": {
       "$friendlyName": "Last Fetched At",
@@ -121,6 +171,16 @@
         "null"
       ]
     },
+    "toolDrifts": {
+      "$friendlyName": "Tool Drifts",
+      "$readOnly": true,
+      "description": "How each tool differs between the live tools list and the baseline. Empty when the snapshot is not in a drifted state.",
+      "items": {
+        "$ref": "mcptooldrift.json"
+      },
+      "title": "toolDrifts",
+      "type": "array"
+    },
     "toolExtractions": {
       "$friendlyName": "Tool Extractions",
       "description": "Per-tool analyzer findings from running each drifted tool through the analyzers. Populated only when the snapshot is in a drifted state.",
@@ -138,6 +198,16 @@
       },
       "title": "tools",
       "type": "array"
+    },
+    "toolsHash": {
+      "$friendlyName": "Tools Hash",
+      "$readOnly": true,
+      "description": "The hash of the live tools list. The caller sends it back to approve or ignore exactly the list it reviewed.",
+      "title": "toolsHash",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "updateTime": {
       "$friendlyName": "UpdateTime",

@@ -376,7 +376,7 @@ func (o *LabelValue) DeepCopyInto(out *LabelValue) {
 	*out = *target.(*LabelValue)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *LabelValue) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
