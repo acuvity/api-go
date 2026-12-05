@@ -20,6 +20,9 @@ const (
 	// OSProbeTypeApp represents the value App.
 	OSProbeTypeApp OSProbeTypeValue = "App"
 
+	// OSProbeTypeAppNonAI represents the value AppNonAI.
+	OSProbeTypeAppNonAI OSProbeTypeValue = "AppNonAI"
+
 	// OSProbeTypeMCP represents the value MCP.
 	OSProbeTypeMCP OSProbeTypeValue = "MCP"
 
@@ -540,7 +543,7 @@ func (o *OSProbe) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("type", string(o.Type), []string{"App", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"}, false); err != nil {
+	if err := elemental.ValidateStringInList("type", string(o.Type), []string{"App", "AppNonAI", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -777,7 +780,7 @@ Supports the following generics:
 		Type:           "boolean",
 	},
 	"Type": {
-		AllowedChoices: []string{"App", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"},
+		AllowedChoices: []string{"App", "AppNonAI", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"},
 		BSONFieldName:  "type",
 		ConvertedName:  "Type",
 		DefaultValue:   OSProbeTypeApp,
@@ -961,7 +964,7 @@ Supports the following generics:
 		Type:           "boolean",
 	},
 	"type": {
-		AllowedChoices: []string{"App", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"},
+		AllowedChoices: []string{"App", "AppNonAI", "MCP", "PluginBrowser", "PluginIDE", "Process", "Skill"},
 		BSONFieldName:  "type",
 		ConvertedName:  "Type",
 		DefaultValue:   OSProbeTypeApp,

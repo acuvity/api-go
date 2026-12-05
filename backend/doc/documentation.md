@@ -16736,7 +16736,7 @@ true
 
 ##### `type`
 
-Type: `enum(App | MCP | PluginBrowser | PluginIDE | Process | Skill)`
+Type: `enum(App | AppNonAI | MCP | PluginBrowser | PluginIDE | Process | Skill)`
 
 The type of OS probe.
 
