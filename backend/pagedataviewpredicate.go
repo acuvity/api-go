@@ -174,7 +174,7 @@ func (o *PageDataViewPredicate) DeepCopyInto(out *PageDataViewPredicate) {
 	*out = *target.(*PageDataViewPredicate)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *PageDataViewPredicate) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

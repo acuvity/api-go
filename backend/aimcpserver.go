@@ -714,7 +714,7 @@ func (o *AIMCPServer) DeepCopyInto(out *AIMCPServer) {
 	*out = *target.(*AIMCPServer)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIMCPServer) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

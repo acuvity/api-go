@@ -337,7 +337,7 @@ func (o *IngestTrace) DeepCopyInto(out *IngestTrace) {
 	*out = *target.(*IngestTrace)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *IngestTrace) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -918,6 +918,12 @@
       },
       "type": "array"
     },
+    "endpointmatches": {
+      "items": {
+        "$ref": "endpointmatch.json"
+      },
+      "type": "array"
+    },
     "endpointpolicies": {
       "items": {
         "$ref": "endpointpolicy.json"
@@ -927,6 +933,12 @@
     "endpointpolicypredicates": {
       "items": {
         "$ref": "endpointpolicypredicate.json"
+      },
+      "type": "array"
+    },
+    "endpointpolicyreports": {
+      "items": {
+        "$ref": "endpointpolicyreport.json"
       },
       "type": "array"
     },

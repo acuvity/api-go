@@ -512,8 +512,7 @@ func (o *AIGatewayClient) DeepCopyInto(out *AIGatewayClient) {
 	*out = *target.(*AIGatewayClient)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *AIGatewayClient) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -534,51 +533,6 @@ func (o *AIGatewayClient) Validate() error {
 
 	if err := ValidateURLs("redirectURIs", o.RedirectURIs); err != nil {
 		errors = errors.Append(err)
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *AIGatewayClient) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *AIGatewayClient) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *AIGatewayClient) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	if withRequired {
-
-		if err := elemental.ValidateRequiredString("clientSecret", o.ClientSecret); err != nil {
-			requiredErrors = requiredErrors.Append(err)
-		}
-
 	}
 
 	if len(requiredErrors) > 0 {

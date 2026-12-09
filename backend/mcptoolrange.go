@@ -138,7 +138,7 @@ func (o *MCPToolRange) DeepCopyInto(out *MCPToolRange) {
 	*out = *target.(*MCPToolRange)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPToolRange) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

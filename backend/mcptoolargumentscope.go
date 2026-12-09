@@ -175,7 +175,7 @@ func (o *MCPToolArgumentScope) DeepCopyInto(out *MCPToolArgumentScope) {
 	*out = *target.(*MCPToolArgumentScope)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPToolArgumentScope) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

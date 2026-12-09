@@ -147,7 +147,7 @@ func (o *TokenRef) DeepCopyInto(out *TokenRef) {
 	*out = *target.(*TokenRef)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *TokenRef) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

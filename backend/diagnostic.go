@@ -125,7 +125,7 @@ func (o *Diagnostic) DeepCopyInto(out *Diagnostic) {
 	*out = *target.(*Diagnostic)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Diagnostic) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

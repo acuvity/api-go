@@ -122,6 +122,9 @@ type EndpointPolicy struct {
 	// The action the agent takes when the criteria match.
 	Action EndpointPolicyActionValue `json:"action" msgpack:"action" bson:"action" mapstructure:"action,omitempty"`
 
+	// The alert definition raised when the agent reports a match of the policy.
+	AlertDefinition string `json:"alertDefinition" msgpack:"alertDefinition" bson:"alertdefinition" mapstructure:"alertDefinition,omitempty"`
+
 	// Creation date of the object.
 	CreateTime time.Time `json:"createTime" msgpack:"createTime" bson:"createtime" mapstructure:"createTime,omitempty"`
 
@@ -212,6 +215,7 @@ func (o *EndpointPolicy) GetBSON() (any, error) {
 		s.ID = bson.ObjectIdHex(o.ID)
 	}
 	s.Action = o.Action
+	s.AlertDefinition = o.AlertDefinition
 	s.CreateTime = o.CreateTime
 	s.Criteria = o.Criteria
 	s.Description = o.Description
@@ -245,6 +249,7 @@ func (o *EndpointPolicy) SetBSON(raw bson.Raw) error {
 
 	o.ID = s.ID.Hex()
 	o.Action = s.Action
+	o.AlertDefinition = s.AlertDefinition
 	o.CreateTime = s.CreateTime
 	o.Criteria = s.Criteria
 	o.Description = s.Description
@@ -387,22 +392,23 @@ func (o *EndpointPolicy) ToSparse(fields ...string) elemental.SparseIdentifiable
 	if len(fields) == 0 {
 		// nolint: goimports
 		return &SparseEndpointPolicy{
-			ID:           &o.ID,
-			Action:       &o.Action,
-			CreateTime:   &o.CreateTime,
-			Criteria:     &o.Criteria,
-			Description:  &o.Description,
-			Disabled:     &o.Disabled,
-			FriendlyName: &o.FriendlyName,
-			ImportHash:   &o.ImportHash,
-			ImportLabel:  &o.ImportLabel,
-			Message:      &o.Message,
-			Name:         &o.Name,
-			Namespace:    &o.Namespace,
-			Severity:     &o.Severity,
-			UpdateTime:   &o.UpdateTime,
-			ZHash:        &o.ZHash,
-			Zone:         &o.Zone,
+			ID:              &o.ID,
+			Action:          &o.Action,
+			AlertDefinition: &o.AlertDefinition,
+			CreateTime:      &o.CreateTime,
+			Criteria:        &o.Criteria,
+			Description:     &o.Description,
+			Disabled:        &o.Disabled,
+			FriendlyName:    &o.FriendlyName,
+			ImportHash:      &o.ImportHash,
+			ImportLabel:     &o.ImportLabel,
+			Message:         &o.Message,
+			Name:            &o.Name,
+			Namespace:       &o.Namespace,
+			Severity:        &o.Severity,
+			UpdateTime:      &o.UpdateTime,
+			ZHash:           &o.ZHash,
+			Zone:            &o.Zone,
 		}
 	}
 
@@ -413,6 +419,8 @@ func (o *EndpointPolicy) ToSparse(fields ...string) elemental.SparseIdentifiable
 			sp.ID = &(o.ID)
 		case "action":
 			sp.Action = &(o.Action)
+		case "alertDefinition":
+			sp.AlertDefinition = &(o.AlertDefinition)
 		case "createTime":
 			sp.CreateTime = &(o.CreateTime)
 		case "criteria":
@@ -459,6 +467,9 @@ func (o *EndpointPolicy) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.Action != nil {
 		o.Action = *so.Action
+	}
+	if so.AlertDefinition != nil {
+		o.AlertDefinition = *so.AlertDefinition
 	}
 	if so.CreateTime != nil {
 		o.CreateTime = *so.CreateTime
@@ -558,7 +569,7 @@ func (o *EndpointPolicy) DeepCopyInto(out *EndpointPolicy) {
 	*out = *target.(*EndpointPolicy)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *EndpointPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -646,6 +657,8 @@ func (o *EndpointPolicy) ValueForAttribute(name string) any {
 		return o.ID
 	case "action":
 		return o.Action
+	case "alertDefinition":
+		return o.AlertDefinition
 	case "createTime":
 		return o.CreateTime
 	case "criteria":
@@ -706,6 +719,16 @@ var EndpointPolicyAttributesMap = map[string]elemental.AttributeSpecification{
 		Name:           "action",
 		Stored:         true,
 		Type:           "enum",
+	},
+	"AlertDefinition": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "alertdefinition",
+		ConvertedName:  "AlertDefinition",
+		Description:    `The alert definition raised when the agent reports a match of the policy.`,
+		Exposed:        true,
+		Name:           "alertDefinition",
+		Stored:         true,
+		Type:           "string",
 	},
 	"CreateTime": {
 		AllowedChoices: []string{},
@@ -891,6 +914,16 @@ var EndpointPolicyLowerCaseAttributesMap = map[string]elemental.AttributeSpecifi
 		Name:           "action",
 		Stored:         true,
 		Type:           "enum",
+	},
+	"alertdefinition": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "alertdefinition",
+		ConvertedName:  "AlertDefinition",
+		Description:    `The alert definition raised when the agent reports a match of the policy.`,
+		Exposed:        true,
+		Name:           "alertDefinition",
+		Stored:         true,
+		Type:           "string",
 	},
 	"createtime": {
 		AllowedChoices: []string{},
@@ -1118,6 +1151,9 @@ type SparseEndpointPolicy struct {
 	// The action the agent takes when the criteria match.
 	Action *EndpointPolicyActionValue `json:"action,omitempty" msgpack:"action,omitempty" bson:"action,omitempty" mapstructure:"action,omitempty"`
 
+	// The alert definition raised when the agent reports a match of the policy.
+	AlertDefinition *string `json:"alertDefinition,omitempty" msgpack:"alertDefinition,omitempty" bson:"alertdefinition,omitempty" mapstructure:"alertDefinition,omitempty"`
+
 	// Creation date of the object.
 	CreateTime *time.Time `json:"createTime,omitempty" msgpack:"createTime,omitempty" bson:"createtime,omitempty" mapstructure:"createTime,omitempty"`
 
@@ -1212,6 +1248,9 @@ func (o *SparseEndpointPolicy) GetBSON() (any, error) {
 	if o.Action != nil {
 		s.Action = o.Action
 	}
+	if o.AlertDefinition != nil {
+		s.AlertDefinition = o.AlertDefinition
+	}
 	if o.CreateTime != nil {
 		s.CreateTime = o.CreateTime
 	}
@@ -1276,6 +1315,9 @@ func (o *SparseEndpointPolicy) SetBSON(raw bson.Raw) error {
 	if s.Action != nil {
 		o.Action = s.Action
 	}
+	if s.AlertDefinition != nil {
+		o.AlertDefinition = s.AlertDefinition
+	}
 	if s.CreateTime != nil {
 		o.CreateTime = s.CreateTime
 	}
@@ -1337,6 +1379,9 @@ func (o *SparseEndpointPolicy) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.Action != nil {
 		out.Action = *o.Action
+	}
+	if o.AlertDefinition != nil {
+		out.AlertDefinition = *o.AlertDefinition
 	}
 	if o.CreateTime != nil {
 		out.CreateTime = *o.CreateTime
@@ -1555,38 +1600,40 @@ func (o *SparseEndpointPolicy) DeepCopyInto(out *SparseEndpointPolicy) {
 }
 
 type mongoAttributesEndpointPolicy struct {
-	ID           bson.ObjectId               `bson:"_id,omitempty"`
-	Action       EndpointPolicyActionValue   `bson:"action"`
-	CreateTime   time.Time                   `bson:"createtime"`
-	Criteria     []*EndpointPolicyPredicate  `bson:"criteria"`
-	Description  string                      `bson:"description"`
-	Disabled     bool                        `bson:"disabled"`
-	FriendlyName string                      `bson:"friendlyname"`
-	ImportHash   string                      `bson:"importhash,omitempty"`
-	ImportLabel  string                      `bson:"importlabel,omitempty"`
-	Message      string                      `bson:"message"`
-	Name         string                      `bson:"name"`
-	Namespace    string                      `bson:"namespace,omitempty"`
-	Severity     EndpointPolicySeverityValue `bson:"severity"`
-	UpdateTime   time.Time                   `bson:"updatetime"`
-	ZHash        int                         `bson:"zhash"`
-	Zone         int                         `bson:"zone"`
+	ID              bson.ObjectId               `bson:"_id,omitempty"`
+	Action          EndpointPolicyActionValue   `bson:"action"`
+	AlertDefinition string                      `bson:"alertdefinition"`
+	CreateTime      time.Time                   `bson:"createtime"`
+	Criteria        []*EndpointPolicyPredicate  `bson:"criteria"`
+	Description     string                      `bson:"description"`
+	Disabled        bool                        `bson:"disabled"`
+	FriendlyName    string                      `bson:"friendlyname"`
+	ImportHash      string                      `bson:"importhash,omitempty"`
+	ImportLabel     string                      `bson:"importlabel,omitempty"`
+	Message         string                      `bson:"message"`
+	Name            string                      `bson:"name"`
+	Namespace       string                      `bson:"namespace,omitempty"`
+	Severity        EndpointPolicySeverityValue `bson:"severity"`
+	UpdateTime      time.Time                   `bson:"updatetime"`
+	ZHash           int                         `bson:"zhash"`
+	Zone            int                         `bson:"zone"`
 }
 type mongoAttributesSparseEndpointPolicy struct {
-	ID           bson.ObjectId                `bson:"_id,omitempty"`
-	Action       *EndpointPolicyActionValue   `bson:"action,omitempty"`
-	CreateTime   *time.Time                   `bson:"createtime,omitempty"`
-	Criteria     *[]*EndpointPolicyPredicate  `bson:"criteria,omitempty"`
-	Description  *string                      `bson:"description,omitempty"`
-	Disabled     *bool                        `bson:"disabled,omitempty"`
-	FriendlyName *string                      `bson:"friendlyname,omitempty"`
-	ImportHash   *string                      `bson:"importhash,omitempty"`
-	ImportLabel  *string                      `bson:"importlabel,omitempty"`
-	Message      *string                      `bson:"message,omitempty"`
-	Name         *string                      `bson:"name,omitempty"`
-	Namespace    *string                      `bson:"namespace,omitempty"`
-	Severity     *EndpointPolicySeverityValue `bson:"severity,omitempty"`
-	UpdateTime   *time.Time                   `bson:"updatetime,omitempty"`
-	ZHash        *int                         `bson:"zhash,omitempty"`
-	Zone         *int                         `bson:"zone,omitempty"`
+	ID              bson.ObjectId                `bson:"_id,omitempty"`
+	Action          *EndpointPolicyActionValue   `bson:"action,omitempty"`
+	AlertDefinition *string                      `bson:"alertdefinition,omitempty"`
+	CreateTime      *time.Time                   `bson:"createtime,omitempty"`
+	Criteria        *[]*EndpointPolicyPredicate  `bson:"criteria,omitempty"`
+	Description     *string                      `bson:"description,omitempty"`
+	Disabled        *bool                        `bson:"disabled,omitempty"`
+	FriendlyName    *string                      `bson:"friendlyname,omitempty"`
+	ImportHash      *string                      `bson:"importhash,omitempty"`
+	ImportLabel     *string                      `bson:"importlabel,omitempty"`
+	Message         *string                      `bson:"message,omitempty"`
+	Name            *string                      `bson:"name,omitempty"`
+	Namespace       *string                      `bson:"namespace,omitempty"`
+	Severity        *EndpointPolicySeverityValue `bson:"severity,omitempty"`
+	UpdateTime      *time.Time                   `bson:"updatetime,omitempty"`
+	ZHash           *int                         `bson:"zhash,omitempty"`
+	Zone            *int                         `bson:"zone,omitempty"`
 }

@@ -366,7 +366,7 @@ func (o *Serie) DeepCopyInto(out *Serie) {
 	*out = *target.(*Serie)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Serie) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

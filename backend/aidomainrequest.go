@@ -367,7 +367,7 @@ func (o *AIDomainRequest) DeepCopyInto(out *AIDomainRequest) {
 	*out = *target.(*AIDomainRequest)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIDomainRequest) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

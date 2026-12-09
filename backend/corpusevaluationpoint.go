@@ -140,7 +140,7 @@ func (o *CorpusEvaluationPoint) DeepCopyInto(out *CorpusEvaluationPoint) {
 	*out = *target.(*CorpusEvaluationPoint)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *CorpusEvaluationPoint) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

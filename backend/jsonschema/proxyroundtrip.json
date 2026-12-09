@@ -159,6 +159,12 @@
       ],
       "title": "encryptionIngressState"
     },
+    "endpointMatch": {
+      "$friendlyName": "Endpoint Match",
+      "$ref": "endpointmatch.json",
+      "description": "The process of the endpoint policy match reported by an agent. Only set when the provider type is Endpoint.",
+      "title": "endpointMatch"
+    },
     "error": {
       "$friendlyName": "Error",
       "$ref": "roundtriperror.json",
@@ -354,10 +360,11 @@
     "providerType": {
       "$friendlyName": "Provider Type",
       "$required": true,
-      "description": "The type of the provider. AIDomain when no provider handled a request to a host targeted by an access policy.",
+      "description": "The type of the provider. AIDomain when no provider handled a request to a host targeted by an access policy. Endpoint when an agent reported a match of an endpoint policy.",
       "enum": [
         "AIDomain",
         "Agent",
+        "Endpoint",
         "LLM",
         "MCPServer"
       ],

@@ -318,7 +318,7 @@ func (o *AIGatewayConf) DeepCopyInto(out *AIGatewayConf) {
 	*out = *target.(*AIGatewayConf)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIGatewayConf) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

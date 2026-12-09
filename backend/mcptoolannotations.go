@@ -145,7 +145,7 @@ func (o *MCPToolAnnotations) DeepCopyInto(out *MCPToolAnnotations) {
 	*out = *target.(*MCPToolAnnotations)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPToolAnnotations) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

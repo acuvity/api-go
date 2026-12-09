@@ -187,7 +187,7 @@ func (o *AIDSectionPlan) DeepCopyInto(out *AIDSectionPlan) {
 	*out = *target.(*AIDSectionPlan)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIDSectionPlan) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

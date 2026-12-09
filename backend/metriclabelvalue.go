@@ -386,7 +386,7 @@ func (o *MetricLabelValue) DeepCopyInto(out *MetricLabelValue) {
 	*out = *target.(*MetricLabelValue)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MetricLabelValue) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

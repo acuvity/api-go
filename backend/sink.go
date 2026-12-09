@@ -670,8 +670,7 @@ func (o *Sink) DeepCopyInto(out *Sink) {
 	*out = *target.(*Sink)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *Sink) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -754,80 +753,6 @@ func (o *Sink) Validate() error {
 	// Custom object validation.
 	if err := ValidateSink(o); err != nil {
 		errors = errors.Append(err)
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *Sink) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *Sink) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *Sink) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	if o.Databahn != nil {
-		if err := o.Databahn.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "databahn")
-			errors = errors.Append(err)
-		}
-	}
-	if o.MsTeams != nil {
-		if err := o.MsTeams.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "msTeams")
-			errors = errors.Append(err)
-		}
-	}
-	if o.PagerDuty != nil {
-		if err := o.PagerDuty.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "pagerDuty")
-			errors = errors.Append(err)
-		}
-	}
-	if o.Slack != nil {
-		if err := o.Slack.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "slack")
-			errors = errors.Append(err)
-		}
-	}
-	if o.Splunk != nil {
-		if err := o.Splunk.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "splunk")
-			errors = errors.Append(err)
-		}
-	}
-	if o.Webhook != nil {
-		if err := o.Webhook.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, "webhook")
-			errors = errors.Append(err)
-		}
 	}
 
 	if len(requiredErrors) > 0 {

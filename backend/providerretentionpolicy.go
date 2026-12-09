@@ -151,7 +151,7 @@ func (o *ProviderRetentionPolicy) DeepCopyInto(out *ProviderRetentionPolicy) {
 	*out = *target.(*ProviderRetentionPolicy)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ProviderRetentionPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

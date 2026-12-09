@@ -269,7 +269,7 @@ func (o *ErrorTransformer) DeepCopyInto(out *ErrorTransformer) {
 	*out = *target.(*ErrorTransformer)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ErrorTransformer) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -13,6 +13,17 @@ import (
 	"go.acuvity.ai/elemental"
 )
 
+// ApprovalRequestApprovalModeValue represents the possible values for attribute "approvalMode".
+type ApprovalRequestApprovalModeValue string
+
+const (
+	// ApprovalRequestApprovalModeClientInteractive represents the value ClientInteractive.
+	ApprovalRequestApprovalModeClientInteractive ApprovalRequestApprovalModeValue = "ClientInteractive"
+
+	// ApprovalRequestApprovalModeClientNonInteractive represents the value ClientNonInteractive.
+	ApprovalRequestApprovalModeClientNonInteractive ApprovalRequestApprovalModeValue = "ClientNonInteractive"
+)
+
 // ApprovalRequestApproverValue represents the possible values for attribute "approver".
 type ApprovalRequestApproverValue string
 
@@ -113,19 +124,26 @@ type ApprovalRequest struct {
 	// ID is the identifier of the object.
 	ID string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
-	// The alert definition name from the moderation.
+	// The alert definition name, resolved from the moderations of the request by
+	// the service.
 	AlertDefinition string `json:"alertDefinition" msgpack:"alertDefinition" bson:"alertdefinition" mapstructure:"alertDefinition,omitempty"`
+
+	// Whether a person is interactively waiting for the approval, resolved from
+	// the moderations of the request by the service. If any moderation is
+	// `ClientInteractive`, so is the request.
+	ApprovalMode ApprovalRequestApprovalModeValue `json:"approvalMode" msgpack:"approvalMode" bson:"approvalmode" mapstructure:"approvalMode,omitempty"`
 
 	// The ID of the task created by apex.
 	ApprovalTaskID string `json:"approvalTaskID" msgpack:"approvalTaskID" bson:"approvaltaskid" mapstructure:"approvalTaskID,omitempty"`
 
-	// Who can decide. The caller must always match `approverClaims`. If `Admin`,
-	// the caller must also have `approvalrequests:update` in the namespace of the
-	// request.
+	// Who can decide, resolved from the moderations of the request by the service.
+	// The caller must always match `approverClaims`. If `Admin`, the caller must
+	// also have `approvalrequests:update` in the namespace of the request.
 	Approver ApprovalRequestApproverValue `json:"approver" msgpack:"approver" bson:"approver" mapstructure:"approver,omitempty"`
 
-	// The claims copied from the moderation. The caller must match them to decide,
-	// whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.
+	// The claims resolved from the moderations of the request by the service. The
+	// caller must match them to decide, whether `approver` is `User` or `Admin`.
+	// The claims are an OR of ANDs.
 	ApproverClaims [][]string `json:"approverClaims" msgpack:"approverClaims" bson:"approverclaims" mapstructure:"approverClaims,omitempty"`
 
 	// Creation date of the object.
@@ -136,6 +154,9 @@ type ApprovalRequest struct {
 
 	// The fixed link of the approval page.
 	Link string `json:"link" msgpack:"link" bson:"-" mapstructure:"link,omitempty"`
+
+	// The IDs of the moderations that asked for the approval.
+	ModerationIDs []string `json:"moderationIDs" msgpack:"moderationIDs" bson:"moderationids" mapstructure:"moderationIDs,omitempty"`
 
 	// The namespace of the object.
 	Namespace string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
@@ -150,9 +171,6 @@ type ApprovalRequest struct {
 	// The region of the apex that processed the operation. The roundtrip is
 	// stored in this region.
 	ProxyRegion string `json:"proxyRegion,omitempty" msgpack:"proxyRegion,omitempty" bson:"proxyregion,omitempty" mapstructure:"proxyRegion,omitempty"`
-
-	// The proxy roundtrip, read from Loki on get and list.
-	Roundtrip *ProxyRoundtrip `json:"roundtrip,omitempty" msgpack:"roundtrip,omitempty" bson:"-" mapstructure:"roundtrip,omitempty"`
 
 	// The time of the proxy roundtrip. Used to find it in Loki.
 	RoundtripTime time.Time `json:"roundtripTime" msgpack:"roundtripTime" bson:"roundtriptime" mapstructure:"roundtripTime,omitempty"`
@@ -177,8 +195,10 @@ func NewApprovalRequest() *ApprovalRequest {
 
 	return &ApprovalRequest{
 		ModelVersion:   1,
+		ApprovalMode:   ApprovalRequestApprovalModeClientNonInteractive,
 		Approver:       ApprovalRequestApproverAdmin,
 		ApproverClaims: [][]string{},
+		ModerationIDs:  []string{},
 		State:          ApprovalRequestStatePending,
 	}
 }
@@ -215,11 +235,13 @@ func (o *ApprovalRequest) GetBSON() (any, error) {
 		s.ID = bson.ObjectIdHex(o.ID)
 	}
 	s.AlertDefinition = o.AlertDefinition
+	s.ApprovalMode = o.ApprovalMode
 	s.ApprovalTaskID = o.ApprovalTaskID
 	s.Approver = o.Approver
 	s.ApproverClaims = o.ApproverClaims
 	s.CreateTime = o.CreateTime
 	s.DecidedBy = o.DecidedBy
+	s.ModerationIDs = o.ModerationIDs
 	s.Namespace = o.Namespace
 	s.Operation = o.Operation
 	s.Principal = o.Principal
@@ -248,11 +270,13 @@ func (o *ApprovalRequest) SetBSON(raw bson.Raw) error {
 
 	o.ID = s.ID.Hex()
 	o.AlertDefinition = s.AlertDefinition
+	o.ApprovalMode = s.ApprovalMode
 	o.ApprovalTaskID = s.ApprovalTaskID
 	o.Approver = s.Approver
 	o.ApproverClaims = s.ApproverClaims
 	o.CreateTime = s.CreateTime
 	o.DecidedBy = s.DecidedBy
+	o.ModerationIDs = s.ModerationIDs
 	o.Namespace = s.Namespace
 	o.Operation = s.Operation
 	o.Principal = s.Principal
@@ -340,17 +364,18 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 		return &SparseApprovalRequest{
 			ID:              &o.ID,
 			AlertDefinition: &o.AlertDefinition,
+			ApprovalMode:    &o.ApprovalMode,
 			ApprovalTaskID:  &o.ApprovalTaskID,
 			Approver:        &o.Approver,
 			ApproverClaims:  &o.ApproverClaims,
 			CreateTime:      &o.CreateTime,
 			DecidedBy:       &o.DecidedBy,
 			Link:            &o.Link,
+			ModerationIDs:   &o.ModerationIDs,
 			Namespace:       &o.Namespace,
 			Operation:       &o.Operation,
 			Principal:       o.Principal,
 			ProxyRegion:     &o.ProxyRegion,
-			Roundtrip:       o.Roundtrip,
 			RoundtripTime:   &o.RoundtripTime,
 			State:           &o.State,
 			UpdateTime:      &o.UpdateTime,
@@ -366,6 +391,8 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.ID = &(o.ID)
 		case "alertDefinition":
 			sp.AlertDefinition = &(o.AlertDefinition)
+		case "approvalMode":
+			sp.ApprovalMode = &(o.ApprovalMode)
 		case "approvalTaskID":
 			sp.ApprovalTaskID = &(o.ApprovalTaskID)
 		case "approver":
@@ -378,6 +405,8 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.DecidedBy = &(o.DecidedBy)
 		case "link":
 			sp.Link = &(o.Link)
+		case "moderationIDs":
+			sp.ModerationIDs = &(o.ModerationIDs)
 		case "namespace":
 			sp.Namespace = &(o.Namespace)
 		case "operation":
@@ -386,8 +415,6 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.Principal = o.Principal
 		case "proxyRegion":
 			sp.ProxyRegion = &(o.ProxyRegion)
-		case "roundtrip":
-			sp.Roundtrip = o.Roundtrip
 		case "roundtripTime":
 			sp.RoundtripTime = &(o.RoundtripTime)
 		case "state":
@@ -417,6 +444,9 @@ func (o *ApprovalRequest) Patch(sparse elemental.SparseIdentifiable) {
 	if so.AlertDefinition != nil {
 		o.AlertDefinition = *so.AlertDefinition
 	}
+	if so.ApprovalMode != nil {
+		o.ApprovalMode = *so.ApprovalMode
+	}
 	if so.ApprovalTaskID != nil {
 		o.ApprovalTaskID = *so.ApprovalTaskID
 	}
@@ -435,6 +465,9 @@ func (o *ApprovalRequest) Patch(sparse elemental.SparseIdentifiable) {
 	if so.Link != nil {
 		o.Link = *so.Link
 	}
+	if so.ModerationIDs != nil {
+		o.ModerationIDs = *so.ModerationIDs
+	}
 	if so.Namespace != nil {
 		o.Namespace = *so.Namespace
 	}
@@ -446,9 +479,6 @@ func (o *ApprovalRequest) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.ProxyRegion != nil {
 		o.ProxyRegion = *so.ProxyRegion
-	}
-	if so.Roundtrip != nil {
-		o.Roundtrip = so.Roundtrip
 	}
 	if so.RoundtripTime != nil {
 		o.RoundtripTime = *so.RoundtripTime
@@ -476,12 +506,6 @@ func (o *ApprovalRequest) EncryptAttributes(encrypter elemental.AttributeEncrypt
 		}
 	}
 
-	if o.Roundtrip != nil {
-		if err := o.Roundtrip.EncryptAttributes(encrypter); err != nil {
-			return fmt.Errorf("unable to encrypt ref attribute 'Roundtrip' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
-		}
-	}
-
 	return nil
 }
 
@@ -491,12 +515,6 @@ func (o *ApprovalRequest) DecryptAttributes(encrypter elemental.AttributeEncrypt
 	if o.Principal != nil {
 		if err := o.Principal.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt ref attribute 'Principal' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
-		}
-	}
-
-	if o.Roundtrip != nil {
-		if err := o.Roundtrip.DecryptAttributes(encrypter); err != nil {
-			return fmt.Errorf("unable to decrypt ref attribute 'Roundtrip' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -527,13 +545,17 @@ func (o *ApprovalRequest) DeepCopyInto(out *ApprovalRequest) {
 	*out = *target.(*ApprovalRequest)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ApprovalRequest) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
 
 	errors := elemental.Errors{}
 	requiredErrors := elemental.Errors{}
+
+	if err := elemental.ValidateStringInList("approvalMode", string(o.ApprovalMode), []string{"ClientInteractive", "ClientNonInteractive"}, false); err != nil {
+		errors = errors.Append(err)
+	}
 
 	if err := elemental.ValidateRequiredString("approvalTaskID", o.ApprovalTaskID); err != nil {
 		requiredErrors = requiredErrors.Append(err)
@@ -543,12 +565,12 @@ func (o *ApprovalRequest) Validate() error {
 		errors = errors.Append(err)
 	}
 
-	if err := elemental.ValidateRequiredExternal("approverClaims", o.ApproverClaims); err != nil {
-		requiredErrors = requiredErrors.Append(err)
-	}
-
 	if err := ValidateTagsExpression("approverClaims", o.ApproverClaims); err != nil {
 		errors = errors.Append(err)
+	}
+
+	if err := elemental.ValidateRequiredExternal("moderationIDs", o.ModerationIDs); err != nil {
+		requiredErrors = requiredErrors.Append(err)
 	}
 
 	if o.Principal != nil {
@@ -604,6 +626,8 @@ func (o *ApprovalRequest) ValueForAttribute(name string) any {
 		return o.ID
 	case "alertDefinition":
 		return o.AlertDefinition
+	case "approvalMode":
+		return o.ApprovalMode
 	case "approvalTaskID":
 		return o.ApprovalTaskID
 	case "approver":
@@ -616,6 +640,8 @@ func (o *ApprovalRequest) ValueForAttribute(name string) any {
 		return o.DecidedBy
 	case "link":
 		return o.Link
+	case "moderationIDs":
+		return o.ModerationIDs
 	case "namespace":
 		return o.Namespace
 	case "operation":
@@ -624,8 +650,6 @@ func (o *ApprovalRequest) ValueForAttribute(name string) any {
 		return o.Principal
 	case "proxyRegion":
 		return o.ProxyRegion
-	case "roundtrip":
-		return o.Roundtrip
 	case "roundtripTime":
 		return o.RoundtripTime
 	case "state":
@@ -663,11 +687,28 @@ var ApprovalRequestAttributesMap = map[string]elemental.AttributeSpecification{
 		BSONFieldName:  "alertdefinition",
 		ConvertedName:  "AlertDefinition",
 		CreationOnly:   true,
-		Description:    `The alert definition name from the moderation.`,
-		Exposed:        true,
-		Name:           "alertDefinition",
-		Stored:         true,
-		Type:           "string",
+		Description: `The alert definition name, resolved from the moderations of the request by
+the service.`,
+		Exposed:  true,
+		Name:     "alertDefinition",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "string",
+	},
+	"ApprovalMode": {
+		AllowedChoices: []string{"ClientInteractive", "ClientNonInteractive"},
+		BSONFieldName:  "approvalmode",
+		ConvertedName:  "ApprovalMode",
+		CreationOnly:   true,
+		DefaultValue:   ApprovalRequestApprovalModeClientNonInteractive,
+		Description: `Whether a person is interactively waiting for the approval, resolved from
+the moderations of the request by the service. If any moderation is
+` + "`" + `ClientInteractive` + "`" + `, so is the request.`,
+		Exposed:  true,
+		Name:     "approvalMode",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
 	},
 	"ApprovalTaskID": {
 		AllowedChoices: []string{},
@@ -688,24 +729,26 @@ var ApprovalRequestAttributesMap = map[string]elemental.AttributeSpecification{
 		ConvertedName:  "Approver",
 		CreationOnly:   true,
 		DefaultValue:   ApprovalRequestApproverAdmin,
-		Description: `Who can decide. The caller must always match ` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `,
-the caller must also have ` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the
-request.`,
-		Exposed: true,
-		Name:    "approver",
-		Stored:  true,
-		Type:    "enum",
+		Description: `Who can decide, resolved from the moderations of the request by the service.
+The caller must always match ` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `, the caller must
+also have ` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the request.`,
+		Exposed:  true,
+		Name:     "approver",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
 	},
 	"ApproverClaims": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "approverclaims",
 		ConvertedName:  "ApproverClaims",
 		CreationOnly:   true,
-		Description: `The claims copied from the moderation. The caller must match them to decide,
-whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `. The claims are an OR of ANDs.`,
+		Description: `The claims resolved from the moderations of the request by the service. The
+caller must match them to decide, whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `.
+The claims are an OR of ANDs.`,
 		Exposed:  true,
 		Name:     "approverClaims",
-		Required: true,
+		ReadOnly: true,
 		Stored:   true,
 		SubType:  "[][]string",
 		Type:     "external",
@@ -746,6 +789,19 @@ whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" 
 		ReadOnly:       true,
 		Transient:      true,
 		Type:           "string",
+	},
+	"ModerationIDs": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "moderationids",
+		ConvertedName:  "ModerationIDs",
+		CreationOnly:   true,
+		Description:    `The IDs of the moderations that asked for the approval.`,
+		Exposed:        true,
+		Name:           "moderationIDs",
+		Required:       true,
+		Stored:         true,
+		SubType:        "string",
+		Type:           "list",
 	},
 	"Namespace": {
 		AllowedChoices: []string{},
@@ -797,18 +853,6 @@ stored in this region.`,
 		Name:    "proxyRegion",
 		Stored:  true,
 		Type:    "string",
-	},
-	"Roundtrip": {
-		AllowedChoices: []string{},
-		Autogenerated:  true,
-		ConvertedName:  "Roundtrip",
-		Description:    `The proxy roundtrip, read from Loki on get and list.`,
-		Exposed:        true,
-		Name:           "roundtrip",
-		ReadOnly:       true,
-		SubType:        "proxyroundtrip",
-		Transient:      true,
-		Type:           "ref",
 	},
 	"RoundtripTime": {
 		AllowedChoices: []string{},
@@ -873,11 +917,28 @@ var ApprovalRequestLowerCaseAttributesMap = map[string]elemental.AttributeSpecif
 		BSONFieldName:  "alertdefinition",
 		ConvertedName:  "AlertDefinition",
 		CreationOnly:   true,
-		Description:    `The alert definition name from the moderation.`,
-		Exposed:        true,
-		Name:           "alertDefinition",
-		Stored:         true,
-		Type:           "string",
+		Description: `The alert definition name, resolved from the moderations of the request by
+the service.`,
+		Exposed:  true,
+		Name:     "alertDefinition",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "string",
+	},
+	"approvalmode": {
+		AllowedChoices: []string{"ClientInteractive", "ClientNonInteractive"},
+		BSONFieldName:  "approvalmode",
+		ConvertedName:  "ApprovalMode",
+		CreationOnly:   true,
+		DefaultValue:   ApprovalRequestApprovalModeClientNonInteractive,
+		Description: `Whether a person is interactively waiting for the approval, resolved from
+the moderations of the request by the service. If any moderation is
+` + "`" + `ClientInteractive` + "`" + `, so is the request.`,
+		Exposed:  true,
+		Name:     "approvalMode",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
 	},
 	"approvaltaskid": {
 		AllowedChoices: []string{},
@@ -898,24 +959,26 @@ var ApprovalRequestLowerCaseAttributesMap = map[string]elemental.AttributeSpecif
 		ConvertedName:  "Approver",
 		CreationOnly:   true,
 		DefaultValue:   ApprovalRequestApproverAdmin,
-		Description: `Who can decide. The caller must always match ` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `,
-the caller must also have ` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the
-request.`,
-		Exposed: true,
-		Name:    "approver",
-		Stored:  true,
-		Type:    "enum",
+		Description: `Who can decide, resolved from the moderations of the request by the service.
+The caller must always match ` + "`" + `approverClaims` + "`" + `. If ` + "`" + `Admin` + "`" + `, the caller must
+also have ` + "`" + `approvalrequests:update` + "`" + ` in the namespace of the request.`,
+		Exposed:  true,
+		Name:     "approver",
+		ReadOnly: true,
+		Stored:   true,
+		Type:     "enum",
 	},
 	"approverclaims": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "approverclaims",
 		ConvertedName:  "ApproverClaims",
 		CreationOnly:   true,
-		Description: `The claims copied from the moderation. The caller must match them to decide,
-whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `. The claims are an OR of ANDs.`,
+		Description: `The claims resolved from the moderations of the request by the service. The
+caller must match them to decide, whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" + `Admin` + "`" + `.
+The claims are an OR of ANDs.`,
 		Exposed:  true,
 		Name:     "approverClaims",
-		Required: true,
+		ReadOnly: true,
 		Stored:   true,
 		SubType:  "[][]string",
 		Type:     "external",
@@ -956,6 +1019,19 @@ whether ` + "`" + `approver` + "`" + ` is ` + "`" + `User` + "`" + ` or ` + "`" 
 		ReadOnly:       true,
 		Transient:      true,
 		Type:           "string",
+	},
+	"moderationids": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "moderationids",
+		ConvertedName:  "ModerationIDs",
+		CreationOnly:   true,
+		Description:    `The IDs of the moderations that asked for the approval.`,
+		Exposed:        true,
+		Name:           "moderationIDs",
+		Required:       true,
+		Stored:         true,
+		SubType:        "string",
+		Type:           "list",
 	},
 	"namespace": {
 		AllowedChoices: []string{},
@@ -1007,18 +1083,6 @@ stored in this region.`,
 		Name:    "proxyRegion",
 		Stored:  true,
 		Type:    "string",
-	},
-	"roundtrip": {
-		AllowedChoices: []string{},
-		Autogenerated:  true,
-		ConvertedName:  "Roundtrip",
-		Description:    `The proxy roundtrip, read from Loki on get and list.`,
-		Exposed:        true,
-		Name:           "roundtrip",
-		ReadOnly:       true,
-		SubType:        "proxyroundtrip",
-		Transient:      true,
-		Type:           "ref",
 	},
 	"roundtriptime": {
 		AllowedChoices: []string{},
@@ -1127,19 +1191,26 @@ type SparseApprovalRequest struct {
 	// ID is the identifier of the object.
 	ID *string `json:"ID,omitempty" msgpack:"ID,omitempty" bson:"-" mapstructure:"ID,omitempty"`
 
-	// The alert definition name from the moderation.
+	// The alert definition name, resolved from the moderations of the request by
+	// the service.
 	AlertDefinition *string `json:"alertDefinition,omitempty" msgpack:"alertDefinition,omitempty" bson:"alertdefinition,omitempty" mapstructure:"alertDefinition,omitempty"`
+
+	// Whether a person is interactively waiting for the approval, resolved from
+	// the moderations of the request by the service. If any moderation is
+	// `ClientInteractive`, so is the request.
+	ApprovalMode *ApprovalRequestApprovalModeValue `json:"approvalMode,omitempty" msgpack:"approvalMode,omitempty" bson:"approvalmode,omitempty" mapstructure:"approvalMode,omitempty"`
 
 	// The ID of the task created by apex.
 	ApprovalTaskID *string `json:"approvalTaskID,omitempty" msgpack:"approvalTaskID,omitempty" bson:"approvaltaskid,omitempty" mapstructure:"approvalTaskID,omitempty"`
 
-	// Who can decide. The caller must always match `approverClaims`. If `Admin`,
-	// the caller must also have `approvalrequests:update` in the namespace of the
-	// request.
+	// Who can decide, resolved from the moderations of the request by the service.
+	// The caller must always match `approverClaims`. If `Admin`, the caller must
+	// also have `approvalrequests:update` in the namespace of the request.
 	Approver *ApprovalRequestApproverValue `json:"approver,omitempty" msgpack:"approver,omitempty" bson:"approver,omitempty" mapstructure:"approver,omitempty"`
 
-	// The claims copied from the moderation. The caller must match them to decide,
-	// whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.
+	// The claims resolved from the moderations of the request by the service. The
+	// caller must match them to decide, whether `approver` is `User` or `Admin`.
+	// The claims are an OR of ANDs.
 	ApproverClaims *[][]string `json:"approverClaims,omitempty" msgpack:"approverClaims,omitempty" bson:"approverclaims,omitempty" mapstructure:"approverClaims,omitempty"`
 
 	// Creation date of the object.
@@ -1150,6 +1221,9 @@ type SparseApprovalRequest struct {
 
 	// The fixed link of the approval page.
 	Link *string `json:"link,omitempty" msgpack:"link,omitempty" bson:"-" mapstructure:"link,omitempty"`
+
+	// The IDs of the moderations that asked for the approval.
+	ModerationIDs *[]string `json:"moderationIDs,omitempty" msgpack:"moderationIDs,omitempty" bson:"moderationids,omitempty" mapstructure:"moderationIDs,omitempty"`
 
 	// The namespace of the object.
 	Namespace *string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
@@ -1164,9 +1238,6 @@ type SparseApprovalRequest struct {
 	// The region of the apex that processed the operation. The roundtrip is
 	// stored in this region.
 	ProxyRegion *string `json:"proxyRegion,omitempty" msgpack:"proxyRegion,omitempty" bson:"proxyregion,omitempty" mapstructure:"proxyRegion,omitempty"`
-
-	// The proxy roundtrip, read from Loki on get and list.
-	Roundtrip *ProxyRoundtrip `json:"roundtrip,omitempty" msgpack:"roundtrip,omitempty" bson:"-" mapstructure:"roundtrip,omitempty"`
 
 	// The time of the proxy roundtrip. Used to find it in Loki.
 	RoundtripTime *time.Time `json:"roundtripTime,omitempty" msgpack:"roundtripTime,omitempty" bson:"roundtriptime,omitempty" mapstructure:"roundtripTime,omitempty"`
@@ -1232,6 +1303,9 @@ func (o *SparseApprovalRequest) GetBSON() (any, error) {
 	if o.AlertDefinition != nil {
 		s.AlertDefinition = o.AlertDefinition
 	}
+	if o.ApprovalMode != nil {
+		s.ApprovalMode = o.ApprovalMode
+	}
 	if o.ApprovalTaskID != nil {
 		s.ApprovalTaskID = o.ApprovalTaskID
 	}
@@ -1246,6 +1320,9 @@ func (o *SparseApprovalRequest) GetBSON() (any, error) {
 	}
 	if o.DecidedBy != nil {
 		s.DecidedBy = o.DecidedBy
+	}
+	if o.ModerationIDs != nil {
+		s.ModerationIDs = o.ModerationIDs
 	}
 	if o.Namespace != nil {
 		s.Namespace = o.Namespace
@@ -1296,6 +1373,9 @@ func (o *SparseApprovalRequest) SetBSON(raw bson.Raw) error {
 	if s.AlertDefinition != nil {
 		o.AlertDefinition = s.AlertDefinition
 	}
+	if s.ApprovalMode != nil {
+		o.ApprovalMode = s.ApprovalMode
+	}
 	if s.ApprovalTaskID != nil {
 		o.ApprovalTaskID = s.ApprovalTaskID
 	}
@@ -1310,6 +1390,9 @@ func (o *SparseApprovalRequest) SetBSON(raw bson.Raw) error {
 	}
 	if s.DecidedBy != nil {
 		o.DecidedBy = s.DecidedBy
+	}
+	if s.ModerationIDs != nil {
+		o.ModerationIDs = s.ModerationIDs
 	}
 	if s.Namespace != nil {
 		o.Namespace = s.Namespace
@@ -1358,6 +1441,9 @@ func (o *SparseApprovalRequest) ToPlain() elemental.PlainIdentifiable {
 	if o.AlertDefinition != nil {
 		out.AlertDefinition = *o.AlertDefinition
 	}
+	if o.ApprovalMode != nil {
+		out.ApprovalMode = *o.ApprovalMode
+	}
 	if o.ApprovalTaskID != nil {
 		out.ApprovalTaskID = *o.ApprovalTaskID
 	}
@@ -1376,6 +1462,9 @@ func (o *SparseApprovalRequest) ToPlain() elemental.PlainIdentifiable {
 	if o.Link != nil {
 		out.Link = *o.Link
 	}
+	if o.ModerationIDs != nil {
+		out.ModerationIDs = *o.ModerationIDs
+	}
 	if o.Namespace != nil {
 		out.Namespace = *o.Namespace
 	}
@@ -1387,9 +1476,6 @@ func (o *SparseApprovalRequest) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.ProxyRegion != nil {
 		out.ProxyRegion = *o.ProxyRegion
-	}
-	if o.Roundtrip != nil {
-		out.Roundtrip = o.Roundtrip
 	}
 	if o.RoundtripTime != nil {
 		out.RoundtripTime = *o.RoundtripTime
@@ -1419,12 +1505,6 @@ func (o *SparseApprovalRequest) EncryptAttributes(encrypter elemental.AttributeE
 		}
 	}
 
-	if o.Roundtrip != nil {
-		if err := o.Roundtrip.EncryptAttributes(encrypter); err != nil {
-			return fmt.Errorf("unable to encrypt ref attribute 'Roundtrip' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
-		}
-	}
-
 	return nil
 }
 
@@ -1434,12 +1514,6 @@ func (o *SparseApprovalRequest) DecryptAttributes(encrypter elemental.AttributeE
 	if o.Principal != nil {
 		if err := o.Principal.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt ref attribute 'Principal' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
-		}
-	}
-
-	if o.Roundtrip != nil {
-		if err := o.Roundtrip.DecryptAttributes(encrypter); err != nil {
-			return fmt.Errorf("unable to decrypt ref attribute 'Roundtrip' for 'ApprovalRequest' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -1519,38 +1593,42 @@ func (o *SparseApprovalRequest) DeepCopyInto(out *SparseApprovalRequest) {
 }
 
 type mongoAttributesApprovalRequest struct {
-	ID              bson.ObjectId                `bson:"_id,omitempty"`
-	AlertDefinition string                       `bson:"alertdefinition"`
-	ApprovalTaskID  string                       `bson:"approvaltaskid"`
-	Approver        ApprovalRequestApproverValue `bson:"approver"`
-	ApproverClaims  [][]string                   `bson:"approverclaims"`
-	CreateTime      time.Time                    `bson:"createtime"`
-	DecidedBy       string                       `bson:"decidedby"`
-	Namespace       string                       `bson:"namespace,omitempty"`
-	Operation       string                       `bson:"operation"`
-	Principal       *Principal                   `bson:"principal"`
-	ProxyRegion     string                       `bson:"proxyregion,omitempty"`
-	RoundtripTime   time.Time                    `bson:"roundtriptime"`
-	State           ApprovalRequestStateValue    `bson:"state"`
-	UpdateTime      time.Time                    `bson:"updatetime"`
-	ZHash           int                          `bson:"zhash"`
-	Zone            int                          `bson:"zone"`
+	ID              bson.ObjectId                    `bson:"_id,omitempty"`
+	AlertDefinition string                           `bson:"alertdefinition"`
+	ApprovalMode    ApprovalRequestApprovalModeValue `bson:"approvalmode"`
+	ApprovalTaskID  string                           `bson:"approvaltaskid"`
+	Approver        ApprovalRequestApproverValue     `bson:"approver"`
+	ApproverClaims  [][]string                       `bson:"approverclaims"`
+	CreateTime      time.Time                        `bson:"createtime"`
+	DecidedBy       string                           `bson:"decidedby"`
+	ModerationIDs   []string                         `bson:"moderationids"`
+	Namespace       string                           `bson:"namespace,omitempty"`
+	Operation       string                           `bson:"operation"`
+	Principal       *Principal                       `bson:"principal"`
+	ProxyRegion     string                           `bson:"proxyregion,omitempty"`
+	RoundtripTime   time.Time                        `bson:"roundtriptime"`
+	State           ApprovalRequestStateValue        `bson:"state"`
+	UpdateTime      time.Time                        `bson:"updatetime"`
+	ZHash           int                              `bson:"zhash"`
+	Zone            int                              `bson:"zone"`
 }
 type mongoAttributesSparseApprovalRequest struct {
-	ID              bson.ObjectId                 `bson:"_id,omitempty"`
-	AlertDefinition *string                       `bson:"alertdefinition,omitempty"`
-	ApprovalTaskID  *string                       `bson:"approvaltaskid,omitempty"`
-	Approver        *ApprovalRequestApproverValue `bson:"approver,omitempty"`
-	ApproverClaims  *[][]string                   `bson:"approverclaims,omitempty"`
-	CreateTime      *time.Time                    `bson:"createtime,omitempty"`
-	DecidedBy       *string                       `bson:"decidedby,omitempty"`
-	Namespace       *string                       `bson:"namespace,omitempty"`
-	Operation       *string                       `bson:"operation,omitempty"`
-	Principal       *Principal                    `bson:"principal,omitempty"`
-	ProxyRegion     *string                       `bson:"proxyregion,omitempty"`
-	RoundtripTime   *time.Time                    `bson:"roundtriptime,omitempty"`
-	State           *ApprovalRequestStateValue    `bson:"state,omitempty"`
-	UpdateTime      *time.Time                    `bson:"updatetime,omitempty"`
-	ZHash           *int                          `bson:"zhash,omitempty"`
-	Zone            *int                          `bson:"zone,omitempty"`
+	ID              bson.ObjectId                     `bson:"_id,omitempty"`
+	AlertDefinition *string                           `bson:"alertdefinition,omitempty"`
+	ApprovalMode    *ApprovalRequestApprovalModeValue `bson:"approvalmode,omitempty"`
+	ApprovalTaskID  *string                           `bson:"approvaltaskid,omitempty"`
+	Approver        *ApprovalRequestApproverValue     `bson:"approver,omitempty"`
+	ApproverClaims  *[][]string                       `bson:"approverclaims,omitempty"`
+	CreateTime      *time.Time                        `bson:"createtime,omitempty"`
+	DecidedBy       *string                           `bson:"decidedby,omitempty"`
+	ModerationIDs   *[]string                         `bson:"moderationids,omitempty"`
+	Namespace       *string                           `bson:"namespace,omitempty"`
+	Operation       *string                           `bson:"operation,omitempty"`
+	Principal       *Principal                        `bson:"principal,omitempty"`
+	ProxyRegion     *string                           `bson:"proxyregion,omitempty"`
+	RoundtripTime   *time.Time                        `bson:"roundtriptime,omitempty"`
+	State           *ApprovalRequestStateValue        `bson:"state,omitempty"`
+	UpdateTime      *time.Time                        `bson:"updatetime,omitempty"`
+	ZHash           *int                              `bson:"zhash,omitempty"`
+	Zone            *int                              `bson:"zone,omitempty"`
 }

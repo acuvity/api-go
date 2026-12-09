@@ -222,10 +222,11 @@
     "providerType": {
       "$friendlyName": "Provider Type",
       "$required": true,
-      "description": "The type of the provider. AIDomain when no provider handled a request to a host targeted by an access policy.",
+      "description": "The type of the provider. AIDomain when no provider handled a request to a host targeted by an access policy. Endpoint when an agent reported a match of an endpoint policy.",
       "enum": [
         "AIDomain",
         "Agent",
+        "Endpoint",
         "LLM",
         "MCPServer"
       ],

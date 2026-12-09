@@ -112,6 +112,9 @@ const (
 	// ProxyRoundtripProviderTypeAgent represents the value Agent.
 	ProxyRoundtripProviderTypeAgent ProxyRoundtripProviderTypeValue = "Agent"
 
+	// ProxyRoundtripProviderTypeEndpoint represents the value Endpoint.
+	ProxyRoundtripProviderTypeEndpoint ProxyRoundtripProviderTypeValue = "Endpoint"
+
 	// ProxyRoundtripProviderTypeLLM represents the value LLM.
 	ProxyRoundtripProviderTypeLLM ProxyRoundtripProviderTypeValue = "LLM"
 
@@ -289,6 +292,10 @@ type ProxyRoundtrip struct {
 	// for webhook integrations unless the caller provided it.
 	EncryptionIngressState ProxyRoundtripEncryptionIngressStateValue `json:"encryptionIngressState" msgpack:"encryptionIngressState" bson:"encryptioningressstate" mapstructure:"encryptionIngressState,omitempty"`
 
+	// The process of the endpoint policy match reported by an agent. Only set
+	// when the provider type is Endpoint.
+	EndpointMatch *EndpointMatch `json:"endpointMatch,omitempty" msgpack:"endpointMatch,omitempty" bson:"endpointmatch,omitempty" mapstructure:"endpointMatch,omitempty"`
+
 	// Structured error info populated when a non-user-facing platform stage
 	// or the upstream provider failed. Carries the source (PlatformError vs
 	// UpstreamError), the failing stage, and a human-readable message.
@@ -386,7 +393,8 @@ type ProxyRoundtrip struct {
 	Provider string `json:"provider" msgpack:"provider" bson:"provider" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType ProxyRoundtripProviderTypeValue `json:"providerType" msgpack:"providerType" bson:"providertype" mapstructure:"providerType,omitempty"`
 
 	// How the client reached the apex that processed this request: Global when it
@@ -498,6 +506,7 @@ func (o *ProxyRoundtrip) GetBSON() (any, error) {
 	s.EncryptionEgressState = o.EncryptionEgressState
 	s.EncryptionIngress = o.EncryptionIngress
 	s.EncryptionIngressState = o.EncryptionIngressState
+	s.EndpointMatch = o.EndpointMatch
 	s.Error = o.Error
 	s.Extractions = o.Extractions
 	s.GatewayConnectorName = o.GatewayConnectorName
@@ -563,6 +572,7 @@ func (o *ProxyRoundtrip) SetBSON(raw bson.Raw) error {
 	o.EncryptionEgressState = s.EncryptionEgressState
 	o.EncryptionIngress = s.EncryptionIngress
 	o.EncryptionIngressState = s.EncryptionIngressState
+	o.EndpointMatch = s.EndpointMatch
 	o.Error = s.Error
 	o.Extractions = s.Extractions
 	o.GatewayConnectorName = s.GatewayConnectorName
@@ -687,6 +697,7 @@ func (o *ProxyRoundtrip) ToSparse(fields ...string) elemental.SparseIdentifiable
 			EncryptionEgressState:     &o.EncryptionEgressState,
 			EncryptionIngress:         o.EncryptionIngress,
 			EncryptionIngressState:    &o.EncryptionIngressState,
+			EndpointMatch:             o.EndpointMatch,
 			Error:                     o.Error,
 			Extractions:               &o.Extractions,
 			GatewayConnectorName:      &o.GatewayConnectorName,
@@ -757,6 +768,8 @@ func (o *ProxyRoundtrip) ToSparse(fields ...string) elemental.SparseIdentifiable
 			sp.EncryptionIngress = o.EncryptionIngress
 		case "encryptionIngressState":
 			sp.EncryptionIngressState = &(o.EncryptionIngressState)
+		case "endpointMatch":
+			sp.EndpointMatch = o.EndpointMatch
 		case "error":
 			sp.Error = o.Error
 		case "extractions":
@@ -882,6 +895,9 @@ func (o *ProxyRoundtrip) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.EncryptionIngressState != nil {
 		o.EncryptionIngressState = *so.EncryptionIngressState
+	}
+	if so.EndpointMatch != nil {
+		o.EndpointMatch = so.EndpointMatch
 	}
 	if so.Error != nil {
 		o.Error = so.Error
@@ -1023,6 +1039,12 @@ func (o *ProxyRoundtrip) EncryptAttributes(encrypter elemental.AttributeEncrypte
 		}
 	}
 
+	if o.EndpointMatch != nil {
+		if err := o.EndpointMatch.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'EndpointMatch' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	if o.Error != nil {
 		if err := o.Error.EncryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to encrypt ref attribute 'Error' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
@@ -1131,6 +1153,12 @@ func (o *ProxyRoundtrip) DecryptAttributes(encrypter elemental.AttributeEncrypte
 		}
 	}
 
+	if o.EndpointMatch != nil {
+		if err := o.EndpointMatch.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'EndpointMatch' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	if o.Error != nil {
 		if err := o.Error.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt ref attribute 'Error' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
@@ -1227,7 +1255,7 @@ func (o *ProxyRoundtrip) DeepCopyInto(out *ProxyRoundtrip) {
 	*out = *target.(*ProxyRoundtrip)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ProxyRoundtrip) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -1283,6 +1311,13 @@ func (o *ProxyRoundtrip) Validate() error {
 
 	if err := elemental.ValidateStringInList("encryptionIngressState", string(o.EncryptionIngressState), []string{"Unknown", "Unencrypted", "Encrypted"}, false); err != nil {
 		errors = errors.Append(err)
+	}
+
+	if o.EndpointMatch != nil {
+		if err := o.EndpointMatch.Validate(); err != nil {
+			elemental.InjectAttributePath(err, "endpointMatch")
+			errors = errors.Append(err)
+		}
 	}
 
 	if o.Error != nil {
@@ -1341,7 +1376,7 @@ func (o *ProxyRoundtrip) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "LLM", "MCPServer"}, false); err != nil {
+	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1448,6 +1483,8 @@ func (o *ProxyRoundtrip) ValueForAttribute(name string) any {
 		return o.EncryptionIngress
 	case "encryptionIngressState":
 		return o.EncryptionIngressState
+	case "endpointMatch":
+		return o.EndpointMatch
 	case "error":
 		return o.Error
 	case "extractions":
@@ -1713,6 +1750,18 @@ for webhook integrations unless the caller provided it.`,
 		Name:    "encryptionIngressState",
 		Stored:  true,
 		Type:    "enum",
+	},
+	"EndpointMatch": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "endpointmatch",
+		ConvertedName:  "EndpointMatch",
+		Description: `The process of the endpoint policy match reported by an agent. Only set
+when the provider type is Endpoint.`,
+		Exposed: true,
+		Name:    "endpointMatch",
+		Stored:  true,
+		SubType: "endpointmatch",
+		Type:    "ref",
 	},
 	"Error": {
 		AllowedChoices: []string{},
@@ -1985,11 +2034,12 @@ gateway and which connector was used.`,
 		Type:           "string",
 	},
 	"ProviderType": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -2318,6 +2368,18 @@ for webhook integrations unless the caller provided it.`,
 		Stored:  true,
 		Type:    "enum",
 	},
+	"endpointmatch": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "endpointmatch",
+		ConvertedName:  "EndpointMatch",
+		Description: `The process of the endpoint policy match reported by an agent. Only set
+when the provider type is Endpoint.`,
+		Exposed: true,
+		Name:    "endpointMatch",
+		Stored:  true,
+		SubType: "endpointmatch",
+		Type:    "ref",
+	},
 	"error": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "error",
@@ -2589,11 +2651,12 @@ gateway and which connector was used.`,
 		Type:           "string",
 	},
 	"providertype": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -2865,6 +2928,10 @@ type SparseProxyRoundtrip struct {
 	// for webhook integrations unless the caller provided it.
 	EncryptionIngressState *ProxyRoundtripEncryptionIngressStateValue `json:"encryptionIngressState,omitempty" msgpack:"encryptionIngressState,omitempty" bson:"encryptioningressstate,omitempty" mapstructure:"encryptionIngressState,omitempty"`
 
+	// The process of the endpoint policy match reported by an agent. Only set
+	// when the provider type is Endpoint.
+	EndpointMatch *EndpointMatch `json:"endpointMatch,omitempty" msgpack:"endpointMatch,omitempty" bson:"endpointmatch,omitempty" mapstructure:"endpointMatch,omitempty"`
+
 	// Structured error info populated when a non-user-facing platform stage
 	// or the upstream provider failed. Carries the source (PlatformError vs
 	// UpstreamError), the failing stage, and a human-readable message.
@@ -2962,7 +3029,8 @@ type SparseProxyRoundtrip struct {
 	Provider *string `json:"provider,omitempty" msgpack:"provider,omitempty" bson:"provider,omitempty" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType *ProxyRoundtripProviderTypeValue `json:"providerType,omitempty" msgpack:"providerType,omitempty" bson:"providertype,omitempty" mapstructure:"providerType,omitempty"`
 
 	// How the client reached the apex that processed this request: Global when it
@@ -3098,6 +3166,9 @@ func (o *SparseProxyRoundtrip) GetBSON() (any, error) {
 	}
 	if o.EncryptionIngressState != nil {
 		s.EncryptionIngressState = o.EncryptionIngressState
+	}
+	if o.EndpointMatch != nil {
+		s.EndpointMatch = o.EndpointMatch
 	}
 	if o.Error != nil {
 		s.Error = o.Error
@@ -3259,6 +3330,9 @@ func (o *SparseProxyRoundtrip) SetBSON(raw bson.Raw) error {
 	if s.EncryptionIngressState != nil {
 		o.EncryptionIngressState = s.EncryptionIngressState
 	}
+	if s.EndpointMatch != nil {
+		o.EndpointMatch = s.EndpointMatch
+	}
 	if s.Error != nil {
 		o.Error = s.Error
 	}
@@ -3417,6 +3491,9 @@ func (o *SparseProxyRoundtrip) ToPlain() elemental.PlainIdentifiable {
 	if o.EncryptionIngressState != nil {
 		out.EncryptionIngressState = *o.EncryptionIngressState
 	}
+	if o.EndpointMatch != nil {
+		out.EndpointMatch = o.EndpointMatch
+	}
 	if o.Error != nil {
 		out.Error = o.Error
 	}
@@ -3561,6 +3638,12 @@ func (o *SparseProxyRoundtrip) EncryptAttributes(encrypter elemental.AttributeEn
 		}
 	}
 
+	if o.EndpointMatch != nil {
+		if err := o.EndpointMatch.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'EndpointMatch' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	if o.Error != nil {
 		if err := o.Error.EncryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to encrypt ref attribute 'Error' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
@@ -3674,6 +3757,12 @@ func (o *SparseProxyRoundtrip) DecryptAttributes(encrypter elemental.AttributeEn
 	if o.EncryptionIngress != nil {
 		if err := o.EncryptionIngress.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt ref attribute 'EncryptionIngress' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	if o.EndpointMatch != nil {
+		if err := o.EndpointMatch.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'EndpointMatch' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -3843,6 +3932,7 @@ type mongoAttributesProxyRoundtrip struct {
 	EncryptionEgressState     ProxyRoundtripEncryptionEgressStateValue  `bson:"encryptionegressstate"`
 	EncryptionIngress         *TLSState                                 `bson:"encryptioningress,omitempty"`
 	EncryptionIngressState    ProxyRoundtripEncryptionIngressStateValue `bson:"encryptioningressstate"`
+	EndpointMatch             *EndpointMatch                            `bson:"endpointmatch,omitempty"`
 	Error                     *RoundtripError                           `bson:"error,omitempty"`
 	Extractions               []*Extraction                             `bson:"extractions,omitempty"`
 	GatewayConnectorName      string                                    `bson:"gatewayconnectorname,omitempty"`
@@ -3893,6 +3983,7 @@ type mongoAttributesSparseProxyRoundtrip struct {
 	EncryptionEgressState     *ProxyRoundtripEncryptionEgressStateValue  `bson:"encryptionegressstate,omitempty"`
 	EncryptionIngress         *TLSState                                  `bson:"encryptioningress,omitempty"`
 	EncryptionIngressState    *ProxyRoundtripEncryptionIngressStateValue `bson:"encryptioningressstate,omitempty"`
+	EndpointMatch             *EndpointMatch                             `bson:"endpointmatch,omitempty"`
 	Error                     *RoundtripError                            `bson:"error,omitempty"`
 	Extractions               *[]*Extraction                             `bson:"extractions,omitempty"`
 	GatewayConnectorName      *string                                    `bson:"gatewayconnectorname,omitempty"`

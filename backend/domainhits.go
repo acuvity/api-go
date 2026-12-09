@@ -136,7 +136,7 @@ func (o *DomainHits) DeepCopyInto(out *DomainHits) {
 	*out = *target.(*DomainHits)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *DomainHits) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

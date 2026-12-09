@@ -180,7 +180,7 @@ func (o *Detection) DeepCopyInto(out *Detection) {
 	*out = *target.(*Detection)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Detection) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

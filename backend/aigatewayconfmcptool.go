@@ -143,7 +143,7 @@ func (o *AIGatewayConfMCPTool) DeepCopyInto(out *AIGatewayConfMCPTool) {
 	*out = *target.(*AIGatewayConfMCPTool)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIGatewayConfMCPTool) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

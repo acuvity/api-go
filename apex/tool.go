@@ -224,7 +224,7 @@ func (o *Tool) DeepCopyInto(out *Tool) {
 	*out = *target.(*Tool)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Tool) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

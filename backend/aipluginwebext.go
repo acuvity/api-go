@@ -135,7 +135,7 @@ func (o *AIPluginWebExt) DeepCopyInto(out *AIPluginWebExt) {
 	*out = *target.(*AIPluginWebExt)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIPluginWebExt) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

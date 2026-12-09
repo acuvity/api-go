@@ -126,6 +126,15 @@
       "title": "dataSets",
       "type": "array"
     },
+    "endpointPolicies": {
+      "$friendlyName": "Endpoint Policies",
+      "description": "The endpoint policies, used by apex to validate the matches reported by agents.",
+      "items": {
+        "$ref": "endpointpolicy.json"
+      },
+      "title": "endpointPolicies",
+      "type": "array"
+    },
     "extractorLibs": {
       "$friendlyName": "ExtractorLibs",
       "description": "The extractor libs of the organization.",

@@ -9,6 +9,16 @@
   "additionalProperties": false,
   "description": "Represents a moderation to take in the content policy.",
   "properties": {
+    "ID": {
+      "$friendlyName": "ID",
+      "$readOnly": true,
+      "description": "The stable identifier of the moderation inside its content policy.",
+      "title": "ID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "action": {
       "$defaultValue": "None",
       "$friendlyName": "Action",

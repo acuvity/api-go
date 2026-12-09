@@ -26,12 +26,25 @@
     "alertDefinition": {
       "$creationOnly": true,
       "$friendlyName": "Alert Definition",
-      "description": "The alert definition name from the moderation.",
+      "$readOnly": true,
+      "description": "The alert definition name, resolved from the moderations of the request by the service.",
       "title": "alertDefinition",
       "type": [
         "string",
         "null"
       ]
+    },
+    "approvalMode": {
+      "$creationOnly": true,
+      "$defaultValue": "ClientNonInteractive",
+      "$friendlyName": "Approval Mode",
+      "$readOnly": true,
+      "description": "Whether a person is interactively waiting for the approval, resolved from the moderations of the request by the service. If any moderation is `ClientInteractive`, so is the request.",
+      "enum": [
+        "ClientInteractive",
+        "ClientNonInteractive"
+      ],
+      "title": "approvalMode"
     },
     "approvalTaskID": {
       "$creationOnly": true,
@@ -45,7 +58,8 @@
       "$creationOnly": true,
       "$defaultValue": "Admin",
       "$friendlyName": "Approver",
-      "description": "Who can decide. The caller must always match `approverClaims`. If `Admin`, the caller must also have `approvalrequests:update` in the namespace of the request.",
+      "$readOnly": true,
+      "description": "Who can decide, resolved from the moderations of the request by the service. The caller must always match `approverClaims`. If `Admin`, the caller must also have `approvalrequests:update` in the namespace of the request.",
       "enum": [
         "Admin",
         "User"
@@ -55,8 +69,8 @@
     "approverClaims": {
       "$creationOnly": true,
       "$friendlyName": "Approver Claims",
-      "$required": true,
-      "description": "The claims copied from the moderation. The caller must match them to decide, whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
+      "$readOnly": true,
+      "description": "The claims resolved from the moderations of the request by the service. The caller must match them to decide, whether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
       "items": {
         "items": {
           "type": "string"
@@ -96,6 +110,17 @@
         "null"
       ]
     },
+    "moderationIDs": {
+      "$creationOnly": true,
+      "$friendlyName": "Moderation IDs",
+      "$required": true,
+      "description": "The IDs of the moderations that asked for the approval.",
+      "items": {
+        "type": "string"
+      },
+      "title": "moderationIDs",
+      "type": "array"
+    },
     "namespace": {
       "$friendlyName": "Namespace",
       "$readOnly": true,
@@ -133,13 +158,6 @@
         "null"
       ]
     },
-    "roundtrip": {
-      "$friendlyName": "Roundtrip",
-      "$readOnly": true,
-      "$ref": "proxyroundtrip.json",
-      "description": "The proxy roundtrip, read from Loki on get and list.",
-      "title": "roundtrip"
-    },
     "roundtripTime": {
       "$creationOnly": true,
       "$friendlyName": "Roundtrip Time",
@@ -172,7 +190,7 @@
   },
   "required": [
     "approvalTaskID",
-    "approverClaims",
+    "moderationIDs",
     "roundtripTime"
   ],
   "title": "ApprovalRequest",

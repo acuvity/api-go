@@ -195,7 +195,7 @@ func (o *Workload) DeepCopyInto(out *Workload) {
 	*out = *target.(*Workload)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Workload) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

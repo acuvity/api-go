@@ -539,7 +539,7 @@ func (o *MCPToolShadowFinding) DeepCopyInto(out *MCPToolShadowFinding) {
 	*out = *target.(*MCPToolShadowFinding)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPToolShadowFinding) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

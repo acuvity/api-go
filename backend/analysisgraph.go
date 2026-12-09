@@ -195,7 +195,7 @@ func (o *AnalysisGraph) DeepCopyInto(out *AnalysisGraph) {
 	*out = *target.(*AnalysisGraph)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AnalysisGraph) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

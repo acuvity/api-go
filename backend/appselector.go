@@ -161,7 +161,7 @@ func (o *AppSelector) DeepCopyInto(out *AppSelector) {
 	*out = *target.(*AppSelector)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AppSelector) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

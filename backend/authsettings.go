@@ -278,7 +278,7 @@ func (o *AuthSettings) DeepCopyInto(out *AuthSettings) {
 	*out = *target.(*AuthSettings)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AuthSettings) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

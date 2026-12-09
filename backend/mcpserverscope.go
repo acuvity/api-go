@@ -149,7 +149,7 @@ func (o *MCPServerScope) DeepCopyInto(out *MCPServerScope) {
 	*out = *target.(*MCPServerScope)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPServerScope) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

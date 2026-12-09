@@ -1,0 +1,34 @@
+{
+  "$extends": [],
+  "$friendlyName": "Endpoint Match",
+  "$friendlyNamePlural": "Endpoint Matches",
+  "$modelName": "EndpointMatch",
+  "$modelPackage": "colektor",
+  "$modelResourceName": "endpointmatches",
+  "$modelRestName": "endpointmatch",
+  "additionalProperties": false,
+  "description": "The process an endpoint policy matched on an agent.",
+  "properties": {
+    "commandLine": {
+      "$friendlyName": "Command Line",
+      "description": "The command line of the process.",
+      "title": "commandLine",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "processName": {
+      "$friendlyName": "Process Name",
+      "description": "The name of the process.",
+      "title": "processName",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [],
+  "title": "EndpointMatch",
+  "type": "object"
+}

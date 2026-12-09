@@ -488,7 +488,7 @@ func (o *MCPGatewayClient) DeepCopyInto(out *MCPGatewayClient) {
 	*out = *target.(*MCPGatewayClient)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPGatewayClient) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

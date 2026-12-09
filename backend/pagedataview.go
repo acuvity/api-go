@@ -422,7 +422,7 @@ func (o *PageDataView) DeepCopyInto(out *PageDataView) {
 	*out = *target.(*PageDataView)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *PageDataView) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

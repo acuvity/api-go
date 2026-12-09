@@ -1707,8 +1707,7 @@ func (o *Import) DeepCopyInto(out *Import) {
 	*out = *target.(*Import)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *Import) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -2186,62 +2185,6 @@ func (o *Import) Validate() error {
 		}
 		if err := sub.Validate(); err != nil {
 			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "webhookIntegrations", i))
-			errors = errors.Append(err)
-		}
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *Import) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *Import) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *Import) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	for i, sub := range o.AgentConfigs {
-		if sub == nil {
-			continue
-		}
-		if err := sub.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "agentConfigs", i))
-			errors = errors.Append(err)
-		}
-	}
-	for i, sub := range o.Sinks {
-		if sub == nil {
-			continue
-		}
-		if err := sub.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "sinks", i))
 			errors = errors.Append(err)
 		}
 	}

@@ -5629,9 +5629,19 @@
             "type": "string"
           },
           "alertDefinition": {
-            "description": "The alert definition name from the moderation.",
+            "description": "The alert definition name, resolved from the moderations of the request by\nthe service.",
             "example": "warning-notification",
+            "readOnly": true,
             "type": "string"
+          },
+          "approvalMode": {
+            "default": "ClientNonInteractive",
+            "description": "Whether a person is interactively waiting for the approval, resolved from\nthe moderations of the request by the service. If any moderation is\n`ClientInteractive`, so is the request.",
+            "enum": [
+              "ClientInteractive",
+              "ClientNonInteractive"
+            ],
+            "readOnly": true
           },
           "approvalTaskID": {
             "description": "The ID of the task created by apex.",
@@ -5640,14 +5650,15 @@
           },
           "approver": {
             "default": "Admin",
-            "description": "Who can decide. The caller must always match `approverClaims`. If `Admin`,\nthe caller must also have `approvalrequests:update` in the namespace of the\nrequest.",
+            "description": "Who can decide, resolved from the moderations of the request by the service.\nThe caller must always match `approverClaims`. If `Admin`, the caller must\nalso have `approvalrequests:update` in the namespace of the request.",
             "enum": [
               "Admin",
               "User"
-            ]
+            ],
+            "readOnly": true
           },
           "approverClaims": {
-            "description": "The claims copied from the moderation. The caller must match them to decide,\nwhether `approver` is `User` or `Admin`. The claims are an OR of ANDs.",
+            "description": "The claims resolved from the moderations of the request by the service. The\ncaller must match them to decide, whether `approver` is `User` or `Admin`.\nThe claims are an OR of ANDs.",
             "example": [
               [
                 "email=admin@company.ai"
@@ -5662,6 +5673,7 @@
               },
               "type": "array"
             },
+            "readOnly": true,
             "type": "array"
           },
           "createTime": {
@@ -5681,6 +5693,16 @@
             "readOnly": true,
             "type": "string"
           },
+          "moderationIDs": {
+            "description": "The IDs of the moderations that asked for the approval.",
+            "example": [
+              "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "namespace": {
             "description": "The namespace of the object.",
             "readOnly": true,
@@ -5698,9 +5720,6 @@
             "description": "The region of the apex that processed the operation. The roundtrip is\nstored in this region.",
             "example": "eu-west-1",
             "type": "string"
-          },
-          "roundtrip": {
-            "$ref": "#/components/schemas/proxyroundtrip"
           },
           "roundtripTime": {
             "description": "The time of the proxy roundtrip. Used to find it in Loki.",
@@ -5726,7 +5745,7 @@
         },
         "required": [
           "approvalTaskID",
-          "approverClaims",
+          "moderationIDs",
           "roundtripTime"
         ],
         "type": "object"
@@ -8669,6 +8688,21 @@
         ],
         "type": "object"
       },
+      "endpointmatch": {
+        "description": "The process an endpoint policy matched on an agent.",
+        "properties": {
+          "commandLine": {
+            "description": "The command line of the process.",
+            "type": "string"
+          },
+          "processName": {
+            "description": "The name of the process.",
+            "example": "claude",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "endpointpolicy": {
         "description": "Endpoint Policies define the local action an agent takes\nwhen a discovered AI entity (or a named AI assistant with command-line\nconditions) matches the policy's criteria. Each policy carries criteria, an\naction, a message shown to the user, and an apply-to selecting whose agents\nreceive it.",
         "properties": {
@@ -8685,6 +8719,10 @@
               "KillProcess",
               "Notify"
             ]
+          },
+          "alertDefinition": {
+            "description": "The alert definition raised when the agent reports a match of the policy.",
+            "type": "string"
           },
           "createTime": {
             "description": "Creation date of the object.",
@@ -8800,6 +8838,34 @@
         "required": [
           "key",
           "operator"
+        ],
+        "type": "object"
+      },
+      "endpointpolicyreport": {
+        "description": "Reports that an agent matched an endpoint policy and applied its action\nlocally. Apex records it as an access log and raises the alert of the\npolicy, if any.",
+        "properties": {
+          "commandLine": {
+            "description": "The command line of the process that matched, if any.",
+            "type": "string"
+          },
+          "host": {
+            "description": "The AI domain of the connection that matched, if any.",
+            "example": "claude.ai",
+            "type": "string"
+          },
+          "policyID": {
+            "description": "The ID of the endpoint policy that matched.",
+            "example": "6527f2ac5c3fd1d3ee8be2d6",
+            "type": "string"
+          },
+          "processName": {
+            "description": "The name of the process that matched, if any.",
+            "example": "claude",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyID"
         ],
         "type": "object"
       },
@@ -12568,6 +12634,12 @@
       "moderation": {
         "description": "Represents a moderation to take in the content policy.",
         "properties": {
+          "ID": {
+            "description": "The stable identifier of the moderation inside its content policy.",
+            "example": "0194f1c2-7a3b-7c1e-9d4f-2b6a8e5c3d10",
+            "readOnly": true,
+            "type": "string"
+          },
           "action": {
             "default": "None",
             "description": "The actual action to take when triggered.",
@@ -14875,6 +14947,13 @@
             },
             "type": "array"
           },
+          "endpointPolicies": {
+            "description": "The endpoint policies, used by apex to validate the matches reported by\nagents.",
+            "items": {
+              "$ref": "#/components/schemas/endpointpolicy"
+            },
+            "type": "array"
+          },
           "extractorLibs": {
             "description": "The extractor libs of the organization.",
             "items": {
@@ -15061,6 +15140,9 @@
             ],
             "example": "Encrypted"
           },
+          "endpointMatch": {
+            "$ref": "#/components/schemas/endpointmatch"
+          },
           "error": {
             "$ref": "#/components/schemas/roundtriperror"
           },
@@ -15166,10 +15248,11 @@
             "type": "string"
           },
           "providerType": {
-            "description": "The type of the provider. AIDomain when no provider handled a request to a\nhost targeted by an access policy.",
+            "description": "The type of the provider. AIDomain when no provider handled a request to a\nhost targeted by an access policy. Endpoint when an agent reported a match of\nan endpoint policy.",
             "enum": [
               "AIDomain",
               "Agent",
+              "Endpoint",
               "LLM",
               "MCPServer"
             ],

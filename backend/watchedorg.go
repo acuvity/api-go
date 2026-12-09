@@ -291,7 +291,7 @@ func (o *WatchedOrg) DeepCopyInto(out *WatchedOrg) {
 	*out = *target.(*WatchedOrg)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *WatchedOrg) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

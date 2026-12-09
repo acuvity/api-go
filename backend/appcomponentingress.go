@@ -192,7 +192,7 @@ func (o *AppComponentIngress) DeepCopyInto(out *AppComponentIngress) {
 	*out = *target.(*AppComponentIngress)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AppComponentIngress) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

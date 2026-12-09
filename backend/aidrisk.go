@@ -153,7 +153,7 @@ func (o *AIDRisk) DeepCopyInto(out *AIDRisk) {
 	*out = *target.(*AIDRisk)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIDRisk) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -441,7 +441,7 @@ func (o *DataSinkBackfill) DeepCopyInto(out *DataSinkBackfill) {
 	*out = *target.(*DataSinkBackfill)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *DataSinkBackfill) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

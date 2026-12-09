@@ -411,7 +411,7 @@ func (o *Project) DeepCopyInto(out *Project) {
 	*out = *target.(*Project)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Project) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -143,7 +143,7 @@ func (o *APIMCPToolDescribeOutput) DeepCopyInto(out *APIMCPToolDescribeOutput) {
 	*out = *target.(*APIMCPToolDescribeOutput)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *APIMCPToolDescribeOutput) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

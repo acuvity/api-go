@@ -1,0 +1,52 @@
+{
+  "$extends": [],
+  "$friendlyName": "Endpoint Policy Report",
+  "$friendlyNamePlural": "Endpoint Policy Reports",
+  "$modelName": "EndpointPolicyReport",
+  "$modelPackage": "colektor",
+  "$modelResourceName": "endpointpolicyreports",
+  "$modelRestName": "endpointpolicyreport",
+  "additionalProperties": false,
+  "description": "Reports that an agent matched an endpoint policy and applied its action locally. Apex records it as an access log and raises the alert of the policy, if any.",
+  "properties": {
+    "commandLine": {
+      "$friendlyName": "Command Line",
+      "description": "The command line of the process that matched, if any.",
+      "title": "commandLine",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "$friendlyName": "Host",
+      "description": "The AI domain of the connection that matched, if any.",
+      "title": "host",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policyID": {
+      "$friendlyName": "Policy ID",
+      "$required": true,
+      "description": "The ID of the endpoint policy that matched.",
+      "title": "policyID",
+      "type": "string"
+    },
+    "processName": {
+      "$friendlyName": "Process Name",
+      "description": "The name of the process that matched, if any.",
+      "title": "processName",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "policyID"
+  ],
+  "title": "EndpointPolicyReport",
+  "type": "object"
+}

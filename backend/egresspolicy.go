@@ -327,7 +327,7 @@ func (o *EgressPolicy) DeepCopyInto(out *EgressPolicy) {
 	*out = *target.(*EgressPolicy)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *EgressPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

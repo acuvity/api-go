@@ -130,7 +130,7 @@ func (o *DriverPortRange) DeepCopyInto(out *DriverPortRange) {
 	*out = *target.(*DriverPortRange)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *DriverPortRange) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -451,7 +451,7 @@ func (o *Revocation) DeepCopyInto(out *Revocation) {
 	*out = *target.(*Revocation)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Revocation) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

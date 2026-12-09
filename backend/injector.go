@@ -191,7 +191,7 @@ func (o *Injector) DeepCopyInto(out *Injector) {
 	*out = *target.(*Injector)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Injector) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

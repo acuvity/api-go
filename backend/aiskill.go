@@ -695,7 +695,7 @@ func (o *AISkill) DeepCopyInto(out *AISkill) {
 	*out = *target.(*AISkill)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AISkill) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

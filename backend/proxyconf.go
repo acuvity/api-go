@@ -124,6 +124,10 @@ type ProxyConf struct {
 	// List of DataSets.
 	DataSets DataSetsList `json:"dataSets,omitempty" msgpack:"dataSets,omitempty" bson:"-" mapstructure:"dataSets,omitempty"`
 
+	// The endpoint policies, used by apex to validate the matches reported by
+	// agents.
+	EndpointPolicies EndpointPoliciesList `json:"endpointPolicies,omitempty" msgpack:"endpointPolicies,omitempty" bson:"-" mapstructure:"endpointPolicies,omitempty"`
+
 	// The extractor libs of the organization.
 	ExtractorLibs ExtractorLibsList `json:"extractorLibs,omitempty" msgpack:"extractorLibs,omitempty" bson:"-" mapstructure:"extractorLibs,omitempty"`
 
@@ -290,6 +294,7 @@ func (o *ProxyConf) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			ContentPolicy:       &o.ContentPolicy,
 			CustomDataTypes:     &o.CustomDataTypes,
 			DataSets:            &o.DataSets,
+			EndpointPolicies:    &o.EndpointPolicies,
 			ExtractorLibs:       &o.ExtractorLibs,
 			Extractors:          &o.Extractors,
 			MaskingPolicies:     &o.MaskingPolicies,
@@ -333,6 +338,8 @@ func (o *ProxyConf) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.CustomDataTypes = &(o.CustomDataTypes)
 		case "dataSets":
 			sp.DataSets = &(o.DataSets)
+		case "endpointPolicies":
+			sp.EndpointPolicies = &(o.EndpointPolicies)
 		case "extractorLibs":
 			sp.ExtractorLibs = &(o.ExtractorLibs)
 		case "extractors":
@@ -406,6 +413,9 @@ func (o *ProxyConf) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.DataSets != nil {
 		o.DataSets = *so.DataSets
+	}
+	if so.EndpointPolicies != nil {
+		o.EndpointPolicies = *so.EndpointPolicies
 	}
 	if so.ExtractorLibs != nil {
 		o.ExtractorLibs = *so.ExtractorLibs
@@ -520,6 +530,15 @@ func (o *ProxyConf) EncryptAttributes(encrypter elemental.AttributeEncrypter) (e
 		}
 		if err := sub.EncryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to encrypt refList/refMap attribute 'DataSets' for 'ProxyConf' (%s): %s", o.Identifier(), err)
+		}
+	}
+
+	for _, sub := range o.EndpointPolicies {
+		if sub == nil {
+			continue
+		}
+		if err := sub.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt refList/refMap attribute 'EndpointPolicies' for 'ProxyConf' (%s): %s", o.Identifier(), err)
 		}
 	}
 
@@ -670,6 +689,15 @@ func (o *ProxyConf) DecryptAttributes(encrypter elemental.AttributeEncrypter) (e
 		}
 	}
 
+	for _, sub := range o.EndpointPolicies {
+		if sub == nil {
+			continue
+		}
+		if err := sub.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt refList/refMap attribute 'EndpointPolicies' for 'ProxyConf' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	for _, sub := range o.ExtractorLibs {
 		if sub == nil {
 			continue
@@ -760,8 +788,7 @@ func (o *ProxyConf) DeepCopyInto(out *ProxyConf) {
 	*out = *target.(*ProxyConf)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *ProxyConf) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -856,6 +883,16 @@ func (o *ProxyConf) Validate() error {
 		}
 	}
 
+	for i, sub := range o.EndpointPolicies {
+		if sub == nil {
+			continue
+		}
+		if err := sub.Validate(); err != nil {
+			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "endpointPolicies", i))
+			errors = errors.Append(err)
+		}
+	}
+
 	for i, sub := range o.ExtractorLibs {
 		if sub == nil {
 			continue
@@ -938,53 +975,6 @@ func (o *ProxyConf) Validate() error {
 	return nil
 }
 
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *ProxyConf) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *ProxyConf) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *ProxyConf) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	for i, sub := range o.AgentConfigs {
-		if sub == nil {
-			continue
-		}
-		if err := sub.validateTransient(withRequired); err != nil {
-			elemental.InjectAttributePath(err, fmt.Sprintf("%s/%v", "agentConfigs", i))
-			errors = errors.Append(err)
-		}
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
 // SpecificationForAttribute returns the AttributeSpecification for the given attribute name key.
 func (*ProxyConf) SpecificationForAttribute(name string) elemental.AttributeSpecification {
 
@@ -1034,6 +1024,8 @@ func (o *ProxyConf) ValueForAttribute(name string) any {
 		return o.CustomDataTypes
 	case "dataSets":
 		return o.DataSets
+	case "endpointPolicies":
+		return o.EndpointPolicies
 	case "extractorLibs":
 		return o.ExtractorLibs
 	case "extractors":
@@ -1183,6 +1175,16 @@ resolved access and content policies.`,
 		Name:           "dataSets",
 		SubType:        "dataset",
 		Type:           "refList",
+	},
+	"EndpointPolicies": {
+		AllowedChoices: []string{},
+		ConvertedName:  "EndpointPolicies",
+		Description: `The endpoint policies, used by apex to validate the matches reported by
+agents.`,
+		Exposed: true,
+		Name:    "endpointPolicies",
+		SubType: "endpointpolicy",
+		Type:    "refList",
 	},
 	"ExtractorLibs": {
 		AllowedChoices: []string{},
@@ -1417,6 +1419,16 @@ resolved access and content policies.`,
 		SubType:        "dataset",
 		Type:           "refList",
 	},
+	"endpointpolicies": {
+		AllowedChoices: []string{},
+		ConvertedName:  "EndpointPolicies",
+		Description: `The endpoint policies, used by apex to validate the matches reported by
+agents.`,
+		Exposed: true,
+		Name:    "endpointPolicies",
+		SubType: "endpointpolicy",
+		Type:    "refList",
+	},
 	"extractorlibs": {
 		AllowedChoices: []string{},
 		ConvertedName:  "ExtractorLibs",
@@ -1630,6 +1642,10 @@ type SparseProxyConf struct {
 	// List of DataSets.
 	DataSets *DataSetsList `json:"dataSets,omitempty" msgpack:"dataSets,omitempty" bson:"-" mapstructure:"dataSets,omitempty"`
 
+	// The endpoint policies, used by apex to validate the matches reported by
+	// agents.
+	EndpointPolicies *EndpointPoliciesList `json:"endpointPolicies,omitempty" msgpack:"endpointPolicies,omitempty" bson:"-" mapstructure:"endpointPolicies,omitempty"`
+
 	// The extractor libs of the organization.
 	ExtractorLibs *ExtractorLibsList `json:"extractorLibs,omitempty" msgpack:"extractorLibs,omitempty" bson:"-" mapstructure:"extractorLibs,omitempty"`
 
@@ -1790,6 +1806,9 @@ func (o *SparseProxyConf) ToPlain() elemental.PlainIdentifiable {
 	if o.DataSets != nil {
 		out.DataSets = *o.DataSets
 	}
+	if o.EndpointPolicies != nil {
+		out.EndpointPolicies = *o.EndpointPolicies
+	}
 	if o.ExtractorLibs != nil {
 		out.ExtractorLibs = *o.ExtractorLibs
 	}
@@ -1920,6 +1939,17 @@ func (o *SparseProxyConf) EncryptAttributes(encrypter elemental.AttributeEncrypt
 			}
 			if err := sub.EncryptAttributes(encrypter); err != nil {
 				return fmt.Errorf("unable to encrypt refList/refMap attribute 'DataSets' for 'ProxyConf' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.EndpointPolicies != nil {
+		for _, sub := range *o.EndpointPolicies {
+			if sub == nil {
+				continue
+			}
+			if err := sub.EncryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to encrypt refList/refMap attribute 'EndpointPolicies' for 'ProxyConf' (%s): %w", o.Identifier(), err)
 			}
 		}
 	}
@@ -2093,6 +2123,17 @@ func (o *SparseProxyConf) DecryptAttributes(encrypter elemental.AttributeEncrypt
 			}
 			if err := sub.DecryptAttributes(encrypter); err != nil {
 				return fmt.Errorf("unable to decrypt refList/refMap attribute 'DataSets' for 'ProxyConf' (%s): %w", o.Identifier(), err)
+			}
+		}
+	}
+
+	if o.EndpointPolicies != nil {
+		for _, sub := range *o.EndpointPolicies {
+			if sub == nil {
+				continue
+			}
+			if err := sub.DecryptAttributes(encrypter); err != nil {
+				return fmt.Errorf("unable to decrypt refList/refMap attribute 'EndpointPolicies' for 'ProxyConf' (%s): %w", o.Identifier(), err)
 			}
 		}
 	}

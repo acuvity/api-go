@@ -147,7 +147,7 @@ func (o *AIToolSummary) DeepCopyInto(out *AIToolSummary) {
 	*out = *target.(*AIToolSummary)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIToolSummary) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

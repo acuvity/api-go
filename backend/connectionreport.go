@@ -372,7 +372,7 @@ func (o *ConnectionReport) DeepCopyInto(out *ConnectionReport) {
 	*out = *target.(*ConnectionReport)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ConnectionReport) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

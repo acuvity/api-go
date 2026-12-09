@@ -188,7 +188,7 @@ func (o *EndpointPolicyPredicate) DeepCopyInto(out *EndpointPolicyPredicate) {
 	*out = *target.(*EndpointPolicyPredicate)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *EndpointPolicyPredicate) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -261,7 +261,7 @@ func (o *AlertTrigger) DeepCopyInto(out *AlertTrigger) {
 	*out = *target.(*AlertTrigger)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AlertTrigger) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

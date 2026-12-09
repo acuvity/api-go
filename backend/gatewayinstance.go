@@ -447,7 +447,7 @@ func (o *GatewayInstance) DeepCopyInto(out *GatewayInstance) {
 	*out = *target.(*GatewayInstance)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *GatewayInstance) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

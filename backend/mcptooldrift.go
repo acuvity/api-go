@@ -175,7 +175,7 @@ func (o *MCPToolDrift) DeepCopyInto(out *MCPToolDrift) {
 	*out = *target.(*MCPToolDrift)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPToolDrift) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

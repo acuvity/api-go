@@ -165,7 +165,7 @@ func (o *OTLPEndpoint) DeepCopyInto(out *OTLPEndpoint) {
 	*out = *target.(*OTLPEndpoint)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *OTLPEndpoint) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

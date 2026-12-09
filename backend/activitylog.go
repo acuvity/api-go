@@ -372,7 +372,7 @@ func (o *ActivityLog) DeepCopyInto(out *ActivityLog) {
 	*out = *target.(*ActivityLog)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ActivityLog) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

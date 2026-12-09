@@ -171,7 +171,7 @@ func (o *PolicySimulationTool) DeepCopyInto(out *PolicySimulationTool) {
 	*out = *target.(*PolicySimulationTool)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *PolicySimulationTool) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -523,7 +523,7 @@ func (o *OSProbe) DeepCopyInto(out *OSProbe) {
 	*out = *target.(*OSProbe)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *OSProbe) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

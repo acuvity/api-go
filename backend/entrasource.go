@@ -510,7 +510,7 @@ func (o *EntraSource) DeepCopyInto(out *EntraSource) {
 	*out = *target.(*EntraSource)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *EntraSource) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

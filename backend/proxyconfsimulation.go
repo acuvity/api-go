@@ -127,7 +127,7 @@ func (o *ProxyConfSimulation) DeepCopyInto(out *ProxyConfSimulation) {
 	*out = *target.(*ProxyConfSimulation)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ProxyConfSimulation) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -2737,8 +2737,12 @@ func (f modelManager) DetachedFromString(name string) any {
 		return NewDriverPortRange()
 	case "egresspolicy", "EgressPolicy":
 		return NewEgressPolicy()
+	case "endpointmatch", "EndpointMatch":
+		return NewEndpointMatch()
 	case "endpointpolicypredicate", "EndpointPolicyPredicate":
 		return NewEndpointPolicyPredicate()
+	case "endpointpolicyreport", "EndpointPolicyReport":
+		return NewEndpointPolicyReport()
 	case "extraction", "Extraction":
 		return NewExtraction()
 	case "extractioninformation", "ExtractionInformation":

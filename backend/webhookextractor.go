@@ -347,7 +347,7 @@ func (o *WebhookExtractor) DeepCopyInto(out *WebhookExtractor) {
 	*out = *target.(*WebhookExtractor)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *WebhookExtractor) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

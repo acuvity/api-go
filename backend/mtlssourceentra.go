@@ -188,8 +188,7 @@ func (o *MTLSSourceEntra) DeepCopyInto(out *MTLSSourceEntra) {
 	*out = *target.(*MTLSSourceEntra)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *MTLSSourceEntra) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -203,51 +202,6 @@ func (o *MTLSSourceEntra) Validate() error {
 
 	if err := elemental.ValidateRequiredString("clientTenantID", o.ClientTenantID); err != nil {
 		requiredErrors = requiredErrors.Append(err)
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *MTLSSourceEntra) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *MTLSSourceEntra) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *MTLSSourceEntra) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	if withRequired {
-
-		if err := elemental.ValidateRequiredString("clientSecret", o.ClientSecret); err != nil {
-			requiredErrors = requiredErrors.Append(err)
-		}
-
 	}
 
 	if len(requiredErrors) > 0 {

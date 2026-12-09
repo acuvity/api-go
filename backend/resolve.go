@@ -255,8 +255,7 @@ func (o *Resolve) DeepCopyInto(out *Resolve) {
 	*out = *target.(*Resolve)
 }
 
-// Validate validates the current information stored into the structure.
-// Transient attributes are skipped and need to be validated separately with ValidateTransient.
+// Validate valides the current information stored into the structure.
 func (o *Resolve) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -266,50 +265,6 @@ func (o *Resolve) Validate() error {
 
 	if o.Import != nil {
 		if err := o.Import.Validate(); err != nil {
-			elemental.InjectAttributePath(err, "import")
-			errors = errors.Append(err)
-		}
-	}
-
-	if len(requiredErrors) > 0 {
-		return requiredErrors
-	}
-
-	if len(errors) > 0 {
-		return errors
-	}
-
-	return nil
-}
-
-// ValidateTransient validates the transient attributes, nested ones included,
-// and records it in r if not nil. Call it once the object is complete.
-func (o *Resolve) ValidateTransient(r elemental.TransientValidationRecorder) error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	if r != nil {
-		r.RecordTransientValidation()
-	}
-
-	return o.validateTransient(true)
-}
-
-// ValidateTransientValues only validates the transient attributes that are set.
-func (o *Resolve) ValidateTransientValues() error {
-
-	elemental.ResetDefaultForZeroValues(o)
-
-	return o.validateTransient(false)
-}
-
-func (o *Resolve) validateTransient(withRequired bool) error {
-
-	errors := elemental.Errors{}
-	requiredErrors := elemental.Errors{}
-
-	if o.Import != nil {
-		if err := o.Import.validateTransient(withRequired); err != nil {
 			elemental.InjectAttributePath(err, "import")
 			errors = errors.Append(err)
 		}

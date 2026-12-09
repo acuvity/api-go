@@ -557,10 +557,11 @@ The provider to use.
 
 ##### `providerType` [`required`]
 
-Type: `enum(AIDomain | Agent | LLM | MCPServer)`
+Type: `enum(AIDomain | Agent | Endpoint | LLM | MCPServer)`
 
 The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.
 
 ##### `reasons`
 
@@ -1249,10 +1250,11 @@ The provider to use.
 
 ##### `providerType` [`required`]
 
-Type: `enum(AIDomain | Agent | LLM | MCPServer)`
+Type: `enum(AIDomain | Agent | Endpoint | LLM | MCPServer)`
 
 The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.
 
 ##### `reasons`
 

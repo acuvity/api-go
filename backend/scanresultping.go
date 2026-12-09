@@ -159,7 +159,7 @@ func (o *ScanResultPing) DeepCopyInto(out *ScanResultPing) {
 	*out = *target.(*ScanResultPing)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ScanResultPing) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

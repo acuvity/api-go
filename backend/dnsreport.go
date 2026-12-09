@@ -285,7 +285,7 @@ func (o *DNSReport) DeepCopyInto(out *DNSReport) {
 	*out = *target.(*DNSReport)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *DNSReport) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -137,7 +137,7 @@ func (o *MCPServer) DeepCopyInto(out *MCPServer) {
 	*out = *target.(*MCPServer)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *MCPServer) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -412,7 +412,7 @@ func (o *TraceTagKeys) DeepCopyInto(out *TraceTagKeys) {
 	*out = *target.(*TraceTagKeys)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *TraceTagKeys) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

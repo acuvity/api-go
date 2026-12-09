@@ -36,6 +36,15 @@
       ],
       "title": "action"
     },
+    "alertDefinition": {
+      "$friendlyName": "Alert Definition",
+      "description": "The alert definition raised when the agent reports a match of the policy.",
+      "title": "alertDefinition",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "createTime": {
       "$friendlyName": "CreateTime",
       "$readOnly": true,

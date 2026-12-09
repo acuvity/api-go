@@ -236,7 +236,7 @@ func (o *AIDSectionDataPolicy) DeepCopyInto(out *AIDSectionDataPolicy) {
 	*out = *target.(*AIDSectionDataPolicy)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIDSectionDataPolicy) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

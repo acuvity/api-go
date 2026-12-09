@@ -568,7 +568,7 @@ func (o *ThreatDefinition) DeepCopyInto(out *ThreatDefinition) {
 	*out = *target.(*ThreatDefinition)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ThreatDefinition) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -142,7 +142,7 @@ func (o *AIGatewayConfTokenPool) DeepCopyInto(out *AIGatewayConfTokenPool) {
 	*out = *target.(*AIGatewayConfTokenPool)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AIGatewayConfTokenPool) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

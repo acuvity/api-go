@@ -98,6 +98,9 @@ const (
 	// ScanResponseProviderTypeAgent represents the value Agent.
 	ScanResponseProviderTypeAgent ScanResponseProviderTypeValue = "Agent"
 
+	// ScanResponseProviderTypeEndpoint represents the value Endpoint.
+	ScanResponseProviderTypeEndpoint ScanResponseProviderTypeValue = "Endpoint"
+
 	// ScanResponseProviderTypeLLM represents the value LLM.
 	ScanResponseProviderTypeLLM ScanResponseProviderTypeValue = "LLM"
 
@@ -287,7 +290,8 @@ type ScanResponse struct {
 	Provider string `json:"provider" msgpack:"provider" bson:"provider" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType ScanResponseProviderTypeValue `json:"providerType" msgpack:"providerType" bson:"providertype" mapstructure:"providerType,omitempty"`
 
 	// The various reasons returned by the policy engine.
@@ -914,7 +918,7 @@ func (o *ScanResponse) DeepCopyInto(out *ScanResponse) {
 	*out = *target.(*ScanResponse)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *ScanResponse) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -1014,7 +1018,7 @@ func (o *ScanResponse) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "LLM", "MCPServer"}, false); err != nil {
+	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1440,11 +1444,12 @@ UpstreamError), the failing stage, and a human-readable message.`,
 		Type:           "string",
 	},
 	"ProviderType": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -1812,11 +1817,12 @@ UpstreamError), the failing stage, and a human-readable message.`,
 		Type:           "string",
 	},
 	"providertype": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -2060,7 +2066,8 @@ type SparseScanResponse struct {
 	Provider *string `json:"provider,omitempty" msgpack:"provider,omitempty" bson:"provider,omitempty" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType *ScanResponseProviderTypeValue `json:"providerType,omitempty" msgpack:"providerType,omitempty" bson:"providertype,omitempty" mapstructure:"providerType,omitempty"`
 
 	// The various reasons returned by the policy engine.

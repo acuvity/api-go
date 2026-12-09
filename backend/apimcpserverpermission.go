@@ -146,7 +146,7 @@ func (o *APIMCPServerPermission) DeepCopyInto(out *APIMCPServerPermission) {
 	*out = *target.(*APIMCPServerPermission)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *APIMCPServerPermission) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

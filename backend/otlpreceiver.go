@@ -143,7 +143,7 @@ func (o *OTLPReceiver) DeepCopyInto(out *OTLPReceiver) {
 	*out = *target.(*OTLPReceiver)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *OTLPReceiver) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

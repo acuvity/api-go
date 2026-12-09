@@ -98,6 +98,9 @@ const (
 	// PoliceResponseProviderTypeAgent represents the value Agent.
 	PoliceResponseProviderTypeAgent PoliceResponseProviderTypeValue = "Agent"
 
+	// PoliceResponseProviderTypeEndpoint represents the value Endpoint.
+	PoliceResponseProviderTypeEndpoint PoliceResponseProviderTypeValue = "Endpoint"
+
 	// PoliceResponseProviderTypeLLM represents the value LLM.
 	PoliceResponseProviderTypeLLM PoliceResponseProviderTypeValue = "LLM"
 
@@ -312,7 +315,8 @@ type PoliceResponse struct {
 	Provider string `json:"provider" msgpack:"provider" bson:"provider" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType PoliceResponseProviderTypeValue `json:"providerType" msgpack:"providerType" bson:"providertype" mapstructure:"providerType,omitempty"`
 
 	// The various reasons returned by the policy engine.
@@ -990,7 +994,7 @@ func (o *PoliceResponse) DeepCopyInto(out *PoliceResponse) {
 	*out = *target.(*PoliceResponse)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *PoliceResponse) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -1100,7 +1104,7 @@ func (o *PoliceResponse) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "LLM", "MCPServer"}, false); err != nil {
+	if err := elemental.ValidateStringInList("providerType", string(o.ProviderType), []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1588,11 +1592,12 @@ enforced.`,
 		Type:           "string",
 	},
 	"ProviderType": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -2014,11 +2019,12 @@ enforced.`,
 		Type:           "string",
 	},
 	"providertype": {
-		AllowedChoices: []string{"AIDomain", "Agent", "LLM", "MCPServer"},
+		AllowedChoices: []string{"AIDomain", "Agent", "Endpoint", "LLM", "MCPServer"},
 		BSONFieldName:  "providertype",
 		ConvertedName:  "ProviderType",
 		Description: `The type of the provider. AIDomain when no provider handled a request to a
-host targeted by an access policy.`,
+host targeted by an access policy. Endpoint when an agent reported a match of
+an endpoint policy.`,
 		Exposed:  true,
 		Name:     "providerType",
 		Required: true,
@@ -2287,7 +2293,8 @@ type SparsePoliceResponse struct {
 	Provider *string `json:"provider,omitempty" msgpack:"provider,omitempty" bson:"provider,omitempty" mapstructure:"provider,omitempty"`
 
 	// The type of the provider. AIDomain when no provider handled a request to a
-	// host targeted by an access policy.
+	// host targeted by an access policy. Endpoint when an agent reported a match of
+	// an endpoint policy.
 	ProviderType *PoliceResponseProviderTypeValue `json:"providerType,omitempty" msgpack:"providerType,omitempty" bson:"providertype,omitempty" mapstructure:"providerType,omitempty"`
 
 	// The various reasons returned by the policy engine.

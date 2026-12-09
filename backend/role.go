@@ -310,7 +310,7 @@ func (o *Role) DeepCopyInto(out *Role) {
 	*out = *target.(*Role)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *Role) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

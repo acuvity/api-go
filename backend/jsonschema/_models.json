@@ -459,11 +459,17 @@
     "egresspolicy": {
       "$ref": "egresspolicy.json"
     },
+    "endpointmatch": {
+      "$ref": "endpointmatch.json"
+    },
     "endpointpolicy": {
       "$ref": "endpointpolicy.json"
     },
     "endpointpolicypredicate": {
       "$ref": "endpointpolicypredicate.json"
+    },
+    "endpointpolicyreport": {
+      "$ref": "endpointpolicyreport.json"
     },
     "entraadminconsent": {
       "$ref": "entraadminconsent.json"

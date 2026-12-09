@@ -149,7 +149,7 @@ func (o *AppComponentTrafficRule) DeepCopyInto(out *AppComponentTrafficRule) {
 	*out = *target.(*AppComponentTrafficRule)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AppComponentTrafficRule) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

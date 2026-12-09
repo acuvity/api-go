@@ -165,7 +165,7 @@ func (o *AppGraphLinkLogEntry) DeepCopyInto(out *AppGraphLinkLogEntry) {
 	*out = *target.(*AppGraphLinkLogEntry)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AppGraphLinkLogEntry) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

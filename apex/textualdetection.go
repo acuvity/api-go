@@ -192,7 +192,7 @@ func (o *TextualDetection) DeepCopyInto(out *TextualDetection) {
 	*out = *target.(*TextualDetection)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *TextualDetection) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

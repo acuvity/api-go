@@ -346,7 +346,7 @@ func (o *AppComponentProvider) DeepCopyInto(out *AppComponentProvider) {
 	*out = *target.(*AppComponentProvider)
 }
 
-// Validate validates the current information stored into the structure.
+// Validate valides the current information stored into the structure.
 func (o *AppComponentProvider) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
