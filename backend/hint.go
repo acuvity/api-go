@@ -317,7 +317,7 @@ func (o *Hint) DeepCopyInto(out *Hint) {
 	*out = *target.(*Hint)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Hint) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

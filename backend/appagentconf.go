@@ -339,7 +339,7 @@ func (o *AppAgentConf) DeepCopyInto(out *AppAgentConf) {
 	*out = *target.(*AppAgentConf)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AppAgentConf) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -303,7 +303,7 @@ func (o *Latency) DeepCopyInto(out *Latency) {
 	*out = *target.(*Latency)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Latency) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -994,7 +994,7 @@ func (o *PoliceResponse) DeepCopyInto(out *PoliceResponse) {
 	*out = *target.(*PoliceResponse)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *PoliceResponse) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

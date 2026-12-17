@@ -155,7 +155,7 @@ func (o *DiscoveryConfiguration) DeepCopyInto(out *DiscoveryConfiguration) {
 	*out = *target.(*DiscoveryConfiguration)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DiscoveryConfiguration) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -1,0 +1,47 @@
+{
+  "$extends": [],
+  "$friendlyName": "Token Usage",
+  "$friendlyNamePlural": "Token Usages",
+  "$modelName": "TokenUsage",
+  "$modelPackage": "colektor",
+  "$modelResourceName": "tokenusages",
+  "$modelRestName": "tokenusage",
+  "additionalProperties": false,
+  "description": "The tokens used by a response, reported by the provider or estimated.",
+  "properties": {
+    "inputTokens": {
+      "$friendlyName": "Input Tokens",
+      "description": "The input tokens of the request, including the tokens the provider read from or wrote to its prompt cache.",
+      "title": "inputTokens",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "outputTokens": {
+      "$friendlyName": "Output Tokens",
+      "description": "The output tokens of the response.",
+      "title": "outputTokens",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "source": {
+      "$defaultValue": "Provider",
+      "$friendlyName": "Source",
+      "$required": true,
+      "description": "Where the numbers come from: reported by the provider, or estimated by Acuvity from the text when the provider reports nothing. A provider count always wins over an estimate for the same response.",
+      "enum": [
+        "Provider",
+        "Estimate"
+      ],
+      "title": "source"
+    }
+  },
+  "required": [
+    "source"
+  ],
+  "title": "TokenUsage",
+  "type": "object"
+}
