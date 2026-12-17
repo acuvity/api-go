@@ -126,7 +126,7 @@ func (o *KubernetesWorkloadGroupSetSelector) DeepCopyInto(out *KubernetesWorkloa
 	*out = *target.(*KubernetesWorkloadGroupSetSelector)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *KubernetesWorkloadGroupSetSelector) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

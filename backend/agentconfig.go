@@ -238,6 +238,10 @@ type AgentConfig struct {
 	// The namespace of the object.
 	Namespace string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
 
+	// How long a user is not shown the same Report notice on a site/process again
+	// (i.e: 30m, 2h). Cannot be lower than 5s.
+	NotifyCooldown string `json:"notifyCooldown" msgpack:"notifyCooldown" bson:"notifycooldown" mapstructure:"notifyCooldown,omitempty"`
+
 	// The name of the PAC configuration to use.
 	PacName string `json:"pacName" msgpack:"pacName" bson:"pacname" mapstructure:"pacName,omitempty"`
 
@@ -359,6 +363,7 @@ func NewAgentConfig() *AgentConfig {
 		EndpointPolicies:            []string{},
 		ListeningPort:               "8081",
 		LogLevel:                    AgentConfigLogLevelInfo,
+		NotifyCooldown:              "2h",
 		PingInterval:                "6h",
 		ReleaseTrain:                AgentConfigReleaseTrainStable,
 		ScanInterval:                "5m",
@@ -431,6 +436,7 @@ func (o *AgentConfig) GetBSON() (any, error) {
 	s.MetricsEnabled = o.MetricsEnabled
 	s.Name = o.Name
 	s.Namespace = o.Namespace
+	s.NotifyCooldown = o.NotifyCooldown
 	s.PacName = o.PacName
 	s.PauseEnabled = o.PauseEnabled
 	s.PingInterval = o.PingInterval
@@ -503,6 +509,7 @@ func (o *AgentConfig) SetBSON(raw bson.Raw) error {
 	o.MetricsEnabled = s.MetricsEnabled
 	o.Name = s.Name
 	o.Namespace = s.Namespace
+	o.NotifyCooldown = s.NotifyCooldown
 	o.PacName = s.PacName
 	o.PauseEnabled = s.PauseEnabled
 	o.PingInterval = s.PingInterval
@@ -659,6 +666,7 @@ func (o *AgentConfig) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			MetricsEnabled:                &o.MetricsEnabled,
 			Name:                          &o.Name,
 			Namespace:                     &o.Namespace,
+			NotifyCooldown:                &o.NotifyCooldown,
 			PacName:                       &o.PacName,
 			PauseEnabled:                  &o.PauseEnabled,
 			PingInterval:                  &o.PingInterval,
@@ -752,6 +760,8 @@ func (o *AgentConfig) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.Name = &(o.Name)
 		case "namespace":
 			sp.Namespace = &(o.Namespace)
+		case "notifyCooldown":
+			sp.NotifyCooldown = &(o.NotifyCooldown)
 		case "pacName":
 			sp.PacName = &(o.PacName)
 		case "pauseEnabled":
@@ -908,6 +918,9 @@ func (o *AgentConfig) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.Namespace != nil {
 		o.Namespace = *so.Namespace
+	}
+	if so.NotifyCooldown != nil {
+		o.NotifyCooldown = *so.NotifyCooldown
 	}
 	if so.PacName != nil {
 		o.PacName = *so.PacName
@@ -1076,7 +1089,8 @@ func (o *AgentConfig) DeepCopyInto(out *AgentConfig) {
 	*out = *target.(*AgentConfig)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
+// Transient attributes are skipped and need to be validated separately with ValidateTransient.
 func (o *AgentConfig) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -1135,6 +1149,10 @@ func (o *AgentConfig) Validate() error {
 	}
 
 	if err := ValidateTrimmed("name", o.Name); err != nil {
+		errors = errors.Append(err)
+	}
+
+	if err := ValidateDuration("notifyCooldown", o.NotifyCooldown); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -1201,6 +1219,50 @@ func (o *AgentConfig) Validate() error {
 	// Custom object validation.
 	if err := ValidateAgentConfig(o); err != nil {
 		errors = errors.Append(err)
+	}
+
+	if len(requiredErrors) > 0 {
+		return requiredErrors
+	}
+
+	if len(errors) > 0 {
+		return errors
+	}
+
+	return nil
+}
+
+// ValidateTransient validates the transient attributes, nested ones included,
+// and records it in r if not nil. Call it once the object is complete.
+func (o *AgentConfig) ValidateTransient(r elemental.TransientValidationRecorder) error {
+
+	elemental.ResetDefaultForZeroValues(o)
+
+	if r != nil {
+		r.RecordTransientValidation()
+	}
+
+	return o.validateTransient(true)
+}
+
+// ValidateTransientValues only validates the transient attributes that are set.
+func (o *AgentConfig) ValidateTransientValues() error {
+
+	elemental.ResetDefaultForZeroValues(o)
+
+	return o.validateTransient(false)
+}
+
+func (o *AgentConfig) validateTransient(withRequired bool) error {
+
+	errors := elemental.Errors{}
+	requiredErrors := elemental.Errors{}
+
+	if o.TunnelProxyAuth != nil {
+		if err := o.TunnelProxyAuth.validateTransient(withRequired); err != nil {
+			elemental.InjectAttributePath(err, "tunnelProxyAuth")
+			errors = errors.Append(err)
+		}
 	}
 
 	if len(requiredErrors) > 0 {
@@ -1297,6 +1359,8 @@ func (o *AgentConfig) ValueForAttribute(name string) any {
 		return o.Name
 	case "namespace":
 		return o.Namespace
+	case "notifyCooldown":
+		return o.NotifyCooldown
 	case "pacName":
 		return o.PacName
 	case "pauseEnabled":
@@ -1709,6 +1773,18 @@ system.`,
 		Setter:         true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"NotifyCooldown": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "notifycooldown",
+		ConvertedName:  "NotifyCooldown",
+		DefaultValue:   "2h",
+		Description: `How long a user is not shown the same Report notice on a site/process again
+(i.e: 30m, 2h). Cannot be lower than 5s.`,
+		Exposed: true,
+		Name:    "notifyCooldown",
+		Stored:  true,
+		Type:    "string",
 	},
 	"PacName": {
 		AllowedChoices: []string{},
@@ -2358,6 +2434,18 @@ system.`,
 		Stored:         true,
 		Type:           "string",
 	},
+	"notifycooldown": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "notifycooldown",
+		ConvertedName:  "NotifyCooldown",
+		DefaultValue:   "2h",
+		Description: `How long a user is not shown the same Report notice on a site/process again
+(i.e: 30m, 2h). Cannot be lower than 5s.`,
+		Exposed: true,
+		Name:    "notifyCooldown",
+		Stored:  true,
+		Type:    "string",
+	},
 	"pacname": {
 		AllowedChoices: []string{},
 		BSONFieldName:  "pacname",
@@ -2820,6 +2908,10 @@ type SparseAgentConfig struct {
 	// The namespace of the object.
 	Namespace *string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
 
+	// How long a user is not shown the same Report notice on a site/process again
+	// (i.e: 30m, 2h). Cannot be lower than 5s.
+	NotifyCooldown *string `json:"notifyCooldown,omitempty" msgpack:"notifyCooldown,omitempty" bson:"notifycooldown,omitempty" mapstructure:"notifyCooldown,omitempty"`
+
 	// The name of the PAC configuration to use.
 	PacName *string `json:"pacName,omitempty" msgpack:"pacName,omitempty" bson:"pacname,omitempty" mapstructure:"pacName,omitempty"`
 
@@ -3053,6 +3145,9 @@ func (o *SparseAgentConfig) GetBSON() (any, error) {
 	if o.Namespace != nil {
 		s.Namespace = o.Namespace
 	}
+	if o.NotifyCooldown != nil {
+		s.NotifyCooldown = o.NotifyCooldown
+	}
 	if o.PacName != nil {
 		s.PacName = o.PacName
 	}
@@ -3233,6 +3328,9 @@ func (o *SparseAgentConfig) SetBSON(raw bson.Raw) error {
 	}
 	if s.Namespace != nil {
 		o.Namespace = s.Namespace
+	}
+	if s.NotifyCooldown != nil {
+		o.NotifyCooldown = s.NotifyCooldown
 	}
 	if s.PacName != nil {
 		o.PacName = s.PacName
@@ -3415,6 +3513,9 @@ func (o *SparseAgentConfig) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.Namespace != nil {
 		out.Namespace = *o.Namespace
+	}
+	if o.NotifyCooldown != nil {
+		out.NotifyCooldown = *o.NotifyCooldown
 	}
 	if o.PacName != nil {
 		out.PacName = *o.PacName
@@ -3703,6 +3804,7 @@ type mongoAttributesAgentConfig struct {
 	MetricsEnabled                bool                             `bson:"metricsenabled"`
 	Name                          string                           `bson:"name"`
 	Namespace                     string                           `bson:"namespace,omitempty"`
+	NotifyCooldown                string                           `bson:"notifycooldown"`
 	PacName                       string                           `bson:"pacname"`
 	PauseEnabled                  bool                             `bson:"pauseenabled"`
 	PingInterval                  string                           `bson:"pinginterval"`
@@ -3760,6 +3862,7 @@ type mongoAttributesSparseAgentConfig struct {
 	MetricsEnabled                *bool                             `bson:"metricsenabled,omitempty"`
 	Name                          *string                           `bson:"name,omitempty"`
 	Namespace                     *string                           `bson:"namespace,omitempty"`
+	NotifyCooldown                *string                           `bson:"notifycooldown,omitempty"`
 	PacName                       *string                           `bson:"pacname,omitempty"`
 	PauseEnabled                  *bool                             `bson:"pauseenabled,omitempty"`
 	PingInterval                  *string                           `bson:"pinginterval,omitempty"`

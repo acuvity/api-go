@@ -153,7 +153,7 @@ func (o *AgentDiscoveredMCP) DeepCopyInto(out *AgentDiscoveredMCP) {
 	*out = *target.(*AgentDiscoveredMCP)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AgentDiscoveredMCP) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -629,7 +629,7 @@ func (o *DataSinkRun) DeepCopyInto(out *DataSinkRun) {
 	*out = *target.(*DataSinkRun)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSinkRun) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -396,7 +396,7 @@ func (o *LogBundle) DeepCopyInto(out *LogBundle) {
 	*out = *target.(*LogBundle)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *LogBundle) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

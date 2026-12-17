@@ -134,7 +134,7 @@ func (o *RequestTrace) DeepCopyInto(out *RequestTrace) {
 	*out = *target.(*RequestTrace)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *RequestTrace) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

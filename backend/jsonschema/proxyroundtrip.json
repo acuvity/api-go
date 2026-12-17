@@ -464,6 +464,12 @@
         "Output"
       ],
       "title": "type"
+    },
+    "usage": {
+      "$friendlyName": "Usage",
+      "$ref": "tokenusage.json",
+      "description": "The tokens used by the response, when known.",
+      "title": "usage"
     }
   },
   "required": [

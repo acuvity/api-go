@@ -135,7 +135,7 @@ func (o *IdentityRef) DeepCopyInto(out *IdentityRef) {
 	*out = *target.(*IdentityRef)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *IdentityRef) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -306,6 +306,16 @@
         "null"
       ]
     },
+    "notifyCooldown": {
+      "$defaultValue": "2h",
+      "$friendlyName": "Notify Cooldown",
+      "description": "How long a user is not shown the same Report notice on a site/process again (i.e: 30m, 2h). Cannot be lower than 5s.",
+      "title": "notifyCooldown",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "pacName": {
       "$friendlyName": "PAC Configuration Name",
       "description": "The name of the PAC configuration to use.",

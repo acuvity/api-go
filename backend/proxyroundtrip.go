@@ -443,6 +443,9 @@ type ProxyRoundtrip struct {
 	// The type of text.
 	Type ProxyRoundtripTypeValue `json:"type" msgpack:"type" bson:"type" mapstructure:"type,omitempty"`
 
+	// The tokens used by the response, when known.
+	Usage *TokenUsage `json:"usage,omitempty" msgpack:"usage,omitempty" bson:"usage,omitempty" mapstructure:"usage,omitempty"`
+
 	ModelVersion int `json:"-" msgpack:"-" bson:"_modelversion"`
 }
 
@@ -540,6 +543,7 @@ func (o *ProxyRoundtrip) GetBSON() (any, error) {
 	s.Tools = o.Tools
 	s.Trace = o.Trace
 	s.Type = o.Type
+	s.Usage = o.Usage
 
 	return s, nil
 }
@@ -606,6 +610,7 @@ func (o *ProxyRoundtrip) SetBSON(raw bson.Raw) error {
 	o.Tools = s.Tools
 	o.Trace = s.Trace
 	o.Type = s.Type
+	o.Usage = s.Usage
 
 	return nil
 }
@@ -732,6 +737,7 @@ func (o *ProxyRoundtrip) ToSparse(fields ...string) elemental.SparseIdentifiable
 			Tools:                     &o.Tools,
 			Trace:                     o.Trace,
 			Type:                      &o.Type,
+			Usage:                     o.Usage,
 		}
 	}
 
@@ -838,6 +844,8 @@ func (o *ProxyRoundtrip) ToSparse(fields ...string) elemental.SparseIdentifiable
 			sp.Trace = o.Trace
 		case "type":
 			sp.Type = &(o.Type)
+		case "usage":
+			sp.Usage = o.Usage
 		}
 	}
 
@@ -1001,6 +1009,9 @@ func (o *ProxyRoundtrip) Patch(sparse elemental.SparseIdentifiable) {
 	if so.Type != nil {
 		o.Type = *so.Type
 	}
+	if so.Usage != nil {
+		o.Usage = so.Usage
+	}
 }
 
 // EncryptAttributes encrypts the attributes marked as `encrypted` using the given encrypter.
@@ -1111,6 +1122,12 @@ func (o *ProxyRoundtrip) EncryptAttributes(encrypter elemental.AttributeEncrypte
 	if o.Trace != nil {
 		if err := o.Trace.EncryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to encrypt ref attribute 'Trace' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	if o.Usage != nil {
+		if err := o.Usage.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'Usage' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -1228,6 +1245,12 @@ func (o *ProxyRoundtrip) DecryptAttributes(encrypter elemental.AttributeEncrypte
 		}
 	}
 
+	if o.Usage != nil {
+		if err := o.Usage.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'Usage' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	return nil
 }
 
@@ -1255,7 +1278,7 @@ func (o *ProxyRoundtrip) DeepCopyInto(out *ProxyRoundtrip) {
 	*out = *target.(*ProxyRoundtrip)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ProxyRoundtrip) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -1419,6 +1442,13 @@ func (o *ProxyRoundtrip) Validate() error {
 		errors = errors.Append(err)
 	}
 
+	if o.Usage != nil {
+		if err := o.Usage.Validate(); err != nil {
+			elemental.InjectAttributePath(err, "usage")
+			errors = errors.Append(err)
+		}
+	}
+
 	if len(requiredErrors) > 0 {
 		return requiredErrors
 	}
@@ -1553,6 +1583,8 @@ func (o *ProxyRoundtrip) ValueForAttribute(name string) any {
 		return o.Trace
 	case "type":
 		return o.Type
+	case "usage":
+		return o.Usage
 	}
 
 	return nil
@@ -2173,6 +2205,17 @@ matched. Empty when the token carries no region.`,
 		Stored:         true,
 		Type:           "enum",
 	},
+	"Usage": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "usage",
+		ConvertedName:  "Usage",
+		Description:    `The tokens used by the response, when known.`,
+		Exposed:        true,
+		Name:           "usage",
+		Stored:         true,
+		SubType:        "tokenusage",
+		Type:           "ref",
+	},
 }
 
 // ProxyRoundtripLowerCaseAttributesMap represents the map of attribute for ProxyRoundtrip.
@@ -2790,6 +2833,17 @@ matched. Empty when the token carries no region.`,
 		Stored:         true,
 		Type:           "enum",
 	},
+	"usage": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "usage",
+		ConvertedName:  "Usage",
+		Description:    `The tokens used by the response, when known.`,
+		Exposed:        true,
+		Name:           "usage",
+		Stored:         true,
+		SubType:        "tokenusage",
+		Type:           "ref",
+	},
 }
 
 // SparseProxyRoundtripsList represents a list of SparseProxyRoundtrips
@@ -3079,6 +3133,9 @@ type SparseProxyRoundtrip struct {
 	// The type of text.
 	Type *ProxyRoundtripTypeValue `json:"type,omitempty" msgpack:"type,omitempty" bson:"type,omitempty" mapstructure:"type,omitempty"`
 
+	// The tokens used by the response, when known.
+	Usage *TokenUsage `json:"usage,omitempty" msgpack:"usage,omitempty" bson:"usage,omitempty" mapstructure:"usage,omitempty"`
+
 	ModelVersion int `json:"-" msgpack:"-" bson:"_modelversion"`
 }
 
@@ -3269,6 +3326,9 @@ func (o *SparseProxyRoundtrip) GetBSON() (any, error) {
 	if o.Type != nil {
 		s.Type = o.Type
 	}
+	if o.Usage != nil {
+		s.Usage = o.Usage
+	}
 
 	return s, nil
 }
@@ -3431,6 +3491,9 @@ func (o *SparseProxyRoundtrip) SetBSON(raw bson.Raw) error {
 	}
 	if s.Type != nil {
 		o.Type = s.Type
+	}
+	if s.Usage != nil {
+		o.Usage = s.Usage
 	}
 
 	return nil
@@ -3596,6 +3659,9 @@ func (o *SparseProxyRoundtrip) ToPlain() elemental.PlainIdentifiable {
 	if o.Type != nil {
 		out.Type = *o.Type
 	}
+	if o.Usage != nil {
+		out.Usage = o.Usage
+	}
 
 	return out
 }
@@ -3719,6 +3785,12 @@ func (o *SparseProxyRoundtrip) EncryptAttributes(encrypter elemental.AttributeEn
 		}
 	}
 
+	if o.Usage != nil {
+		if err := o.Usage.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'Usage' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	return nil
 }
 
@@ -3838,6 +3910,12 @@ func (o *SparseProxyRoundtrip) DecryptAttributes(encrypter elemental.AttributeEn
 	if o.Trace != nil {
 		if err := o.Trace.DecryptAttributes(encrypter); err != nil {
 			return fmt.Errorf("unable to decrypt ref attribute 'Trace' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
+		}
+	}
+
+	if o.Usage != nil {
+		if err := o.Usage.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'Usage' for 'ProxyRoundtrip' (%s): %w", o.Identifier(), err)
 		}
 	}
 
@@ -3966,6 +4044,7 @@ type mongoAttributesProxyRoundtrip struct {
 	Tools                     map[string]*Tool                          `bson:"tools,omitempty"`
 	Trace                     *TraceRef                                 `bson:"trace,omitempty"`
 	Type                      ProxyRoundtripTypeValue                   `bson:"type"`
+	Usage                     *TokenUsage                               `bson:"usage,omitempty"`
 }
 type mongoAttributesSparseProxyRoundtrip struct {
 	ID                        bson.ObjectId                              `bson:"_id,omitempty"`
@@ -4017,4 +4096,5 @@ type mongoAttributesSparseProxyRoundtrip struct {
 	Tools                     *map[string]*Tool                          `bson:"tools,omitempty"`
 	Trace                     *TraceRef                                  `bson:"trace,omitempty"`
 	Type                      *ProxyRoundtripTypeValue                   `bson:"type,omitempty"`
+	Usage                     *TokenUsage                                `bson:"usage,omitempty"`
 }

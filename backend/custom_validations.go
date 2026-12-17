@@ -13,6 +13,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"maps"
+	"math"
 	"net"
 	"net/http"
 	"net/mail"
@@ -45,6 +46,22 @@ const (
 	maxLogoPixels = 4 * 1024 * 1024
 	minLogoHeight = 24
 )
+
+// MaxApprovalRequestTTL is the longest an approval request can stay pending.
+const MaxApprovalRequestTTL = 7 * 24 * time.Hour
+
+func ValidateApprovalRequestExpiration(attribute string, expiration time.Time) error {
+
+	if expiration.IsZero() {
+		return nil
+	}
+
+	if expiration.After(time.Now().Add(MaxApprovalRequestTTL)) {
+		return makeErr(attribute, fmt.Sprintf("Attribute '%s' must be at most %s from now", attribute, MaxApprovalRequestTTL))
+	}
+
+	return nil
+}
 
 func ValidateDeployment(deployment *Deployment) error {
 
@@ -427,6 +444,9 @@ func validateModerations(attribute string, moderations []*Moderation, response b
 			if predicate.Key == PredicateKeyTools && response {
 				return makeErr(fmt.Sprintf("%s/%d/predicates/%d/key", attribute, i, j), "'Tools' can only be used on request moderations")
 			}
+			if predicate.Key == PredicateKeyTokenUsage && !response {
+				return makeErr(fmt.Sprintf("%s/%d/predicates/%d/key", attribute, i, j), "'TokenUsage' can only be used on response moderations")
+			}
 		}
 
 		if moderation.Redact {
@@ -550,6 +570,10 @@ func ValidateAccessPolicy(accessPolicy *AccessPolicy) error {
 
 		if criteria.Key == PredicateKeyMCPAttacks {
 			return makeErr(fmt.Sprintf("match/%d/key", i), "'MCPAttacks' can only be used in threat definitions")
+		}
+
+		if criteria.Key == PredicateKeyTokenUsage {
+			return makeErr(fmt.Sprintf("match/%d/key", i), "'TokenUsage' can only be used in content policies")
 		}
 
 		if criteria.Key == PredicateKeyMCPScope && accessPolicy.Action != AccessPolicyActionAllow {
@@ -1485,6 +1509,28 @@ func ValidatePredicate(p *Predicate) error {
 		}
 		if name, ok := v[0].(string); !ok || (name != PredicateProxyAccessGlobal && name != PredicateProxyAccessDirect) {
 			return makeErr("values/0", fmt.Sprintf("Key 'ProxyAccess' only supports values '%s' and '%s'", PredicateProxyAccessGlobal, PredicateProxyAccessDirect))
+		}
+
+	case PredicateKeyTokenUsage:
+		if o != PredicateOperatorEqualsOrGreaterThan {
+			return makeErr("operator", fmt.Sprintf("Key '%s' only supports operator 'EqualsOrGreaterThan'", p.Key))
+		}
+		if len(v) != 1 {
+			return makeErr("values", fmt.Sprintf("Key '%s' only supports one single value", p.Key))
+		}
+		switch t := p.Values[0].(type) {
+		case int, uint64, int64:
+		case float64:
+			// A JSON number is a float64: only a whole one fits an int64.
+			if t != math.Trunc(t) || t < math.MinInt64 || t >= math.MaxInt64 {
+				return makeErr("values/0", fmt.Sprintf("Key '%s' only supports a whole number. Found '%v'", p.Key, t))
+			}
+			p.Values[0] = int(t)
+		default:
+			return makeErr("values/0", fmt.Sprintf("Key '%s' only supports int value. Found '%T'", p.Key, t))
+		}
+		if limit, err := strconv.ParseInt(fmt.Sprint(p.Values[0]), 10, 64); err != nil || limit <= 0 {
+			return makeErr("values/0", fmt.Sprintf("Key '%s' only supports a positive value. Found '%v'", p.Key, p.Values[0]))
 		}
 
 	case PredicateKeyFeatureName:
@@ -2658,6 +2704,12 @@ func ValidateAgentConfig(agentConfig *AgentConfig) error {
 
 	if d, _ := time.ParseDuration(agentConfig.TokenValidity); d < 30*time.Second || d > 720*time.Hour {
 		return makeErr("tokenValidity", "'TokenValidity' cannot be lower than 30s or greater than 720h")
+	}
+
+	if agentConfig.NotifyCooldown != "" {
+		if d, _ := time.ParseDuration(agentConfig.NotifyCooldown); d < 5*time.Second {
+			return makeErr("notifyCooldown", "'NotifyCooldown' cannot be lower than 5s")
+		}
 	}
 
 	// Port

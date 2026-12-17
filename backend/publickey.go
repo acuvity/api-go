@@ -483,7 +483,7 @@ func (o *PublicKey) DeepCopyInto(out *PublicKey) {
 	*out = *target.(*PublicKey)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *PublicKey) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

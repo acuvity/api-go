@@ -107,6 +107,16 @@
         "null"
       ]
     },
+    "hornetCustomerID": {
+      "$creationOnly": true,
+      "$friendlyName": "Hornet Security Customer ID",
+      "description": "External Hornet Security customer identifier for Hornet customer mapping.",
+      "title": "hornetCustomerID",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "huggingfaceSigninEnabled": {
       "$friendlyName": "Huggingface Signin Enabled",
       "description": "Enables the global Sign In With Huggingface for the organization.",

@@ -130,7 +130,7 @@ func (o *EndpointMatch) DeepCopyInto(out *EndpointMatch) {
 	*out = *target.(*EndpointMatch)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *EndpointMatch) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

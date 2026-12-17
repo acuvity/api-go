@@ -463,7 +463,7 @@ func (o *DeploymentInstance) DeepCopyInto(out *DeploymentInstance) {
 	*out = *target.(*DeploymentInstance)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DeploymentInstance) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

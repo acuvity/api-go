@@ -152,7 +152,7 @@ func (o *ConnectionMonitorWorkloadGroupSelector) DeepCopyInto(out *ConnectionMon
 	*out = *target.(*ConnectionMonitorWorkloadGroupSelector)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ConnectionMonitorWorkloadGroupSelector) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

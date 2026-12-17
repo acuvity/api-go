@@ -435,7 +435,7 @@ func (o *OrgStorage) DeepCopyInto(out *OrgStorage) {
 	*out = *target.(*OrgStorage)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *OrgStorage) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

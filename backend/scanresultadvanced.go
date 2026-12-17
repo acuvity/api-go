@@ -154,7 +154,7 @@ func (o *ScanResultAdvanced) DeepCopyInto(out *ScanResultAdvanced) {
 	*out = *target.(*ScanResultAdvanced)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ScanResultAdvanced) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

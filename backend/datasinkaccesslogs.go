@@ -361,7 +361,7 @@ func (o *DataSinkAccessLogs) DeepCopyInto(out *DataSinkAccessLogs) {
 	*out = *target.(*DataSinkAccessLogs)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSinkAccessLogs) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

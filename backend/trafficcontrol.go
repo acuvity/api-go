@@ -156,7 +156,7 @@ func (o *TrafficControl) DeepCopyInto(out *TrafficControl) {
 	*out = *target.(*TrafficControl)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *TrafficControl) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

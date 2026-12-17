@@ -128,7 +128,7 @@ func (o *RegoBaseLibs) DeepCopyInto(out *RegoBaseLibs) {
 	*out = *target.(*RegoBaseLibs)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *RegoBaseLibs) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
