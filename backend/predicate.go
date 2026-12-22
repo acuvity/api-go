@@ -153,6 +153,9 @@ const (
 	// PredicateKeyTier represents the value Tier.
 	PredicateKeyTier PredicateKeyValue = "Tier"
 
+	// PredicateKeyTokenUsage represents the value TokenUsage.
+	PredicateKeyTokenUsage PredicateKeyValue = "TokenUsage"
+
 	// PredicateKeyToolUses represents the value ToolUses.
 	PredicateKeyToolUses PredicateKeyValue = "ToolUses"
 
@@ -335,7 +338,7 @@ func (o *Predicate) DeepCopyInto(out *Predicate) {
 	*out = *target.(*Predicate)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Predicate) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -347,7 +350,7 @@ func (o *Predicate) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
-	if err := elemental.ValidateStringInList("key", string(o.Key), []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "Tools", "ToolUses", "Topics", "Workspace"}, false); err != nil {
+	if err := elemental.ValidateStringInList("key", string(o.Key), []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "TokenUsage", "Tools", "ToolUses", "Topics", "Workspace"}, false); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -414,7 +417,7 @@ func (o *Predicate) ValueForAttribute(name string) any {
 // PredicateAttributesMap represents the map of attribute for Predicate.
 var PredicateAttributesMap = map[string]elemental.AttributeSpecification{
 	"Key": {
-		AllowedChoices: []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "Tools", "ToolUses", "Topics", "Workspace"},
+		AllowedChoices: []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "TokenUsage", "Tools", "ToolUses", "Topics", "Workspace"},
 		BSONFieldName:  "key",
 		ConvertedName:  "Key",
 		Description:    `The key of the predicate.`,
@@ -462,7 +465,7 @@ predicate true.`,
 // PredicateLowerCaseAttributesMap represents the map of attribute for Predicate.
 var PredicateLowerCaseAttributesMap = map[string]elemental.AttributeSpecification{
 	"key": {
-		AllowedChoices: []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "Tools", "ToolUses", "Topics", "Workspace"},
+		AllowedChoices: []string{"AIDomain", "AccessControlRisk", "Categories", "ClientType", "ComplianceRisk", "Confidentiality", "CustomDataTypes", "DataPolicyRisk", "DataSets", "DLP", "DstApp", "DstComponent", "DstIPRange", "DstProject", "Exploits", "EmailDomain", "FeatureName", "Gateways", "IsIngress", "Keywords", "Languages", "MCPScope", "MCPAttacks", "MCPServer", "Malcontents", "Metadata", "Modality", "Model", "PIIs", "Plugin", "Provider", "ProviderType", "ProxyAccess", "ProxyRegion", "Relevance", "RiskScore", "Secrets", "Size", "SrcApp", "SrcComponent", "SrcIPRange", "SrcProject", "SrcRegion", "Status", "Team", "Tier", "TokenUsage", "Tools", "ToolUses", "Topics", "Workspace"},
 		BSONFieldName:  "key",
 		ConvertedName:  "Key",
 		Description:    `The key of the predicate.`,

@@ -1,0 +1,49 @@
+{
+  "$extends": [],
+  "$friendlyName": "Discovered AI Domain Result",
+  "$friendlyNamePlural": "Discovered AI Domain Results",
+  "$modelName": "DiscoveredAIDomainResult",
+  "$modelPackage": "snitch",
+  "$modelResourceName": "discoveredaidomainresults",
+  "$modelRestName": "discoveredaidomainresult",
+  "additionalProperties": false,
+  "description": "An AI domain accessed during the time window.",
+  "properties": {
+    "classification": {
+      "$defaultValue": "AIEnabled",
+      "$friendlyName": "Classification",
+      "$readOnly": true,
+      "description": "The current classification of the AI domain.",
+      "enum": [
+        "AINative",
+        "AIEnabled"
+      ],
+      "title": "classification"
+    },
+    "domain": {
+      "$friendlyName": "Domain",
+      "$readOnly": true,
+      "description": "The AI domain.",
+      "title": "domain",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "level": {
+      "$friendlyName": "Level",
+      "$readOnly": true,
+      "description": "The current risk level of the AI domain. Empty when the AI domain has not been assessed yet.",
+      "enum": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "title": "level"
+    }
+  },
+  "required": [],
+  "title": "DiscoveredAIDomainResult",
+  "type": "object"
+}

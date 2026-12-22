@@ -44,7 +44,7 @@
     "approvalMode": {
       "$defaultValue": "NotApplicable",
       "$friendlyName": "Approval Mode",
-      "description": "Whether a person is interactively waiting for the approval. Only `ClientInteractive` moderations send the approval link. Must be `ClientInteractive` or `ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable` otherwise.",
+      "description": "Who sends the requests that need approval. `ClientInteractive` when a person sends them: they are told the request needs approval, with a link to check it, and send it again once it is approved. `ClientNonInteractive` when an autonomous agent sends them: the autonomous agent is told to poll for approval, and continues by itself once the request is approved. Must be `ClientInteractive` or `ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable` otherwise.",
       "enum": [
         "ClientInteractive",
         "ClientNonInteractive",

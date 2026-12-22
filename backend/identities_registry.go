@@ -96,6 +96,7 @@ var (
 
 		"digestreport":        DigestReportIdentity,
 		"digestreportrequest": DigestReportRequestIdentity,
+		"discoveredaidomain":  DiscoveredAIDomainIdentity,
 
 		"endpointpolicy": EndpointPolicyIdentity,
 
@@ -321,6 +322,7 @@ var (
 
 		"digestreports":        DigestReportIdentity,
 		"digestreportrequests": DigestReportRequestIdentity,
+		"discoveredaidomains":  DiscoveredAIDomainIdentity,
 
 		"endpointpolicies": EndpointPolicyIdentity,
 
@@ -743,6 +745,10 @@ var (
 			{"namespace", "ID"},
 		},
 		"digestreportrequest": nil,
+		"discoveredaidomain": {
+			{"namespace"},
+			{"namespace", "ID"},
+		},
 		"endpointpolicy": {
 			{":shard", ":unique", "zone", "zHash"},
 			{"namespace"},
@@ -1361,6 +1367,8 @@ func (f modelManager) Identifiable(identity elemental.Identity) elemental.Identi
 		return NewDigestReport()
 	case DigestReportRequestIdentity:
 		return NewDigestReportRequest()
+	case DiscoveredAIDomainIdentity:
+		return NewDiscoveredAIDomain()
 	case EndpointPolicyIdentity:
 		return NewEndpointPolicy()
 	case EntraAdminConsentIdentity:
@@ -1688,6 +1696,8 @@ func (f modelManager) SparseIdentifiable(identity elemental.Identity) elemental.
 		return NewSparseDigestReport()
 	case DigestReportRequestIdentity:
 		return NewSparseDigestReportRequest()
+	case DiscoveredAIDomainIdentity:
+		return NewSparseDiscoveredAIDomain()
 	case EndpointPolicyIdentity:
 		return NewSparseEndpointPolicy()
 	case EntraAdminConsentIdentity:
@@ -2023,6 +2033,8 @@ func (f modelManager) Identifiables(identity elemental.Identity) elemental.Ident
 		return &DigestReportsList{}
 	case DigestReportRequestIdentity:
 		return &DigestReportRequestsList{}
+	case DiscoveredAIDomainIdentity:
+		return &DiscoveredAIDomainsList{}
 	case EndpointPolicyIdentity:
 		return &EndpointPoliciesList{}
 	case EntraAdminConsentIdentity:
@@ -2348,6 +2360,8 @@ func (f modelManager) SparseIdentifiables(identity elemental.Identity) elemental
 		return &SparseDigestReportsList{}
 	case DigestReportRequestIdentity:
 		return &SparseDigestReportRequestsList{}
+	case DiscoveredAIDomainIdentity:
+		return &SparseDiscoveredAIDomainsList{}
 	case EndpointPolicyIdentity:
 		return &SparseEndpointPoliciesList{}
 	case EntraAdminConsentIdentity:
@@ -2727,6 +2741,8 @@ func (f modelManager) DetachedFromString(name string) any {
 		return NewDetector()
 	case "diagnostic", "Diagnostic":
 		return NewDiagnostic()
+	case "discoveredaidomainresult", "DiscoveredAIDomainResult":
+		return NewDiscoveredAIDomainResult()
 	case "discoveryconfiguration", "DiscoveryConfiguration":
 		return NewDiscoveryConfiguration()
 	case "dnsreport", "DNSReport":
@@ -2865,6 +2881,8 @@ func (f modelManager) DetachedFromString(name string) any {
 		return NewTLSState()
 	case "tokenref", "TokenRef":
 		return NewTokenRef()
+	case "tokenusage", "TokenUsage":
+		return NewTokenUsage()
 	case "tool", "Tool":
 		return NewTool()
 	case "toolargument", "ToolArgument":
@@ -2973,6 +2991,7 @@ func AllIdentities() []elemental.Identity {
 		DeploymentInstanceIdentity,
 		DigestReportIdentity,
 		DigestReportRequestIdentity,
+		DiscoveredAIDomainIdentity,
 		EndpointPolicyIdentity,
 		EntraAdminConsentIdentity,
 		EntraSourceIdentity,
@@ -3200,6 +3219,8 @@ func AliasesForIdentity(identity elemental.Identity) []string {
 	case DigestReportIdentity:
 		return []string{}
 	case DigestReportRequestIdentity:
+		return []string{}
+	case DiscoveredAIDomainIdentity:
 		return []string{}
 	case EndpointPolicyIdentity:
 		return []string{}

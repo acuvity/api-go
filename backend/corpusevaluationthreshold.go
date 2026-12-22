@@ -155,7 +155,7 @@ func (o *CorpusEvaluationThreshold) DeepCopyInto(out *CorpusEvaluationThreshold)
 	*out = *target.(*CorpusEvaluationThreshold)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CorpusEvaluationThreshold) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

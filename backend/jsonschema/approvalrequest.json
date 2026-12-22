@@ -39,7 +39,7 @@
       "$defaultValue": "ClientNonInteractive",
       "$friendlyName": "Approval Mode",
       "$readOnly": true,
-      "description": "Whether a person is interactively waiting for the approval, resolved from the moderations of the request by the service. If any moderation is `ClientInteractive`, so is the request.",
+      "description": "Who sent the request, resolved by the service from the moderations that require its approval. `ClientInteractive` when a person sends it: they are told it needs approval, with a link to check it, and send it again once it is approved. `ClientNonInteractive` when an autonomous agent sends it: the autonomous agent is told to poll for approval, and continues by itself once the request is approved. If any of the moderations is `ClientInteractive`, so is the request.",
       "enum": [
         "ClientInteractive",
         "ClientNonInteractive"
@@ -95,6 +95,15 @@
       "$readOnly": true,
       "description": "The identity that made the decision. Set by the service on a decision.",
       "title": "decidedBy",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expirationTime": {
+      "$friendlyName": "Expiration Time",
+      "description": "The time after which a request that is still `Pending` is rejected. Defaults to 7 days after the creation, which is also the maximum. Its approvers can move it while it is `Pending`.",
+      "title": "expirationTime",
       "type": [
         "string",
         "null"
@@ -169,7 +178,7 @@
     "state": {
       "$defaultValue": "Pending",
       "$friendlyName": "State",
-      "description": "The state of the approval request.",
+      "description": "The state of the approval request. A `Pending` request is `Rejected` once its `expirationTime` has passed.",
       "enum": [
         "Pending",
         "Approved",

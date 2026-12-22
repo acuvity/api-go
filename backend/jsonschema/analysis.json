@@ -76,7 +76,7 @@
     "features": {
       "$friendlyName": "Features",
       "$readOnly": true,
-      "description": "The entitlements the organization has, set from its admin org: each entitlement attribute that is true, lowercased and without its prefix (entitlementScanCloud is scancloud). The pipelines decide what to do with them.",
+      "description": "The entitlements the organization has, set from its admin org: each entitlement attribute that is true, lowercased and without its prefix (entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide what to do with them.",
       "items": {
         "type": [
           "string",

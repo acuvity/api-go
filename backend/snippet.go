@@ -142,7 +142,7 @@ func (o *Snippet) DeepCopyInto(out *Snippet) {
 	*out = *target.(*Snippet)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Snippet) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

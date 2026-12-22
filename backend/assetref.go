@@ -150,7 +150,7 @@ func (o *AssetRef) DeepCopyInto(out *AssetRef) {
 	*out = *target.(*AssetRef)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AssetRef) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

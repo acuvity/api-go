@@ -10,10 +10,10 @@ require (
 	github.com/mitchellh/copystructure v1.2.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spaolacci/murmur3 v1.1.0
-	go.acuvity.ai/a3s v0.0.0-20261204192049-f3fae5e1d12b
-	go.acuvity.ai/aculib v0.0.0-20261120190722-5b232614c0fe
+	go.acuvity.ai/a3s v0.0.0-20261211161716-02468dda27e1
+	go.acuvity.ai/aculib v0.0.0-20261209213227-779c2fbd3a42
 	go.acuvity.ai/elemental v0.0.0-20261203220740-33acad3ac7da
-	go.opentelemetry.io/collector/pdata v1.72.0
+	go.opentelemetry.io/collector/pdata v1.73.0
 )
 
 require (
@@ -49,13 +49,13 @@ require (
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
 	github.com/xeipuuv/gojsonschema v1.2.0 // indirect
 	go.acuvity.ai/regolithe v0.0.0-20260723001905-94d204bf1aa4 // indirect
-	go.acuvity.ai/tg v1.0.1-0.20260708162706-306a91e4d7dd // indirect
-	go.opentelemetry.io/collector/featuregate v1.72.0 // indirect
+	go.acuvity.ai/tg v1.0.1-0.20261209164151-7ee837826ed8 // indirect
+	go.opentelemetry.io/collector/featuregate v1.73.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	gopkg.in/ini.v1 v1.67.3 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect

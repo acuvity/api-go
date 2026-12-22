@@ -2,7 +2,8 @@
   "$extends": [
     "@sharded",
     "@identifiable",
-    "@timed"
+    "@timed",
+    "@principalable"
   ],
   "$friendlyName": "Log Bundle",
   "$friendlyNamePlural": "Log Bundles",
@@ -64,6 +65,13 @@
         "null"
       ]
     },
+    "principal": {
+      "$friendlyName": "Principal",
+      "$ref": "principal.json",
+      "$required": true,
+      "description": "The principal of the object.",
+      "title": "principal"
+    },
     "type": {
       "$defaultValue": "Agent",
       "$friendlyName": "Type",
@@ -87,7 +95,8 @@
   "required": [
     "data",
     "hostname",
-    "name"
+    "name",
+    "principal"
   ],
   "title": "LogBundle",
   "type": "object"

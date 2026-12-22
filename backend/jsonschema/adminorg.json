@@ -61,16 +61,6 @@
         "null"
       ]
     },
-    "entitlementScanCloud": {
-      "$defaultValue": false,
-      "$friendlyName": "Scan Cloud Entitlement",
-      "description": "Indicates whether the organization is entitled to Proofpoint Scan Cloud DLP detection.",
-      "title": "entitlementScanCloud",
-      "type": [
-        "boolean",
-        "null"
-      ]
-    },
     "forceReimportTemplate": {
       "$friendlyName": "Force Reimport Template",
       "description": "This property if true will force reimport the template data. Setting it false is a noop.",
@@ -104,6 +94,16 @@
       "title": "googleSigninEnabled",
       "type": [
         "boolean",
+        "null"
+      ]
+    },
+    "hornetCustomerID": {
+      "$creationOnly": true,
+      "$friendlyName": "Hornet Security Customer ID",
+      "description": "External Hornet Security customer identifier for Hornet customer mapping.",
+      "title": "hornetCustomerID",
+      "type": [
+        "string",
         "null"
       ]
     },

@@ -417,11 +417,6 @@
             "description": "Indicates whether the organization is entitled to use Data Sinks.",
             "type": "boolean"
           },
-          "entitlementScanCloud": {
-            "default": false,
-            "description": "Indicates whether the organization is entitled to Proofpoint Scan Cloud DLP\ndetection.",
-            "type": "boolean"
-          },
           "forceReimportTemplate": {
             "description": "This property if true will force reimport the template data. Setting it false is\na noop.",
             "type": "boolean"
@@ -437,6 +432,10 @@
           "googleSigninEnabled": {
             "description": "Enables the global Sign In With Google for the organization.",
             "type": "boolean"
+          },
+          "hornetCustomerID": {
+            "description": "External Hornet Security customer identifier for Hornet customer mapping.",
+            "type": "string"
           },
           "huggingfaceSigninEnabled": {
             "description": "Enables the global Sign In With Huggingface for the organization.",
@@ -815,6 +814,12 @@
             "readOnly": true,
             "type": "string"
           },
+          "notifyCooldown": {
+            "default": "2h",
+            "description": "How long a user is not shown the same Report notice on a site/process again\n(i.e: 30m, 2h). Cannot be lower than 5s.",
+            "example": "30m",
+            "type": "string"
+          },
           "pacName": {
             "description": "The name of the PAC configuration to use.",
             "example": "default",
@@ -833,6 +838,11 @@
           "priority": {
             "description": "Set the priority for this agent configuration. When multiple agent\nconfigurations match an acushield user's claims, the priority determines which\nconfiguration takes precedence. A lower numeric value indicates a higher\npriority, meaning configurations with smaller numbers will be applied first.\nValues can be negative.",
             "type": "integer"
+          },
+          "processPollInterval": {
+            "description": "How often the agent polls the system for running processes to report the ones\nmatching an endpoint policy (i.e: 5m, 1h). Cannot be lower than 1m.",
+            "example": "5m",
+            "type": "string"
           },
           "region": {
             "description": "The region whose endpoints the client uses, such as the apex of the region.\nEmpty, the client uses the global endpoints. A region set on the client\nitself, at installation, takes precedence.",
@@ -3454,9 +3464,9 @@
             "type": "string"
           },
           "features": {
-            "description": "The entitlements the organization has, set from its admin org: each\nentitlement attribute that is true, lowercased and without its prefix\n(entitlementScanCloud is scancloud). The pipelines decide what to do with\nthem.",
+            "description": "The entitlements the organization has, set from its admin org: each\nentitlement attribute that is true, lowercased and without its prefix\n(entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide\nwhat to do with them.",
             "example": [
-              "scancloud"
+              "dsgfindingsexport"
             ],
             "items": {
               "type": "string"
@@ -5636,7 +5646,7 @@
           },
           "approvalMode": {
             "default": "ClientNonInteractive",
-            "description": "Whether a person is interactively waiting for the approval, resolved from\nthe moderations of the request by the service. If any moderation is\n`ClientInteractive`, so is the request.",
+            "description": "Who sent the request, resolved by the service from the moderations that\nrequire its approval. `ClientInteractive` when a person sends it: they are\ntold it needs approval, with a link to check it, and send it again once it\nis approved. `ClientNonInteractive` when an autonomous agent sends it: the\nautonomous agent is told to poll for approval, and continues by itself\nonce the request is approved. If any of the moderations is `ClientInteractive`,\nso\nis the request.",
             "enum": [
               "ClientInteractive",
               "ClientNonInteractive"
@@ -5688,6 +5698,12 @@
             "readOnly": true,
             "type": "string"
           },
+          "expirationTime": {
+            "description": "The time after which a request that is still `Pending` is rejected. Defaults\nto 7 days after the creation, which is also the maximum. Its approvers can\nmove it while it is `Pending`.",
+            "example": "2025-03-29T14:35:00.123456789Z",
+            "format": "date-time",
+            "type": "string"
+          },
           "link": {
             "description": "The fixed link of the approval page.",
             "readOnly": true,
@@ -5729,7 +5745,7 @@
           },
           "state": {
             "default": "Pending",
-            "description": "The state of the approval request.",
+            "description": "The state of the approval request. A `Pending` request is `Rejected` once\nits `expirationTime` has passed.",
             "enum": [
               "Pending",
               "Approved",
@@ -8312,6 +8328,82 @@
             "default": "24h",
             "description": "The time window for the report. The report will span from `[now() - tw, now()]`.\n24h is the minimum.",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "discoveredaidomain": {
+        "description": "Lists the AI domains accessed from the namespace during the time window, with\nthe current risk level and classification of their AI domain. Domains no longer\nin the AI domain catalog are left out. Nothing is stored.",
+        "properties": {
+          "ID": {
+            "description": "ID is the identifier of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "end": {
+            "description": "The end of the time window in any format supported by\nhttps://github.com/araddon/dateparse.",
+            "example": "May 8, 2009 5:57:51 PM",
+            "type": "string"
+          },
+          "endRelative": {
+            "description": "The relative end of the time window as time.Duration.",
+            "example": "10h",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "The namespace of the object.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "result": {
+            "description": "The accessed AI domains, the highest risk level first, then by domain.",
+            "items": {
+              "$ref": "#/components/schemas/discoveredaidomainresult"
+            },
+            "type": "array"
+          },
+          "start": {
+            "description": "The start of the time window in any format supported by\nhttps://github.com/araddon/dateparse.",
+            "example": 1700083708672317036,
+            "type": "string"
+          },
+          "startRelative": {
+            "description": "The relative start of the time window as time.Duration.",
+            "example": "10h",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "discoveredaidomainresult": {
+        "description": "An AI domain accessed during the time window.",
+        "properties": {
+          "classification": {
+            "default": "AIEnabled",
+            "description": "The current classification of the AI domain.",
+            "enum": [
+              "AINative",
+              "AIEnabled"
+            ],
+            "example": "AINative",
+            "readOnly": true
+          },
+          "domain": {
+            "description": "The AI domain.",
+            "example": "openai.com",
+            "readOnly": true,
+            "type": "string"
+          },
+          "level": {
+            "description": "The current risk level of the AI domain. Empty when the AI domain has not been\nassessed yet.",
+            "enum": [
+              "Low",
+              "Medium",
+              "High",
+              "Critical"
+            ],
+            "example": "Medium",
+            "readOnly": true
           }
         },
         "type": "object"
@@ -11226,6 +11318,9 @@
             "readOnly": true,
             "type": "string"
           },
+          "principal": {
+            "$ref": "#/components/schemas/principal"
+          },
           "type": {
             "default": "Agent",
             "description": "The type of log bundle.",
@@ -11243,7 +11338,8 @@
         "required": [
           "data",
           "hostname",
-          "name"
+          "name",
+          "principal"
         ],
         "type": "object"
       },
@@ -12657,7 +12753,7 @@
           },
           "approvalMode": {
             "default": "NotApplicable",
-            "description": "Whether a person is interactively waiting for the approval. Only\n`ClientInteractive`\nmoderations send the approval link. Must be `ClientInteractive` or\n`ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable`\notherwise.",
+            "description": "Who sends the requests that need approval. `ClientInteractive` when a person\nsends them: they are told the request needs approval, with a link to check\nit, and send it again once it is approved. `ClientNonInteractive` when an\nautonomous agent sends them: the autonomous agent is told to poll for\napproval, and continues by itself once the request is approved. Must be\n`ClientInteractive` or `ClientNonInteractive` when `action` is\n`RequireApproval`, and `NotApplicable` otherwise.",
             "enum": [
               "ClientInteractive",
               "ClientNonInteractive",
@@ -13921,6 +14017,7 @@
               "Status",
               "Team",
               "Tier",
+              "TokenUsage",
               "Tools",
               "ToolUses",
               "Topics",
@@ -15322,6 +15419,9 @@
               "Input",
               "Output"
             ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/tokenusage"
           }
         },
         "required": [
@@ -17173,6 +17273,33 @@
         },
         "required": [
           "tokenID"
+        ],
+        "type": "object"
+      },
+      "tokenusage": {
+        "description": "The tokens used by a response, reported by the provider or estimated.",
+        "properties": {
+          "inputTokens": {
+            "description": "The input tokens of the request, including the tokens the provider read from or\nwrote to its prompt cache.",
+            "example": 4312,
+            "type": "integer"
+          },
+          "outputTokens": {
+            "description": "The output tokens of the response.",
+            "example": 250,
+            "type": "integer"
+          },
+          "source": {
+            "default": "Provider",
+            "description": "Where the numbers come from: reported by the provider, or estimated by\nAcuvity from the text when the provider reports nothing. A provider count\nalways wins over an estimate for the same response.",
+            "enum": [
+              "Provider",
+              "Estimate"
+            ]
+          }
+        },
+        "required": [
+          "source"
         ],
         "type": "object"
       },
@@ -24380,6 +24507,37 @@
           }
         }
       ]
+    },
+    "/discoveredaidomains": {
+      "post": {
+        "description": "Lists the AI domains accessed during a time window.",
+        "operationId": "create-DiscoveredAIDomain",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/discoveredaidomain"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/discoveredaidomain"
+                }
+              }
+            },
+            "description": "n/a"
+          }
+        },
+        "tags": [
+          "core"
+        ]
+      }
     },
     "/endpointpolicies": {
       "get": {

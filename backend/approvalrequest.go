@@ -128,9 +128,14 @@ type ApprovalRequest struct {
 	// the service.
 	AlertDefinition string `json:"alertDefinition" msgpack:"alertDefinition" bson:"alertdefinition" mapstructure:"alertDefinition,omitempty"`
 
-	// Whether a person is interactively waiting for the approval, resolved from
-	// the moderations of the request by the service. If any moderation is
-	// `ClientInteractive`, so is the request.
+	// Who sent the request, resolved by the service from the moderations that
+	// require its approval. `ClientInteractive` when a person sends it: they are
+	// told it needs approval, with a link to check it, and send it again once it
+	// is approved. `ClientNonInteractive` when an autonomous agent sends it: the
+	// autonomous agent is told to poll for approval, and continues by itself
+	// once the request is approved. If any of the moderations is `ClientInteractive`,
+	// so
+	// is the request.
 	ApprovalMode ApprovalRequestApprovalModeValue `json:"approvalMode" msgpack:"approvalMode" bson:"approvalmode" mapstructure:"approvalMode,omitempty"`
 
 	// The ID of the task created by apex.
@@ -151,6 +156,11 @@ type ApprovalRequest struct {
 
 	// The identity that made the decision. Set by the service on a decision.
 	DecidedBy string `json:"decidedBy" msgpack:"decidedBy" bson:"decidedby" mapstructure:"decidedBy,omitempty"`
+
+	// The time after which a request that is still `Pending` is rejected. Defaults
+	// to 7 days after the creation, which is also the maximum. Its approvers can
+	// move it while it is `Pending`.
+	ExpirationTime time.Time `json:"expirationTime" msgpack:"expirationTime" bson:"expirationtime" mapstructure:"expirationTime,omitempty"`
 
 	// The fixed link of the approval page.
 	Link string `json:"link" msgpack:"link" bson:"-" mapstructure:"link,omitempty"`
@@ -175,7 +185,8 @@ type ApprovalRequest struct {
 	// The time of the proxy roundtrip. Used to find it in Loki.
 	RoundtripTime time.Time `json:"roundtripTime" msgpack:"roundtripTime" bson:"roundtriptime" mapstructure:"roundtripTime,omitempty"`
 
-	// The state of the approval request.
+	// The state of the approval request. A `Pending` request is `Rejected` once
+	// its `expirationTime` has passed.
 	State ApprovalRequestStateValue `json:"state" msgpack:"state" bson:"state" mapstructure:"state,omitempty"`
 
 	// Last update date of the object.
@@ -241,6 +252,7 @@ func (o *ApprovalRequest) GetBSON() (any, error) {
 	s.ApproverClaims = o.ApproverClaims
 	s.CreateTime = o.CreateTime
 	s.DecidedBy = o.DecidedBy
+	s.ExpirationTime = o.ExpirationTime
 	s.ModerationIDs = o.ModerationIDs
 	s.Namespace = o.Namespace
 	s.Operation = o.Operation
@@ -276,6 +288,7 @@ func (o *ApprovalRequest) SetBSON(raw bson.Raw) error {
 	o.ApproverClaims = s.ApproverClaims
 	o.CreateTime = s.CreateTime
 	o.DecidedBy = s.DecidedBy
+	o.ExpirationTime = s.ExpirationTime
 	o.ModerationIDs = s.ModerationIDs
 	o.Namespace = s.Namespace
 	o.Operation = s.Operation
@@ -370,6 +383,7 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			ApproverClaims:  &o.ApproverClaims,
 			CreateTime:      &o.CreateTime,
 			DecidedBy:       &o.DecidedBy,
+			ExpirationTime:  &o.ExpirationTime,
 			Link:            &o.Link,
 			ModerationIDs:   &o.ModerationIDs,
 			Namespace:       &o.Namespace,
@@ -403,6 +417,8 @@ func (o *ApprovalRequest) ToSparse(fields ...string) elemental.SparseIdentifiabl
 			sp.CreateTime = &(o.CreateTime)
 		case "decidedBy":
 			sp.DecidedBy = &(o.DecidedBy)
+		case "expirationTime":
+			sp.ExpirationTime = &(o.ExpirationTime)
 		case "link":
 			sp.Link = &(o.Link)
 		case "moderationIDs":
@@ -461,6 +477,9 @@ func (o *ApprovalRequest) Patch(sparse elemental.SparseIdentifiable) {
 	}
 	if so.DecidedBy != nil {
 		o.DecidedBy = *so.DecidedBy
+	}
+	if so.ExpirationTime != nil {
+		o.ExpirationTime = *so.ExpirationTime
 	}
 	if so.Link != nil {
 		o.Link = *so.Link
@@ -545,7 +564,7 @@ func (o *ApprovalRequest) DeepCopyInto(out *ApprovalRequest) {
 	*out = *target.(*ApprovalRequest)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *ApprovalRequest) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -585,6 +604,11 @@ func (o *ApprovalRequest) Validate() error {
 	}
 
 	if err := elemental.ValidateStringInList("state", string(o.State), []string{"Pending", "Approved", "Rejected"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	// Custom object validation.
+	if err := ValidateApprovalRequest(o); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -638,6 +662,8 @@ func (o *ApprovalRequest) ValueForAttribute(name string) any {
 		return o.CreateTime
 	case "decidedBy":
 		return o.DecidedBy
+	case "expirationTime":
+		return o.ExpirationTime
 	case "link":
 		return o.Link
 	case "moderationIDs":
@@ -701,9 +727,14 @@ the service.`,
 		ConvertedName:  "ApprovalMode",
 		CreationOnly:   true,
 		DefaultValue:   ApprovalRequestApprovalModeClientNonInteractive,
-		Description: `Whether a person is interactively waiting for the approval, resolved from
-the moderations of the request by the service. If any moderation is
-` + "`" + `ClientInteractive` + "`" + `, so is the request.`,
+		Description: `Who sent the request, resolved by the service from the moderations that
+require its approval. ` + "`" + `ClientInteractive` + "`" + ` when a person sends it: they are
+told it needs approval, with a link to check it, and send it again once it
+is approved. ` + "`" + `ClientNonInteractive` + "`" + ` when an autonomous agent sends it: the
+autonomous agent is told to poll for approval, and continues by itself
+once the request is approved. If any of the moderations is ` + "`" + `ClientInteractive` + "`" + `,
+so
+is the request.`,
 		Exposed:  true,
 		Name:     "approvalMode",
 		ReadOnly: true,
@@ -778,6 +809,18 @@ The claims are an OR of ANDs.`,
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"ExpirationTime": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "expirationtime",
+		ConvertedName:  "ExpirationTime",
+		Description: `The time after which a request that is still ` + "`" + `Pending` + "`" + ` is rejected. Defaults
+to 7 days after the creation, which is also the maximum. Its approvers can
+move it while it is ` + "`" + `Pending` + "`" + `.`,
+		Exposed: true,
+		Name:    "expirationTime",
+		Stored:  true,
+		Type:    "time",
 	},
 	"Link": {
 		AllowedChoices: []string{},
@@ -871,12 +914,13 @@ stored in this region.`,
 		BSONFieldName:  "state",
 		ConvertedName:  "State",
 		DefaultValue:   ApprovalRequestStatePending,
-		Description:    `The state of the approval request.`,
-		Exposed:        true,
-		Filterable:     true,
-		Name:           "state",
-		Stored:         true,
-		Type:           "enum",
+		Description: `The state of the approval request. A ` + "`" + `Pending` + "`" + ` request is ` + "`" + `Rejected` + "`" + ` once
+its ` + "`" + `expirationTime` + "`" + ` has passed.`,
+		Exposed:    true,
+		Filterable: true,
+		Name:       "state",
+		Stored:     true,
+		Type:       "enum",
 	},
 	"UpdateTime": {
 		AllowedChoices: []string{},
@@ -931,9 +975,14 @@ the service.`,
 		ConvertedName:  "ApprovalMode",
 		CreationOnly:   true,
 		DefaultValue:   ApprovalRequestApprovalModeClientNonInteractive,
-		Description: `Whether a person is interactively waiting for the approval, resolved from
-the moderations of the request by the service. If any moderation is
-` + "`" + `ClientInteractive` + "`" + `, so is the request.`,
+		Description: `Who sent the request, resolved by the service from the moderations that
+require its approval. ` + "`" + `ClientInteractive` + "`" + ` when a person sends it: they are
+told it needs approval, with a link to check it, and send it again once it
+is approved. ` + "`" + `ClientNonInteractive` + "`" + ` when an autonomous agent sends it: the
+autonomous agent is told to poll for approval, and continues by itself
+once the request is approved. If any of the moderations is ` + "`" + `ClientInteractive` + "`" + `,
+so
+is the request.`,
 		Exposed:  true,
 		Name:     "approvalMode",
 		ReadOnly: true,
@@ -1008,6 +1057,18 @@ The claims are an OR of ANDs.`,
 		ReadOnly:       true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"expirationtime": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "expirationtime",
+		ConvertedName:  "ExpirationTime",
+		Description: `The time after which a request that is still ` + "`" + `Pending` + "`" + ` is rejected. Defaults
+to 7 days after the creation, which is also the maximum. Its approvers can
+move it while it is ` + "`" + `Pending` + "`" + `.`,
+		Exposed: true,
+		Name:    "expirationTime",
+		Stored:  true,
+		Type:    "time",
 	},
 	"link": {
 		AllowedChoices: []string{},
@@ -1101,12 +1162,13 @@ stored in this region.`,
 		BSONFieldName:  "state",
 		ConvertedName:  "State",
 		DefaultValue:   ApprovalRequestStatePending,
-		Description:    `The state of the approval request.`,
-		Exposed:        true,
-		Filterable:     true,
-		Name:           "state",
-		Stored:         true,
-		Type:           "enum",
+		Description: `The state of the approval request. A ` + "`" + `Pending` + "`" + ` request is ` + "`" + `Rejected` + "`" + ` once
+its ` + "`" + `expirationTime` + "`" + ` has passed.`,
+		Exposed:    true,
+		Filterable: true,
+		Name:       "state",
+		Stored:     true,
+		Type:       "enum",
 	},
 	"updatetime": {
 		AllowedChoices: []string{},
@@ -1195,9 +1257,14 @@ type SparseApprovalRequest struct {
 	// the service.
 	AlertDefinition *string `json:"alertDefinition,omitempty" msgpack:"alertDefinition,omitempty" bson:"alertdefinition,omitempty" mapstructure:"alertDefinition,omitempty"`
 
-	// Whether a person is interactively waiting for the approval, resolved from
-	// the moderations of the request by the service. If any moderation is
-	// `ClientInteractive`, so is the request.
+	// Who sent the request, resolved by the service from the moderations that
+	// require its approval. `ClientInteractive` when a person sends it: they are
+	// told it needs approval, with a link to check it, and send it again once it
+	// is approved. `ClientNonInteractive` when an autonomous agent sends it: the
+	// autonomous agent is told to poll for approval, and continues by itself
+	// once the request is approved. If any of the moderations is `ClientInteractive`,
+	// so
+	// is the request.
 	ApprovalMode *ApprovalRequestApprovalModeValue `json:"approvalMode,omitempty" msgpack:"approvalMode,omitempty" bson:"approvalmode,omitempty" mapstructure:"approvalMode,omitempty"`
 
 	// The ID of the task created by apex.
@@ -1218,6 +1285,11 @@ type SparseApprovalRequest struct {
 
 	// The identity that made the decision. Set by the service on a decision.
 	DecidedBy *string `json:"decidedBy,omitempty" msgpack:"decidedBy,omitempty" bson:"decidedby,omitempty" mapstructure:"decidedBy,omitempty"`
+
+	// The time after which a request that is still `Pending` is rejected. Defaults
+	// to 7 days after the creation, which is also the maximum. Its approvers can
+	// move it while it is `Pending`.
+	ExpirationTime *time.Time `json:"expirationTime,omitempty" msgpack:"expirationTime,omitempty" bson:"expirationtime,omitempty" mapstructure:"expirationTime,omitempty"`
 
 	// The fixed link of the approval page.
 	Link *string `json:"link,omitempty" msgpack:"link,omitempty" bson:"-" mapstructure:"link,omitempty"`
@@ -1242,7 +1314,8 @@ type SparseApprovalRequest struct {
 	// The time of the proxy roundtrip. Used to find it in Loki.
 	RoundtripTime *time.Time `json:"roundtripTime,omitempty" msgpack:"roundtripTime,omitempty" bson:"roundtriptime,omitempty" mapstructure:"roundtripTime,omitempty"`
 
-	// The state of the approval request.
+	// The state of the approval request. A `Pending` request is `Rejected` once
+	// its `expirationTime` has passed.
 	State *ApprovalRequestStateValue `json:"state,omitempty" msgpack:"state,omitempty" bson:"state,omitempty" mapstructure:"state,omitempty"`
 
 	// Last update date of the object.
@@ -1321,6 +1394,9 @@ func (o *SparseApprovalRequest) GetBSON() (any, error) {
 	if o.DecidedBy != nil {
 		s.DecidedBy = o.DecidedBy
 	}
+	if o.ExpirationTime != nil {
+		s.ExpirationTime = o.ExpirationTime
+	}
 	if o.ModerationIDs != nil {
 		s.ModerationIDs = o.ModerationIDs
 	}
@@ -1391,6 +1467,9 @@ func (o *SparseApprovalRequest) SetBSON(raw bson.Raw) error {
 	if s.DecidedBy != nil {
 		o.DecidedBy = s.DecidedBy
 	}
+	if s.ExpirationTime != nil {
+		o.ExpirationTime = s.ExpirationTime
+	}
 	if s.ModerationIDs != nil {
 		o.ModerationIDs = s.ModerationIDs
 	}
@@ -1458,6 +1537,9 @@ func (o *SparseApprovalRequest) ToPlain() elemental.PlainIdentifiable {
 	}
 	if o.DecidedBy != nil {
 		out.DecidedBy = *o.DecidedBy
+	}
+	if o.ExpirationTime != nil {
+		out.ExpirationTime = *o.ExpirationTime
 	}
 	if o.Link != nil {
 		out.Link = *o.Link
@@ -1601,6 +1683,7 @@ type mongoAttributesApprovalRequest struct {
 	ApproverClaims  [][]string                       `bson:"approverclaims"`
 	CreateTime      time.Time                        `bson:"createtime"`
 	DecidedBy       string                           `bson:"decidedby"`
+	ExpirationTime  time.Time                        `bson:"expirationtime"`
 	ModerationIDs   []string                         `bson:"moderationids"`
 	Namespace       string                           `bson:"namespace,omitempty"`
 	Operation       string                           `bson:"operation"`
@@ -1621,6 +1704,7 @@ type mongoAttributesSparseApprovalRequest struct {
 	ApproverClaims  *[][]string                       `bson:"approverclaims,omitempty"`
 	CreateTime      *time.Time                        `bson:"createtime,omitempty"`
 	DecidedBy       *string                           `bson:"decidedby,omitempty"`
+	ExpirationTime  *time.Time                        `bson:"expirationtime,omitempty"`
 	ModerationIDs   *[]string                         `bson:"moderationids,omitempty"`
 	Namespace       *string                           `bson:"namespace,omitempty"`
 	Operation       *string                           `bson:"operation,omitempty"`

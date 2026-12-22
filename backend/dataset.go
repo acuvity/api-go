@@ -534,7 +534,7 @@ func (o *DataSet) DeepCopyInto(out *DataSet) {
 	*out = *target.(*DataSet)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSet) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -344,7 +344,7 @@ func (o *Metric) DeepCopyInto(out *Metric) {
 	*out = *target.(*Metric)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Metric) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
