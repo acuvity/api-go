@@ -111,6 +111,9 @@ type LogBundle struct {
 	// The namespace of the object.
 	Namespace string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
 
+	// The principal of the object.
+	Principal *Principal `json:"principal" msgpack:"principal" bson:"principal" mapstructure:"principal,omitempty"`
+
 	// The type of log bundle.
 	Type LogBundleTypeValue `json:"type" msgpack:"type" bson:"type" mapstructure:"type,omitempty"`
 
@@ -132,6 +135,7 @@ func NewLogBundle() *LogBundle {
 	return &LogBundle{
 		ModelVersion: 1,
 		Data:         []byte{},
+		Principal:    NewPrincipal(),
 		Type:         LogBundleTypeAgent,
 	}
 }
@@ -172,6 +176,7 @@ func (o *LogBundle) GetBSON() (any, error) {
 	s.Hostname = o.Hostname
 	s.Name = o.Name
 	s.Namespace = o.Namespace
+	s.Principal = o.Principal
 	s.Type = o.Type
 	s.UpdateTime = o.UpdateTime
 	s.ZHash = o.ZHash
@@ -199,6 +204,7 @@ func (o *LogBundle) SetBSON(raw bson.Raw) error {
 	o.Hostname = s.Hostname
 	o.Name = s.Name
 	o.Namespace = s.Namespace
+	o.Principal = s.Principal
 	o.Type = s.Type
 	o.UpdateTime = s.UpdateTime
 	o.ZHash = s.ZHash
@@ -285,6 +291,7 @@ func (o *LogBundle) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			Hostname:   &o.Hostname,
 			Name:       &o.Name,
 			Namespace:  &o.Namespace,
+			Principal:  o.Principal,
 			Type:       &o.Type,
 			UpdateTime: &o.UpdateTime,
 			ZHash:      &o.ZHash,
@@ -307,6 +314,8 @@ func (o *LogBundle) ToSparse(fields ...string) elemental.SparseIdentifiable {
 			sp.Name = &(o.Name)
 		case "namespace":
 			sp.Namespace = &(o.Namespace)
+		case "principal":
+			sp.Principal = o.Principal
 		case "type":
 			sp.Type = &(o.Type)
 		case "updateTime":
@@ -346,6 +355,9 @@ func (o *LogBundle) Patch(sparse elemental.SparseIdentifiable) {
 	if so.Namespace != nil {
 		o.Namespace = *so.Namespace
 	}
+	if so.Principal != nil {
+		o.Principal = so.Principal
+	}
 	if so.Type != nil {
 		o.Type = *so.Type
 	}
@@ -363,11 +375,23 @@ func (o *LogBundle) Patch(sparse elemental.SparseIdentifiable) {
 // EncryptAttributes encrypts the attributes marked as `encrypted` using the given encrypter.
 func (o *LogBundle) EncryptAttributes(encrypter elemental.AttributeEncrypter) (err error) {
 
+	if o.Principal != nil {
+		if err := o.Principal.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'Principal' for 'LogBundle' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	return nil
 }
 
 // DecryptAttributes decrypts the attributes marked as `encrypted` using the given decrypter.
 func (o *LogBundle) DecryptAttributes(encrypter elemental.AttributeEncrypter) (err error) {
+
+	if o.Principal != nil {
+		if err := o.Principal.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'Principal' for 'LogBundle' (%s): %w", o.Identifier(), err)
+		}
+	}
 
 	return nil
 }
@@ -396,7 +420,7 @@ func (o *LogBundle) DeepCopyInto(out *LogBundle) {
 	*out = *target.(*LogBundle)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *LogBundle) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -416,7 +440,19 @@ func (o *LogBundle) Validate() error {
 		requiredErrors = requiredErrors.Append(err)
 	}
 
+	if o.Principal != nil {
+		if err := o.Principal.Validate(); err != nil {
+			elemental.InjectAttributePath(err, "principal")
+			errors = errors.Append(err)
+		}
+	}
+
 	if err := elemental.ValidateStringInList("type", string(o.Type), []string{"Agent"}, false); err != nil {
+		errors = errors.Append(err)
+	}
+
+	// Custom object validation.
+	if err := ValidateLogBundle(o); err != nil {
 		errors = errors.Append(err)
 	}
 
@@ -466,6 +502,8 @@ func (o *LogBundle) ValueForAttribute(name string) any {
 		return o.Name
 	case "namespace":
 		return o.Namespace
+	case "principal":
+		return o.Principal
 	case "type":
 		return o.Type
 	case "updateTime":
@@ -559,6 +597,18 @@ var LogBundleAttributesMap = map[string]elemental.AttributeSpecification{
 		Setter:         true,
 		Stored:         true,
 		Type:           "string",
+	},
+	"Principal": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "principal",
+		ConvertedName:  "Principal",
+		Description:    `The principal of the object.`,
+		Exposed:        true,
+		Name:           "principal",
+		Required:       true,
+		Stored:         true,
+		SubType:        "principal",
+		Type:           "ref",
 	},
 	"Type": {
 		AllowedChoices: []string{"Agent"},
@@ -669,6 +719,18 @@ var LogBundleLowerCaseAttributesMap = map[string]elemental.AttributeSpecificatio
 		Stored:         true,
 		Type:           "string",
 	},
+	"principal": {
+		AllowedChoices: []string{},
+		BSONFieldName:  "principal",
+		ConvertedName:  "Principal",
+		Description:    `The principal of the object.`,
+		Exposed:        true,
+		Name:           "principal",
+		Required:       true,
+		Stored:         true,
+		SubType:        "principal",
+		Type:           "ref",
+	},
 	"type": {
 		AllowedChoices: []string{"Agent"},
 		BSONFieldName:  "type",
@@ -778,6 +840,9 @@ type SparseLogBundle struct {
 	// The namespace of the object.
 	Namespace *string `json:"namespace,omitempty" msgpack:"namespace,omitempty" bson:"namespace,omitempty" mapstructure:"namespace,omitempty"`
 
+	// The principal of the object.
+	Principal *Principal `json:"principal,omitempty" msgpack:"principal,omitempty" bson:"principal,omitempty" mapstructure:"principal,omitempty"`
+
 	// The type of log bundle.
 	Type *LogBundleTypeValue `json:"type,omitempty" msgpack:"type,omitempty" bson:"type,omitempty" mapstructure:"type,omitempty"`
 
@@ -851,6 +916,9 @@ func (o *SparseLogBundle) GetBSON() (any, error) {
 	if o.Namespace != nil {
 		s.Namespace = o.Namespace
 	}
+	if o.Principal != nil {
+		s.Principal = o.Principal
+	}
 	if o.Type != nil {
 		s.Type = o.Type
 	}
@@ -897,6 +965,9 @@ func (o *SparseLogBundle) SetBSON(raw bson.Raw) error {
 	if s.Namespace != nil {
 		o.Namespace = s.Namespace
 	}
+	if s.Principal != nil {
+		o.Principal = s.Principal
+	}
 	if s.Type != nil {
 		o.Type = s.Type
 	}
@@ -941,6 +1012,9 @@ func (o *SparseLogBundle) ToPlain() elemental.PlainIdentifiable {
 	if o.Namespace != nil {
 		out.Namespace = *o.Namespace
 	}
+	if o.Principal != nil {
+		out.Principal = o.Principal
+	}
 	if o.Type != nil {
 		out.Type = *o.Type
 	}
@@ -960,11 +1034,23 @@ func (o *SparseLogBundle) ToPlain() elemental.PlainIdentifiable {
 // EncryptAttributes encrypts the attributes marked as `encrypted` using the given encrypter.
 func (o *SparseLogBundle) EncryptAttributes(encrypter elemental.AttributeEncrypter) (err error) {
 
+	if o.Principal != nil {
+		if err := o.Principal.EncryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to encrypt ref attribute 'Principal' for 'LogBundle' (%s): %w", o.Identifier(), err)
+		}
+	}
+
 	return nil
 }
 
 // DecryptAttributes decrypts the attributes marked as `encrypted` using the given decrypter.
 func (o *SparseLogBundle) DecryptAttributes(encrypter elemental.AttributeEncrypter) (err error) {
+
+	if o.Principal != nil {
+		if err := o.Principal.DecryptAttributes(encrypter); err != nil {
+			return fmt.Errorf("unable to decrypt ref attribute 'Principal' for 'LogBundle' (%s): %w", o.Identifier(), err)
+		}
+	}
 
 	return nil
 }
@@ -1048,6 +1134,7 @@ type mongoAttributesLogBundle struct {
 	Hostname   string             `bson:"hostname"`
 	Name       string             `bson:"name"`
 	Namespace  string             `bson:"namespace,omitempty"`
+	Principal  *Principal         `bson:"principal"`
 	Type       LogBundleTypeValue `bson:"type"`
 	UpdateTime time.Time          `bson:"updatetime"`
 	ZHash      int                `bson:"zhash"`
@@ -1060,6 +1147,7 @@ type mongoAttributesSparseLogBundle struct {
 	Hostname   *string             `bson:"hostname,omitempty"`
 	Name       *string             `bson:"name,omitempty"`
 	Namespace  *string             `bson:"namespace,omitempty"`
+	Principal  *Principal          `bson:"principal,omitempty"`
 	Type       *LogBundleTypeValue `bson:"type,omitempty"`
 	UpdateTime *time.Time          `bson:"updatetime,omitempty"`
 	ZHash      *int                `bson:"zhash,omitempty"`

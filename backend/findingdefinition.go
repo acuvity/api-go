@@ -508,7 +508,7 @@ func (o *FindingDefinition) DeepCopyInto(out *FindingDefinition) {
 	*out = *target.(*FindingDefinition)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *FindingDefinition) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

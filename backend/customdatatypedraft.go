@@ -156,7 +156,7 @@ func (o *CustomDataTypeDraft) DeepCopyInto(out *CustomDataTypeDraft) {
 	*out = *target.(*CustomDataTypeDraft)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CustomDataTypeDraft) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

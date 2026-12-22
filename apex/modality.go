@@ -164,7 +164,7 @@ func (o *Modality) DeepCopyInto(out *Modality) {
 	*out = *target.(*Modality)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Modality) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -158,7 +158,7 @@ func (o *GenericDetection) DeepCopyInto(out *GenericDetection) {
 	*out = *target.(*GenericDetection)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *GenericDetection) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

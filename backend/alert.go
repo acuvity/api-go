@@ -475,7 +475,7 @@ func (o *Alert) DeepCopyInto(out *Alert) {
 	*out = *target.(*Alert)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Alert) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

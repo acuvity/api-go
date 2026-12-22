@@ -888,6 +888,18 @@
       },
       "type": "array"
     },
+    "discoveredaidomainresults": {
+      "items": {
+        "$ref": "discoveredaidomainresult.json"
+      },
+      "type": "array"
+    },
+    "discoveredaidomains": {
+      "items": {
+        "$ref": "discoveredaidomain.json"
+      },
+      "type": "array"
+    },
     "discoveryconfigurations": {
       "items": {
         "$ref": "discoveryconfiguration.json"
@@ -1803,6 +1815,12 @@
     "tokenrefs": {
       "items": {
         "$ref": "tokenref.json"
+      },
+      "type": "array"
+    },
+    "tokenusages": {
+      "items": {
+        "$ref": "tokenusage.json"
       },
       "type": "array"
     },

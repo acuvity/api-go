@@ -444,6 +444,12 @@
     "digestreportrequest": {
       "$ref": "digestreportrequest.json"
     },
+    "discoveredaidomain": {
+      "$ref": "discoveredaidomain.json"
+    },
+    "discoveredaidomainresult": {
+      "$ref": "discoveredaidomainresult.json"
+    },
     "discoveryconfiguration": {
       "$ref": "discoveryconfiguration.json"
     },
@@ -905,6 +911,9 @@
     },
     "tokenref": {
       "$ref": "tokenref.json"
+    },
+    "tokenusage": {
+      "$ref": "tokenusage.json"
     },
     "tool": {
       "$ref": "tool.json"

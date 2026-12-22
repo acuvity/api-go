@@ -287,7 +287,7 @@ func (o *EntraAdminConsent) DeepCopyInto(out *EntraAdminConsent) {
 	*out = *target.(*EntraAdminConsent)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *EntraAdminConsent) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

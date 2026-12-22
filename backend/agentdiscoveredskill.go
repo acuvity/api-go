@@ -127,7 +127,7 @@ func (o *AgentDiscoveredSkill) DeepCopyInto(out *AgentDiscoveredSkill) {
 	*out = *target.(*AgentDiscoveredSkill)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AgentDiscoveredSkill) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

@@ -315,7 +315,7 @@ func (o *AdminLicense) DeepCopyInto(out *AdminLicense) {
 	*out = *target.(*AdminLicense)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AdminLicense) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

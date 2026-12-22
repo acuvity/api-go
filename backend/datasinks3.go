@@ -303,7 +303,7 @@ func (o *DataSinkS3) DeepCopyInto(out *DataSinkS3) {
 	*out = *target.(*DataSinkS3)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *DataSinkS3) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

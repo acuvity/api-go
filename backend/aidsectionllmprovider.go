@@ -200,7 +200,7 @@ func (o *AIDSectionLLMProvider) DeepCopyInto(out *AIDSectionLLMProvider) {
 	*out = *target.(*AIDSectionLLMProvider)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *AIDSectionLLMProvider) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

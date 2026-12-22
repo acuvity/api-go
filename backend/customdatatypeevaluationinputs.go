@@ -139,7 +139,7 @@ func (o *CustomDataTypeEvaluationInputs) DeepCopyInto(out *CustomDataTypeEvaluat
 	*out = *target.(*CustomDataTypeEvaluationInputs)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *CustomDataTypeEvaluationInputs) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)

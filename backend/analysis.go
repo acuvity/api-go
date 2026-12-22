@@ -190,8 +190,8 @@ type Analysis struct {
 
 	// The entitlements the organization has, set from its admin org: each
 	// entitlement attribute that is true, lowercased and without its prefix
-	// (entitlementScanCloud is scancloud). The pipelines decide what to do with
-	// them.
+	// (entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide
+	// what to do with them.
 	Features []string `json:"features,omitempty" msgpack:"features,omitempty" bson:"-" mapstructure:"features,omitempty"`
 
 	// Which message this is in a multi-turn payload. Analyses run in parallel, so
@@ -606,7 +606,7 @@ func (o *Analysis) DeepCopyInto(out *Analysis) {
 	*out = *target.(*Analysis)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Analysis) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -809,8 +809,8 @@ it with their evidence, so a reported detection can be traced back.`,
 		ConvertedName:  "Features",
 		Description: `The entitlements the organization has, set from its admin org: each
 entitlement attribute that is true, lowercased and without its prefix
-(entitlementScanCloud is scancloud). The pipelines decide what to do with
-them.`,
+(entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide
+what to do with them.`,
 		Exposed:  true,
 		Name:     "features",
 		ReadOnly: true,
@@ -1035,8 +1035,8 @@ it with their evidence, so a reported detection can be traced back.`,
 		ConvertedName:  "Features",
 		Description: `The entitlements the organization has, set from its admin org: each
 entitlement attribute that is true, lowercased and without its prefix
-(entitlementScanCloud is scancloud). The pipelines decide what to do with
-them.`,
+(entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide
+what to do with them.`,
 		Exposed:  true,
 		Name:     "features",
 		ReadOnly: true,
@@ -1282,8 +1282,8 @@ type SparseAnalysis struct {
 
 	// The entitlements the organization has, set from its admin org: each
 	// entitlement attribute that is true, lowercased and without its prefix
-	// (entitlementScanCloud is scancloud). The pipelines decide what to do with
-	// them.
+	// (entitlementDSGFindingsExport is dsgfindingsexport). The pipelines decide
+	// what to do with them.
 	Features *[]string `json:"features,omitempty" msgpack:"features,omitempty" bson:"-" mapstructure:"features,omitempty"`
 
 	// Which message this is in a multi-turn payload. Analyses run in parallel, so

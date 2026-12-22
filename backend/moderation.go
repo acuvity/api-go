@@ -67,11 +67,13 @@ type Moderation struct {
 	// The definition to use for alerting.
 	AlertDefinition string `json:"alertDefinition" msgpack:"alertDefinition" bson:"alertdefinition" mapstructure:"alertDefinition,omitempty"`
 
-	// Whether a person is interactively waiting for the approval. Only
-	// `ClientInteractive`
-	// moderations send the approval link. Must be `ClientInteractive` or
-	// `ClientNonInteractive` when `action` is `RequireApproval`, and `NotApplicable`
-	// otherwise.
+	// Who sends the requests that need approval. `ClientInteractive` when a person
+	// sends them: they are told the request needs approval, with a link to check
+	// it, and send it again once it is approved. `ClientNonInteractive` when an
+	// autonomous agent sends them: the autonomous agent is told to poll for
+	// approval, and continues by itself once the request is approved. Must be
+	// `ClientInteractive` or `ClientNonInteractive` when `action` is
+	// `RequireApproval`, and `NotApplicable` otherwise.
 	ApprovalMode ModerationApprovalModeValue `json:"approvalMode" msgpack:"approvalMode" bson:"approvalmode" mapstructure:"approvalMode,omitempty"`
 
 	// Who can approve the operation. Must be `Admin` or `User` when `action` is
@@ -253,7 +255,7 @@ func (o *Moderation) DeepCopyInto(out *Moderation) {
 	*out = *target.(*Moderation)
 }
 
-// Validate valides the current information stored into the structure.
+// Validate validates the current information stored into the structure.
 func (o *Moderation) Validate() error {
 
 	elemental.ResetDefaultForZeroValues(o)
@@ -400,11 +402,13 @@ var ModerationAttributesMap = map[string]elemental.AttributeSpecification{
 		BSONFieldName:  "approvalmode",
 		ConvertedName:  "ApprovalMode",
 		DefaultValue:   ModerationApprovalModeNotApplicable,
-		Description: `Whether a person is interactively waiting for the approval. Only
-` + "`" + `ClientInteractive` + "`" + `
-moderations send the approval link. Must be ` + "`" + `ClientInteractive` + "`" + ` or
-` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + `
-otherwise.`,
+		Description: `Who sends the requests that need approval. ` + "`" + `ClientInteractive` + "`" + ` when a person
+sends them: they are told the request needs approval, with a link to check
+it, and send it again once it is approved. ` + "`" + `ClientNonInteractive` + "`" + ` when an
+autonomous agent sends them: the autonomous agent is told to poll for
+approval, and continues by itself once the request is approved. Must be
+` + "`" + `ClientInteractive` + "`" + ` or ` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is
+` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + ` otherwise.`,
 		Exposed: true,
 		Name:    "approvalMode",
 		Stored:  true,
@@ -533,11 +537,13 @@ var ModerationLowerCaseAttributesMap = map[string]elemental.AttributeSpecificati
 		BSONFieldName:  "approvalmode",
 		ConvertedName:  "ApprovalMode",
 		DefaultValue:   ModerationApprovalModeNotApplicable,
-		Description: `Whether a person is interactively waiting for the approval. Only
-` + "`" + `ClientInteractive` + "`" + `
-moderations send the approval link. Must be ` + "`" + `ClientInteractive` + "`" + ` or
-` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is ` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + `
-otherwise.`,
+		Description: `Who sends the requests that need approval. ` + "`" + `ClientInteractive` + "`" + ` when a person
+sends them: they are told the request needs approval, with a link to check
+it, and send it again once it is approved. ` + "`" + `ClientNonInteractive` + "`" + ` when an
+autonomous agent sends them: the autonomous agent is told to poll for
+approval, and continues by itself once the request is approved. Must be
+` + "`" + `ClientInteractive` + "`" + ` or ` + "`" + `ClientNonInteractive` + "`" + ` when ` + "`" + `action` + "`" + ` is
+` + "`" + `RequireApproval` + "`" + `, and ` + "`" + `NotApplicable` + "`" + ` otherwise.`,
 		Exposed: true,
 		Name:    "approvalMode",
 		Stored:  true,
